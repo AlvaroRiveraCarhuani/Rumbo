@@ -1,0 +1,209 @@
+import { eq } from 'drizzle-orm';
+import type {
+  CycleLog,
+  Diagnosis,
+  Goal,
+  GoalId,
+  RecurringStatus,
+  Relation,
+  RelationId,
+  RumboRepository,
+  Tag,
+} from '@rumbo/core';
+import type { RumboDatabase } from '../db/client.js';
+import {
+  cycleLogsTable,
+  goalsTable,
+  relationsTable,
+  tagsTable,
+} from '../db/schema.js';
+
+type GoalRow = typeof goalsTable.$inferSelect;
+type RelationRow = typeof relationsTable.$inferSelect;
+type CycleLogRow = typeof cycleLogsTable.$inferSelect;
+
+function toDomainGoal(row: GoalRow): Goal {
+  const tagIds = JSON.parse(row.tagIdsJson) as string[];
+  const base = {
+    id: row.id,
+    title: row.title,
+    tagIds,
+    clarity: row.clarity ?? undefined,
+    commitmentWhy: row.commitmentWhy ?? undefined,
+    ifThenPlan: row.ifThenPlan ?? undefined,
+    notes: row.notes ?? undefined,
+  };
+
+  if (row.kind === 'finite') {
+    return {
+      ...base,
+      kind: 'finite',
+      status: row.status,
+    };
+  }
+
+  return {
+    ...base,
+    kind: 'recurring',
+    status: row.status as RecurringStatus,
+    cadence: row.cadence ?? 'weekly',
+    targetCount: row.targetCount ?? undefined,
+  };
+}
+
+function toDomainRelation(row: RelationRow): Relation {
+  if (row.kind === 'competes_with') {
+    return {
+      id: row.id,
+      fromId: row.fromId,
+      toId: row.toId,
+      kind: 'competes_with',
+      sharedResource: row.sharedResource ?? 'time',
+      note: row.note ?? undefined,
+    };
+  }
+
+  return {
+    id: row.id,
+    fromId: row.fromId,
+    toId: row.toId,
+    kind: row.kind,
+    note: row.note ?? undefined,
+  };
+}
+
+function toDomainCycleLog(row: CycleLogRow): CycleLog {
+  return {
+    id: row.id,
+    goalId: row.goalId,
+    period: row.period,
+    outcome: row.outcome,
+    progressCount: row.progressCount ?? undefined,
+    diagnosis: row.diagnosisJson
+      ? (JSON.parse(row.diagnosisJson) as Diagnosis)
+      : undefined,
+  };
+}
+
+/**
+ * SQLite + Drizzle adapter implementing the @rumbo/core RumboRepository port.
+ */
+export class DrizzleRumboRepository implements RumboRepository {
+  constructor(private readonly db: RumboDatabase) {}
+
+  async listGoals(): Promise<readonly Goal[]> {
+    const rows = this.db.select().from(goalsTable).all();
+    return rows.map(toDomainGoal);
+  }
+
+  async findGoalById(id: GoalId): Promise<Goal | undefined> {
+    const row = this.db
+      .select()
+      .from(goalsTable)
+      .where(eq(goalsTable.id, id))
+      .get();
+    return row ? toDomainGoal(row) : undefined;
+  }
+
+  async saveGoal(goal: Goal): Promise<void> {
+    const values = {
+      id: goal.id,
+      kind: goal.kind,
+      title: goal.title,
+      status: goal.status,
+      cadence: goal.kind === 'recurring' ? goal.cadence : null,
+      targetCount:
+        goal.kind === 'recurring' ? (goal.targetCount ?? null) : null,
+      tagIdsJson: JSON.stringify(goal.tagIds),
+      clarity: goal.clarity ?? null,
+      commitmentWhy: goal.commitmentWhy ?? null,
+      ifThenPlan: goal.ifThenPlan ?? null,
+      notes: goal.notes ?? null,
+    };
+
+    this.db
+      .insert(goalsTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: goalsTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async listRelations(): Promise<readonly Relation[]> {
+    const rows = this.db.select().from(relationsTable).all();
+    return rows.map(toDomainRelation);
+  }
+
+  async saveRelation(relation: Relation): Promise<void> {
+    const values = {
+      id: relation.id,
+      fromId: relation.fromId,
+      toId: relation.toId,
+      kind: relation.kind,
+      sharedResource:
+        relation.kind === 'competes_with' ? relation.sharedResource : null,
+      note: relation.note ?? null,
+    };
+
+    this.db
+      .insert(relationsTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: relationsTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async deleteRelation(id: RelationId): Promise<void> {
+    this.db.delete(relationsTable).where(eq(relationsTable.id, id)).run();
+  }
+
+  async listCycleLogs(goalId?: GoalId): Promise<readonly CycleLog[]> {
+    const rows = goalId
+      ? this.db
+          .select()
+          .from(cycleLogsTable)
+          .where(eq(cycleLogsTable.goalId, goalId))
+          .all()
+      : this.db.select().from(cycleLogsTable).all();
+    return rows.map(toDomainCycleLog);
+  }
+
+  async saveCycleLog(log: CycleLog): Promise<void> {
+    const values = {
+      id: log.id,
+      goalId: log.goalId,
+      period: log.period,
+      outcome: log.outcome,
+      progressCount: log.progressCount ?? null,
+      diagnosisJson: log.diagnosis ? JSON.stringify(log.diagnosis) : null,
+    };
+
+    this.db
+      .insert(cycleLogsTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: cycleLogsTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async listTags(): Promise<readonly Tag[]> {
+    return this.db.select().from(tagsTable).all();
+  }
+
+  async saveTag(tag: Tag): Promise<void> {
+    this.db
+      .insert(tagsTable)
+      .values({ id: tag.id, name: tag.name, color: tag.color })
+      .onConflictDoUpdate({
+        target: tagsTable.id,
+        set: { name: tag.name, color: tag.color },
+      })
+      .run();
+  }
+}

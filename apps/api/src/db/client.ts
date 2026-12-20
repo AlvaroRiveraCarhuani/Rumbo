@@ -1,0 +1,64 @@
+import Database from 'better-sqlite3';
+import { drizzle, type BetterSQLite3Database } from 'drizzle-orm/better-sqlite3';
+import { DEFAULT_TAGS } from '@rumbo/core';
+import * as schema from './schema.js';
+
+export type RumboDatabase = BetterSQLite3Database<typeof schema>;
+
+export function createSqliteDatabase(dbPath = 'rumbo.db'): {
+  sqlite: Database.Database;
+  db: RumboDatabase;
+} {
+  const sqlite = new Database(dbPath);
+  sqlite.pragma('foreign_keys = ON');
+  sqlite.pragma('journal_mode = WAL');
+
+  sqlite.exec(`
+    CREATE TABLE IF NOT EXISTS tags (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      color TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS goals (
+      id TEXT PRIMARY KEY,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      status TEXT NOT NULL,
+      cadence TEXT,
+      target_count INTEGER,
+      tag_ids_json TEXT NOT NULL DEFAULT '[]',
+      clarity TEXT,
+      commitment_why TEXT,
+      if_then_plan TEXT,
+      notes TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS relations (
+      id TEXT PRIMARY KEY,
+      from_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      to_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      kind TEXT NOT NULL,
+      shared_resource TEXT,
+      note TEXT
+    );
+
+    CREATE TABLE IF NOT EXISTS cycle_logs (
+      id TEXT PRIMARY KEY,
+      goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      period TEXT NOT NULL,
+      outcome TEXT NOT NULL,
+      progress_count INTEGER,
+      diagnosis_json TEXT
+    );
+  `);
+
+  const db = drizzle(sqlite, { schema });
+
+  const existingTags = db.select().from(schema.tagsTable).all();
+  if (existingTags.length === 0) {
+    db.insert(schema.tagsTable).values([...DEFAULT_TAGS]).run();
+  }
+
+  return { sqlite, db };
+}

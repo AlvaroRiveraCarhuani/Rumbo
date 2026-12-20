@@ -1,0 +1,53 @@
+import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+
+export const tagsTable = sqliteTable('tags', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  color: text('color').notNull(),
+});
+
+export const goalsTable = sqliteTable('goals', {
+  id: text('id').primaryKey(),
+  kind: text('kind', { enum: ['finite', 'recurring'] }).notNull(),
+  title: text('title').notNull(),
+  status: text('status', {
+    enum: ['blocked', 'active', 'at_risk', 'paused', 'completed'],
+  }).notNull(),
+  cadence: text('cadence', { enum: ['weekly', 'monthly'] }),
+  targetCount: integer('target_count'),
+  tagIdsJson: text('tag_ids_json').notNull().default('[]'),
+  clarity: text('clarity'),
+  commitmentWhy: text('commitment_why'),
+  ifThenPlan: text('if_then_plan'),
+  notes: text('notes'),
+});
+
+export const relationsTable = sqliteTable('relations', {
+  id: text('id').primaryKey(),
+  fromId: text('from_id')
+    .notNull()
+    .references(() => goalsTable.id, { onDelete: 'cascade' }),
+  toId: text('to_id')
+    .notNull()
+    .references(() => goalsTable.id, { onDelete: 'cascade' }),
+  kind: text('kind', {
+    enum: ['requires', 'supports', 'competes_with'],
+  }).notNull(),
+  sharedResource: text('shared_resource', {
+    enum: ['time', 'energy', 'money'],
+  }),
+  note: text('note'),
+});
+
+export const cycleLogsTable = sqliteTable('cycle_logs', {
+  id: text('id').primaryKey(),
+  goalId: text('goal_id')
+    .notNull()
+    .references(() => goalsTable.id, { onDelete: 'cascade' }),
+  period: text('period').notNull(),
+  outcome: text('outcome', {
+    enum: ['completed', 'partial', 'missed'],
+  }).notNull(),
+  progressCount: integer('progress_count'),
+  diagnosisJson: text('diagnosis_json'),
+});
