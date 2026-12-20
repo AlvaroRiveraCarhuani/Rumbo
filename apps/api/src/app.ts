@@ -1,13 +1,19 @@
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import {
+  addGoalSubGoal,
+  connectGoalSubGoals,
   connectGoals,
   createGoal,
+  disconnectGoalSubGoals,
   getGraphSnapshot,
   recordGoalCycle,
+  removeGoalSubGoal,
+  toggleGoalSubGoal,
   updateGoalStatus,
-  type Cadence,
+  type CadenceInput,
   type CreateGoalCommand,
+  type CreateSubGoalInput,
   type GoalStatus,
   type RecordGoalCycleCommand,
   type Relation,
@@ -19,9 +25,10 @@ interface CreateGoalRequestBody {
   readonly kind?: 'finite' | 'recurring';
   readonly title?: string;
   readonly status?: GoalStatus;
-  readonly cadence?: Cadence;
+  readonly cadence?: CadenceInput;
   readonly targetCount?: number;
   readonly tagIds?: readonly string[];
+  readonly subGoals?: readonly CreateSubGoalInput[];
   readonly clarity?: string;
   readonly commitmentWhy?: string;
   readonly ifThenPlan?: string;
@@ -77,6 +84,7 @@ export function createApiApp(repo: RumboRepository): Hono {
       id,
       title: body.title,
       tagIds: body.tagIds,
+      subGoals: body.subGoals,
       clarity: body.clarity,
       commitmentWhy: body.commitmentWhy,
       ifThenPlan: body.ifThenPlan,
@@ -111,6 +119,82 @@ export function createApiApp(repo: RumboRepository): Hono {
     }
 
     const result = await updateGoalStatus(repo, id, body.status);
+    if (!result.ok) {
+      const statusCode = result.error.includes('not found') ? 404 : 400;
+      return c.json({ error: result.error }, statusCode);
+    }
+    return c.json({ goal: result.value });
+  });
+
+  app.post('/api/goals/:id/subgoals', async (c) => {
+    const goalId = c.req.param('id');
+    const body = await c.req.json<{
+      id?: string;
+      title?: string;
+      done?: boolean;
+      parentIds?: readonly string[];
+    }>();
+    if (!body.title) {
+      return c.json({ error: 'title is required.' }, 400);
+    }
+
+    const result = await addGoalSubGoal(repo, goalId, {
+      id: body.id ?? crypto.randomUUID(),
+      title: body.title,
+      done: body.done,
+      parentIds: body.parentIds,
+    });
+    if (!result.ok) {
+      const statusCode = result.error.includes('not found') ? 404 : 400;
+      return c.json({ error: result.error }, statusCode);
+    }
+    return c.json({ goal: result.value }, 201);
+  });
+
+  app.post('/api/goals/:id/subgoals/connect', async (c) => {
+    const goalId = c.req.param('id');
+    const body = await c.req.json<{ fromId?: string; toId?: string }>();
+    if (!body.fromId || !body.toId) {
+      return c.json({ error: 'fromId and toId are required.' }, 400);
+    }
+    const result = await connectGoalSubGoals(repo, goalId, body.fromId, body.toId);
+    if (!result.ok) {
+      const statusCode = result.error.includes('not found') ? 404 : 400;
+      return c.json({ error: result.error }, statusCode);
+    }
+    return c.json({ goal: result.value });
+  });
+
+  app.delete('/api/goals/:id/subgoals/connect', async (c) => {
+    const goalId = c.req.param('id');
+    const fromId = c.req.query('fromId');
+    const toId = c.req.query('toId');
+    if (!fromId || !toId) {
+      return c.json({ error: 'fromId and toId query params are required.' }, 400);
+    }
+    const result = await disconnectGoalSubGoals(repo, goalId, fromId, toId);
+    if (!result.ok) {
+      const statusCode = result.error.includes('not found') ? 404 : 400;
+      return c.json({ error: result.error }, statusCode);
+    }
+    return c.json({ goal: result.value });
+  });
+
+  app.patch('/api/goals/:id/subgoals/:subGoalId/toggle', async (c) => {
+    const goalId = c.req.param('id');
+    const subGoalId = c.req.param('subGoalId');
+    const result = await toggleGoalSubGoal(repo, goalId, subGoalId);
+    if (!result.ok) {
+      const statusCode = result.error.includes('not found') ? 404 : 400;
+      return c.json({ error: result.error }, statusCode);
+    }
+    return c.json({ goal: result.value });
+  });
+
+  app.delete('/api/goals/:id/subgoals/:subGoalId', async (c) => {
+    const goalId = c.req.param('id');
+    const subGoalId = c.req.param('subGoalId');
+    const result = await removeGoalSubGoal(repo, goalId, subGoalId);
     if (!result.ok) {
       const statusCode = result.error.includes('not found') ? 404 : 400;
       return c.json({ error: result.error }, statusCode);

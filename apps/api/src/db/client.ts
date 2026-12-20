@@ -28,6 +28,7 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       cadence TEXT,
       target_count INTEGER,
       tag_ids_json TEXT NOT NULL DEFAULT '[]',
+      sub_goals_json TEXT NOT NULL DEFAULT '[]',
       clarity TEXT,
       commitment_why TEXT,
       if_then_plan TEXT,
@@ -52,6 +53,16 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       diagnosis_json TEXT
     );
   `);
+
+  // Safe additive migration for existing SQLite databases created before sub_goals_json
+  const goalColumns = sqlite.prepare('PRAGMA table_info(goals)').all() as Array<{
+    name: string;
+  }>;
+  if (!goalColumns.some((col) => col.name === 'sub_goals_json')) {
+    sqlite.exec(
+      "ALTER TABLE goals ADD COLUMN sub_goals_json TEXT NOT NULL DEFAULT '[]';",
+    );
+  }
 
   const db = drizzle(sqlite, { schema });
 

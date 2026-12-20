@@ -13,9 +13,10 @@ export const goalsTable = sqliteTable('goals', {
   status: text('status', {
     enum: ['blocked', 'active', 'at_risk', 'paused', 'completed'],
   }).notNull(),
-  cadence: text('cadence', { enum: ['weekly', 'monthly'] }),
+  cadence: text('cadence'),
   targetCount: integer('target_count'),
   tagIdsJson: text('tag_ids_json').notNull().default('[]'),
+  subGoalsJson: text('sub_goals_json').notNull().default('[]'),
   clarity: text('clarity'),
   commitmentWhy: text('commitment_why'),
   ifThenPlan: text('if_then_plan'),

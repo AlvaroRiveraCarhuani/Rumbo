@@ -1,14 +1,19 @@
 import { eq } from 'drizzle-orm';
-import type {
-  CycleLog,
-  Diagnosis,
-  Goal,
-  GoalId,
-  RecurringStatus,
-  Relation,
-  RelationId,
-  RumboRepository,
-  Tag,
+import {
+  CADENCE_PRESETS,
+  normalizeCadence,
+  type Cadence,
+  type CadenceInput,
+  type CycleLog,
+  type Diagnosis,
+  type Goal,
+  type GoalId,
+  type RecurringStatus,
+  type Relation,
+  type RelationId,
+  type RumboRepository,
+  type SubGoal,
+  type Tag,
 } from '@rumbo/core';
 import type { RumboDatabase } from '../db/client.js';
 import {
@@ -22,12 +27,36 @@ type GoalRow = typeof goalsTable.$inferSelect;
 type RelationRow = typeof relationsTable.$inferSelect;
 type CycleLogRow = typeof cycleLogsTable.$inferSelect;
 
+function parseStoredCadence(raw: string | null): Cadence {
+  if (!raw) return { ...CADENCE_PRESETS.weekly };
+  try {
+    const parsed = JSON.parse(raw) as CadenceInput;
+    const normalized = normalizeCadence(parsed);
+    if (normalized.ok) return normalized.value;
+  } catch {
+    // Legacy rows stored bare strings like "weekly" or "monthly"
+    const normalized = normalizeCadence(raw as CadenceInput);
+    if (normalized.ok) return normalized.value;
+  }
+  return { ...CADENCE_PRESETS.weekly };
+}
+
 function toDomainGoal(row: GoalRow): Goal {
   const tagIds = JSON.parse(row.tagIdsJson) as string[];
+  const rawSubGoals = row.subGoalsJson
+    ? (JSON.parse(row.subGoalsJson) as Array<Partial<SubGoal> & { id: string; title: string }>)
+    : [];
+  const subGoals: SubGoal[] = rawSubGoals.map((sub) => ({
+    id: sub.id,
+    title: sub.title,
+    done: Boolean(sub.done),
+    parentIds: Array.isArray(sub.parentIds) ? sub.parentIds : [],
+  }));
   const base = {
     id: row.id,
     title: row.title,
     tagIds,
+    subGoals,
     clarity: row.clarity ?? undefined,
     commitmentWhy: row.commitmentWhy ?? undefined,
     ifThenPlan: row.ifThenPlan ?? undefined,
@@ -46,7 +75,7 @@ function toDomainGoal(row: GoalRow): Goal {
     ...base,
     kind: 'recurring',
     status: row.status as RecurringStatus,
-    cadence: row.cadence ?? 'weekly',
+    cadence: parseStoredCadence(row.cadence),
     targetCount: row.targetCount ?? undefined,
   };
 }
@@ -111,10 +140,11 @@ export class DrizzleRumboRepository implements RumboRepository {
       kind: goal.kind,
       title: goal.title,
       status: goal.status,
-      cadence: goal.kind === 'recurring' ? goal.cadence : null,
+      cadence: goal.kind === 'recurring' ? JSON.stringify(goal.cadence) : null,
       targetCount:
         goal.kind === 'recurring' ? (goal.targetCount ?? null) : null,
       tagIdsJson: JSON.stringify(goal.tagIds),
+      subGoalsJson: JSON.stringify(goal.subGoals),
       clarity: goal.clarity ?? null,
       commitmentWhy: goal.commitmentWhy ?? null,
       ifThenPlan: goal.ifThenPlan ?? null,
