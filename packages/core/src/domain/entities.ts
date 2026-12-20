@@ -1,0 +1,127 @@
+export type GoalId = string;
+export type RelationId = string;
+export type TagId = string;
+export type CycleLogId = string;
+
+export type RecurringStatus = 'blocked' | 'active' | 'at_risk' | 'paused';
+export type FiniteStatus = RecurringStatus | 'completed';
+export type GoalStatus = FiniteStatus;
+
+export type Cadence = 'weekly' | 'monthly';
+export type FiniteResource = 'time' | 'energy' | 'money';
+
+export interface Tag {
+  readonly id: TagId;
+  readonly name: string;
+  readonly color: string;
+}
+
+export const DEFAULT_TAGS: readonly Tag[] = [
+  { id: 'tag-finance', name: 'Finanzas', color: '#3ecf8e' },
+  { id: 'tag-health', name: 'Salud', color: '#638cff' },
+  { id: 'tag-study', name: 'Estudio', color: '#a78bfa' },
+  { id: 'tag-work', name: 'Trabajo', color: '#f5b942' },
+  { id: 'tag-personal', name: 'Personal', color: '#f472b6' },
+];
+
+interface GoalBase {
+  readonly id: GoalId;
+  readonly title: string;
+  readonly tagIds: readonly TagId[];
+  readonly clarity?: string;
+  readonly commitmentWhy?: string;
+  readonly ifThenPlan?: string;
+  readonly notes?: string;
+}
+
+export interface FiniteGoal extends GoalBase {
+  readonly kind: 'finite';
+  readonly status: FiniteStatus;
+}
+
+export interface RecurringGoal extends GoalBase {
+  readonly kind: 'recurring';
+  readonly status: RecurringStatus;
+  readonly cadence: Cadence;
+  readonly targetCount?: number;
+}
+
+export type Goal = FiniteGoal | RecurringGoal;
+
+export type RelationKind = 'requires' | 'supports' | 'competes_with';
+
+export interface RequiresRelation {
+  readonly id: RelationId;
+  readonly fromId: GoalId;
+  readonly toId: GoalId;
+  readonly kind: 'requires';
+  readonly note?: string;
+}
+
+export interface SupportsRelation {
+  readonly id: RelationId;
+  readonly fromId: GoalId;
+  readonly toId: GoalId;
+  readonly kind: 'supports';
+  readonly note?: string;
+}
+
+export interface CompetesRelation {
+  readonly id: RelationId;
+  readonly fromId: GoalId;
+  readonly toId: GoalId;
+  readonly kind: 'competes_with';
+  readonly sharedResource: FiniteResource;
+  readonly note?: string;
+}
+
+export type Relation = RequiresRelation | SupportsRelation | CompetesRelation;
+
+export type CycleOutcome = 'completed' | 'partial' | 'missed';
+
+export type DiagnosisCause =
+  | 'trigger_missed'
+  | 'blocked_by_goal'
+  | 'resource_shortage'
+  | 'miscalibrated';
+
+export type RecalibrationAction =
+  | 'keep'
+  | 'recalibrate'
+  | 'pause'
+  | 'link_blocker';
+
+export interface Diagnosis {
+  readonly cause: DiagnosisCause;
+  readonly blockingGoalId?: GoalId;
+  readonly missingResource?: FiniteResource;
+  readonly actionTaken: RecalibrationAction;
+  readonly note?: string;
+}
+
+export interface CycleLog {
+  readonly id: CycleLogId;
+  readonly goalId: GoalId;
+  readonly period: string;
+  readonly outcome: CycleOutcome;
+  readonly progressCount?: number;
+  readonly diagnosis?: Diagnosis;
+}
+
+export interface ActiveConflict {
+  readonly otherGoalId: GoalId;
+  readonly sharedResource: FiniteResource;
+}
+
+export interface DerivedGoalSignals {
+  readonly goalId: GoalId;
+  readonly inheritedRiskFrom: readonly GoalId[];
+  readonly unsatisfiedPrerequisites: readonly GoalId[];
+  readonly activeConflicts: readonly ActiveConflict[];
+  readonly supportedBy: readonly GoalId[];
+  readonly supports: readonly GoalId[];
+}
+
+export type DomainResult<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: string };
