@@ -1,0 +1,1281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Wireframe Interactivo v1</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #171a23;
+      --surface-2: #1f2430;
+      --border: #2b3142;
+      --text: #e6e9f2;
+      --muted: #939bb0;
+      --accent: #638cff;
+      --accent-soft: rgba(99, 140, 255, 0.14);
+      --green: #3ecf8e;
+      --green-soft: rgba(62, 207, 142, 0.14);
+      --amber: #f5b942;
+      --amber-soft: rgba(245, 185, 66, 0.14);
+      --red: #ef6461;
+      --red-soft: rgba(239, 100, 97, 0.14);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.14);
+      --radius: 12px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    /* Top Bar */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--accent), var(--purple));
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 14px;
+      color: #fff;
+    }
+
+    .brand h1 { font-size: 16px; font-weight: 600; }
+    .brand span {
+      font-size: 11px;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    nav {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); background: var(--surface-2); }
+    .tab-btn.active {
+      color: var(--text);
+      background: var(--accent-soft);
+      border-color: rgba(99, 140, 255, 0.35);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+    }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .view-header {
+      margin-bottom: 22px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .view-header h2 { font-size: 22px; font-weight: 600; }
+    .view-header p { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+    /* Cards & Layout */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 820px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 500;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-green { background: var(--green-soft); color: var(--green); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber); }
+    .badge-blue { background: var(--accent-soft); color: var(--accent); }
+    .badge-red { background: var(--red-soft); color: var(--red); }
+    .badge-purple { background: var(--purple-soft); color: var(--purple); }
+    .badge-muted { background: var(--surface-2); color: var(--muted); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn:hover { border-color: #46506b; background: #262c3b; }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover { background: #527bf0; border-color: #527bf0; }
+    .btn-green {
+      background: var(--green-soft);
+      border-color: rgba(62, 207, 142, 0.35);
+      color: var(--green);
+    }
+    .btn-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 185, 66, 0.35);
+      color: var(--amber);
+    }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Goal Rows in Focus View */
+    .goal-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .goal-item:last-child { margin-bottom: 0; }
+
+    .goal-info h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .goal-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .goal-actions { display: flex; gap: 8px; align-items: center; }
+
+    .progress-bar {
+      width: 140px;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .alert-box {
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      border: 1px solid;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .alert-amber {
+      background: var(--amber-soft);
+      border-color: rgba(245, 185, 66, 0.35);
+      color: #f8d486;
+    }
+
+    .alert-green {
+      background: var(--green-soft);
+      border-color: rgba(62, 207, 142, 0.35);
+      color: #9beac4;
+    }
+
+    /* Stepper (Create Goal) */
+    .stepper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .step-pill {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .step-pill.active {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .form-hint { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+
+    input[type="text"], select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .radio-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .choice-card {
+      flex: 1;
+      min-width: 180px;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .choice-card.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .choice-card strong { display: block; font-size: 13px; margin-bottom: 2px; }
+    .choice-card span { font-size: 12px; color: var(--muted); }
+
+    /* Diagnostic View */
+    .reason-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+
+    .reason-btn {
+      text-align: left;
+      padding: 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .reason-btn:hover { border-color: var(--accent); }
+    .reason-btn.selected {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .reason-btn strong { display: block; font-size: 14px; margin-bottom: 4px; }
+    .reason-btn span { font-size: 12px; color: var(--muted); }
+
+    .diagnosis-result {
+      margin-top: 16px;
+      padding: 16px;
+      border-radius: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+    }
+
+    /* Tech Tree View */
+    .tree-layout {
+      display: grid;
+      grid-template-columns: 1fr 310px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 920px) {
+      .tree-layout { grid-template-columns: 1fr; }
+    }
+
+    .tree-canvas-wrap {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      overflow-x: auto;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+
+    .legend-item { display: flex; align-items: center; gap: 6px; }
+    .line-solid { width: 22px; height: 2px; background: var(--accent); }
+    .line-dashed { width: 22px; height: 0; border-top: 2px dashed var(--purple); }
+    .line-conflict { width: 22px; height: 0; border-top: 2px dashed var(--red); }
+
+    .tree-stage {
+      position: relative;
+      min-width: 680px;
+      height: 410px;
+      background: radial-gradient(circle at 1px 1px, #232838 1px, transparent 0);
+      background-size: 24px 24px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .tier-labels {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 10px 14px 0;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+
+    .tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .tree-node {
+      position: absolute;
+      width: 184px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border);
+      cursor: pointer;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+
+    .tree-node:hover { transform: translateY(-2px); }
+    .tree-node.selected { box-shadow: 0 0 0 2px var(--accent); }
+    .tree-node.status-stable { border-color: rgba(62, 207, 142, 0.55); }
+    .tree-node.status-risk { border-color: rgba(245, 185, 66, 0.7); }
+    .tree-node.status-window { border-color: rgba(99, 140, 255, 0.75); }
+    .tree-node.status-locked { opacity: 0.55; border-style: dashed; }
+
+    .tree-node-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+    .tree-node-sub { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; align-items: center; }
+
+    .detail-panel h3 { font-size: 16px; margin-bottom: 6px; }
+    .detail-row {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .detail-row strong {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--surface-2);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 50;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-logo">R</div>
+    <h1>Rumbo</h1>
+    <span>Wireframe v1 · Prototipo desechable</span>
+  </div>
+  <nav>
+    <button class="tab-btn active" data-view="focus">1. Tu Semana</button>
+    <button class="tab-btn" data-view="create">2. Crear Meta</button>
+    <button class="tab-btn" data-view="diagnose">3. Diagnóstico de Ciclo</button>
+    <button class="tab-btn" data-view="tree">4. Mapa (Tech Tree)</button>
+  </nav>
+</header>
+
+<main>
+  <!-- VIEW 1: FOCUS / WEEKLY -->
+  <section id="view-focus" class="view active">
+    <div class="view-header">
+      <div>
+        <h2>Tu Semana</h2>
+        <p>Solo aparecen metas activas y desbloqueadas. Lo bloqueado o pausado queda fuera de esta vista.</p>
+      </div>
+      <button class="btn btn-primary" onclick="openCheckin()">Check-in semanal (2 min)</button>
+    </div>
+
+    <div id="dependency-banner"></div>
+
+    <div class="grid-2">
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>En ventana ahora (acción puntual del ciclo)</span>
+            <span class="badge badge-blue">Días 1 al 5</span>
+          </div>
+          <div id="window-goals"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>Ritmo semanal (compromisos continuos)</span>
+            <span class="badge badge-muted">Sin obligación de fichar diario</span>
+          </div>
+          <div id="weekly-goals"></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <div class="card-title">
+            <span>Cimientos que sostienen tu árbol</span>
+            <span class="badge badge-muted">Mantenimiento</span>
+          </div>
+          <div id="foundation-goals"></div>
+        </div>
+
+        <div class="card" id="checkin-box" style="display:none;">
+          <div class="card-title">
+            <span>Check-in semanal rápido</span>
+            <button class="btn btn-sm" onclick="closeCheckin()">Cerrar</button>
+          </div>
+          <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+            En lugar de tildar 15 casillas todos los días, ajustas tu semana real en un minuto:
+          </p>
+          <div id="checkin-list"></div>
+          <button class="btn btn-green" style="margin-top:12px; width:100%; justify-content:center;" onclick="finishCheckin()">
+            Guardar check-in de la semana
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 2: CREATE GOAL -->
+  <section id="view-create" class="view">
+    <div class="view-header">
+      <div>
+        <h2>Crear Meta (~30 segundos)</h2>
+        <p>Solo lo mínimo útil. Las conexiones complejas se descubren con el uso real, no el día 1.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width: 680px;">
+      <div class="stepper">
+        <div class="step-pill active" id="pill-1" onclick="setStep(1)">1. Qué y ritmo</div>
+        <div class="step-pill" id="pill-2" onclick="setStep(2)">2. Para qué (opcional)</div>
+        <div class="step-pill" id="pill-3" onclick="setStep(3)">3. Prevención (opcional)</div>
+      </div>
+
+      <div id="step-1">
+        <div class="form-group">
+          <label>¿Qué quieres lograr?</label>
+          <input type="text" id="new-title" placeholder="Ej. Ahorrar fondo de emergencia de $1,500" />
+        </div>
+        <div class="form-group">
+          <label>Tipo de meta</label>
+          <div class="radio-row">
+            <div class="choice-card selected" id="type-recurring" onclick="selectType('recurring')">
+              <strong>Recurrente / Mantenimiento</strong>
+              <span>Ritmo continuo (ej. mensual, 4x semana)</span>
+            </div>
+            <div class="choice-card" id="type-finite" onclick="selectType('finite')">
+              <strong>Finita / Hito</strong>
+              <span>Tiene fecha o condición de cierre</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Criterio claro de cumplimiento</label>
+          <input type="text" id="new-clarity" placeholder="Ej. Transferir $200 entre el día 1 y el 5 de cada mes" />
+        </div>
+        <button class="btn btn-primary" onclick="setStep(2)">Siguiente →</button>
+      </div>
+
+      <div id="step-2" style="display:none;">
+        <div class="form-group">
+          <label>¿Por qué te importa realmente? (opcional)</label>
+          <div class="form-hint">Ancla el compromiso para no abandonarla ante el primer imprevisto.</div>
+          <input type="text" id="new-why" placeholder="Ej. Tener tranquilidad financiera en 5 años" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="setStep(1)">← Atrás</button>
+          <button class="btn btn-primary" onclick="setStep(3)">Siguiente →</button>
+        </div>
+      </div>
+
+      <div id="step-3" style="display:none;">
+        <div class="form-group">
+          <label>¿Depende de alguna meta que ya tienes? (opcional)</label>
+          <div class="form-hint">Si todavía no lo sabes, déjalo vacío; el grafo crecerá con la práctica.</div>
+          <select id="new-dep">
+            <option value="">Ninguna por ahora</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Plan Si-Entonces ante un obstáculo probable (WOOP, opcional)</label>
+          <input type="text" id="new-plan" placeholder="Ej. Si no llego al monto completo, invierto el mínimo y reviso gastos" />
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="setStep(2)">← Atrás</button>
+          <button class="btn btn-primary" onclick="createGoal()">Guardar meta en el mapa</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VIEW 3: CYCLE DIAGNOSTIC -->
+  <section id="view-diagnose" class="view">
+    <div class="view-header">
+      <div>
+        <h2>Diagnóstico de Ciclo (Sin Culpa)</h2>
+        <p>El sistema nunca adivina por qué falló un ciclo. Te pregunta en un toque para evitar falsos positivos.</p>
+      </div>
+    </div>
+
+    <div class="card" style="max-width: 760px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+        <span class="badge badge-amber">Ventana cerrada · Días 1 al 5</span>
+        <span class="badge badge-muted">Sin racha rota · Modo brújula</span>
+      </div>
+      <h3 style="font-size:18px; margin-bottom:6px;">No se registró "Invertir $200 en ETF (IBKR)" este mes</h3>
+      <p style="font-size:13px; color:var(--muted);">
+        ¿Qué fue lo que realmente pasó? Elige una opción para recalibrar sin caer en el bucle del "el próximo mes":
+      </p>
+
+      <div class="reason-grid">
+        <button class="reason-btn" onclick="selectReason('forgot', this)">
+          <strong>Se me pasó la fecha</strong>
+          <span>Tenía el dinero, pero perdí la ventana y lo pateé.</span>
+        </button>
+        <button class="reason-btn" onclick="selectReason('budget', this)">
+          <strong>Faltó presupuesto / excedente</strong>
+          <span>Este mes no llegué al monto disponible para invertir.</span>
+        </button>
+        <button class="reason-btn" onclick="selectReason('other', this)">
+          <strong>Otro bloqueo imprevisto</strong>
+          <span>Apareció una fricción o gasto que no estaba en el mapa.</span>
+        </button>
+      </div>
+
+      <div id="diagnosis-output" style="display:none;" class="diagnosis-result"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: TECH TREE MAP -->
+  <section id="view-tree" class="view">
+    <div class="view-header">
+      <div>
+        <h2>Mapa de Metas (Árbol Tecnológico)</h2>
+        <p>Vista de estrategia. Haz clic en cualquier nodo para ver sus 5 piezas y probar cómo un cambio se propaga.</p>
+      </div>
+    </div>
+
+    <div class="tree-layout">
+      <div class="tree-canvas-wrap">
+        <div class="legend">
+          <div class="legend-item"><span class="line-solid"></span> Dependencia bloqueante (DAG)</div>
+          <div class="legend-item"><span class="line-dashed"></span> Sinergia / Multifinalidad</div>
+          <div class="legend-item"><span class="line-conflict"></span> Conflicto de recurso</div>
+        </div>
+
+        <div class="tree-stage" id="tree-stage">
+          <div class="tier-labels">
+            <span>Nivel 1 · Cimientos</span>
+            <span>Nivel 2 · En curso</span>
+            <span>Nivel 3 · Desbloqueables</span>
+          </div>
+          <svg class="tree-svg" id="tree-svg"></svg>
+          <div id="tree-nodes"></div>
+        </div>
+      </div>
+
+      <div class="card detail-panel" id="node-detail">
+        <p style="color:var(--muted); font-size:13px;">Selecciona un nodo del mapa para inspeccionarlo.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const state = {
+    goals: [
+      {
+        id: 'budget',
+        title: 'Controlar presupuesto mensual',
+        area: 'Finanzas',
+        type: 'recurring',
+        tier: 1,
+        x: 24, y: 58,
+        status: 'risk', // 'stable' | 'risk' | 'window' | 'locked'
+        clarity: 'Cerrar el mes con al menos $200 de excedente libre',
+        why: 'Sin excedente real, cualquier meta de inversión se traba',
+        plan: 'Si a mitad de mes supero el 60% del presupuesto, recorto gastos variables',
+        cadence: 'Mantenimiento mensual',
+        progress: null,
+        target: null
+      },
+      {
+        id: 'cook',
+        title: 'Cocinar en casa',
+        area: 'Salud + Ahorro',
+        type: 'recurring',
+        tier: 1,
+        x: 24, y: 175,
+        status: 'stable',
+        clarity: 'Cocinar al menos 5 días por semana en lugar de pedir comida',
+        why: 'Una sola rutina que mejora alimentación y libera presupuesto',
+        plan: 'Si el domingo estoy cansado, preparo al menos 2 bases simples',
+        cadence: 'Semanal',
+        progress: 4,
+        target: 5,
+        multifinal: ['Salud', 'Ahorro']
+      },
+      {
+        id: 'sleep',
+        title: 'Dormir 7.5 horas',
+        area: 'Salud',
+        type: 'recurring',
+        tier: 1,
+        x: 24, y: 292,
+        status: 'stable',
+        clarity: 'Acostarme antes de las 23:30 al menos 5 noches/semana',
+        why: 'Base de energía para entrenar y estudiar',
+        plan: 'Si pasa de las 23:00 estudiando, corto y sigo al día siguiente',
+        cadence: 'Mantenimiento semanal',
+        progress: null,
+        target: null
+      },
+      {
+        id: 'ibkr',
+        title: 'Invertir $200 en IBKR',
+        area: 'Finanzas',
+        type: 'recurring',
+        tier: 2,
+        x: 256, y: 58,
+        status: 'window',
+        clarity: 'Comprar lote de ETF entre el día 1 y el 5 de cada mes',
+        why: 'Construir colchón e independencia financiera a 5 años',
+        plan: 'Si no llego a $200, transfiero mínimo $50 y reviso presupuesto',
+        cadence: 'Mensual (días 1–5)',
+        completedThisCycle: false
+      },
+      {
+        id: 'train',
+        title: 'Entrenar fuerza',
+        area: 'Salud',
+        type: 'recurring',
+        tier: 2,
+        x: 256, y: 175,
+        status: 'stable',
+        clarity: 'Completar 4 sesiones de entrenamiento por semana',
+        why: 'Mantener energía, fuerza y claridad mental',
+        plan: 'Si un día no llego al gimnasio, hago 20 min en casa',
+        cadence: 'Semanal',
+        progress: 3,
+        target: 4
+      },
+      {
+        id: 'study',
+        title: 'Certificación técnica',
+        area: 'Estudio',
+        type: 'finite',
+        tier: 2,
+        x: 256, y: 292,
+        status: 'stable',
+        clarity: 'Completar los 6 módulos y rendir el examen en 3 meses',
+        why: 'Acceder a mejores oportunidades laborales',
+        plan: 'Si una semana viene cargada, protejo 2 bloques cortos de 45 min',
+        cadence: 'Hito finito · 2/6 módulos',
+        progress: 2,
+        target: 6
+      },
+      {
+        id: 'freedom',
+        title: 'Portafolio de 12 meses de gastos',
+        area: 'Finanzas',
+        type: 'finite',
+        tier: 3,
+        x: 486, y: 112,
+        status: 'locked',
+        clarity: 'Acumular inversiones equivalentes a 1 año de gastos fijos',
+        why: 'Libertad real para tomar decisiones de carrera sin presión',
+        plan: 'Reevaluar monto anual al subir ingresos',
+        cadence: 'Bloqueada hasta estabilizar aportes 6 meses'
+      }
+    ],
+    edges: [
+      { from: 'budget', to: 'ibkr', kind: 'requires' },
+      { from: 'ibkr', to: 'freedom', kind: 'requires' },
+      { from: 'cook', to: 'budget', kind: 'synergy' },
+      { from: 'cook', to: 'train', kind: 'synergy' },
+      { from: 'sleep', to: 'train', kind: 'requires' },
+      { from: 'sleep', to: 'study', kind: 'conflict' },
+      { from: 'study', to: 'freedom', kind: 'synergy' }
+    ],
+    selectedNodeId: 'ibkr',
+    newGoalType: 'recurring',
+    budgetMissCount: 2
+  };
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  // Navigation
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchView(btn.dataset.view));
+  });
+
+  function switchView(viewId) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.view === viewId));
+    document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + viewId));
+    renderAll();
+  }
+
+  // Render View 1: Focus
+  function renderFocus() {
+    const budget = state.goals.find(g => g.id === 'budget');
+    const banner = document.getElementById('dependency-banner');
+    if (budget && budget.status === 'risk') {
+      banner.innerHTML = `
+        <div class="alert-box alert-amber">
+          <div>
+            <strong>Señal de dependencia:</strong> "Controlar presupuesto mensual" está <em>En riesgo</em> → puede frenar <strong>Invertir $200 en IBKR</strong> este mes.
+          </div>
+          <button class="btn btn-sm" onclick="switchView('tree')">Ver en el mapa</button>
+        </div>
+      `;
+    } else {
+      banner.innerHTML = `
+        <div class="alert-box alert-green">
+          <div>
+            <strong>Cimientos estables:</strong> Tus metas base están al día. No hay dependencias bloqueando tu semana.
+          </div>
+        </div>
+      `;
+    }
+
+    // Window goals
+    const winEl = document.getElementById('window-goals');
+    const winGoals = state.goals.filter(g => g.status === 'window');
+    winEl.innerHTML = winGoals.map(g => `
+      <div class="goal-item">
+        <div class="goal-info">
+          <h3>${g.title}</h3>
+          <div class="goal-meta">
+            <span class="badge badge-blue">${g.cadence}</span>
+            <span>${g.clarity}</span>
+          </div>
+        </div>
+        <div class="goal-actions">
+          ${g.completedThisCycle
+            ? `<span class="badge badge-green">Cumplido este ciclo</span>`
+            : `<button class="btn btn-green btn-sm" onclick="completeWindow('${g.id}')">Cumplido</button>
+               <button class="btn btn-amber btn-sm" onclick="switchView('diagnose')">No pude este ciclo</button>`
+          }
+        </div>
+      </div>
+    `).join('') || `<p style="color:var(--muted); font-size:13px;">No tienes ventanas abiertas hoy.</p>`;
+
+    // Weekly recurring goals
+    const weekEl = document.getElementById('weekly-goals');
+    const weekGoals = state.goals.filter(g => g.progress !== null && g.progress !== undefined && g.status !== 'locked');
+    weekEl.innerHTML = weekGoals.map(g => {
+      const pct = Math.min(100, Math.round((g.progress / g.target) * 100));
+      const tags = g.multifinal
+        ? g.multifinal.map(m => `<span class="badge badge-purple">Aporta a ${m}</span>`).join('')
+        : `<span class="badge badge-muted">${g.area}</span>`;
+      return `
+        <div class="goal-item">
+          <div class="goal-info">
+            <h3>${g.title}</h3>
+            <div class="goal-meta">
+              ${tags}
+              <span>${g.progress} / ${g.target}</span>
+            </div>
+            <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="goal-actions">
+            <button class="btn btn-sm" onclick="incProgress('${g.id}')">+1 rápido</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Foundation goals
+    const foundEl = document.getElementById('foundation-goals');
+    const foundations = state.goals.filter(g => g.tier === 1 && (g.progress === null || g.progress === undefined));
+    foundEl.innerHTML = foundations.map(g => `
+      <div class="goal-item">
+        <div class="goal-info">
+          <h3>${g.title}</h3>
+          <div class="goal-meta">
+            <span class="badge ${g.status === 'risk' ? 'badge-amber' : 'badge-green'}">
+              ${g.status === 'risk' ? 'En riesgo' : 'Estable'}
+            </span>
+            <span>${g.cadence}</span>
+          </div>
+        </div>
+        <div class="goal-actions">
+          <button class="btn btn-sm" onclick="toggleHealth('${g.id}')">
+            Marcar ${g.status === 'risk' ? 'Estable' : 'En riesgo'}
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function completeWindow(id) {
+    const g = state.goals.find(x => x.id === id);
+    if (g) {
+      g.completedThisCycle = true;
+      showToast('Ciclo registrado como cumplido.');
+      renderAll();
+    }
+  }
+
+  function incProgress(id) {
+    const g = state.goals.find(x => x.id === id);
+    if (g && g.progress < g.target) {
+      g.progress += 1;
+      showToast(`${g.title}: ${g.progress}/${g.target}`);
+      renderAll();
+    }
+  }
+
+  function toggleHealth(id) {
+    const g = state.goals.find(x => x.id === id);
+    if (!g) return;
+    g.status = g.status === 'risk' ? 'stable' : 'risk';
+    showToast(`"${g.title}" ahora está ${g.status === 'risk' ? 'En riesgo' : 'Estable'}.`);
+    renderAll();
+  }
+
+  // Check-in semanal
+  function openCheckin() {
+    const box = document.getElementById('checkin-box');
+    box.style.display = 'block';
+    const list = document.getElementById('checkin-list');
+    const items = state.goals.filter(g => g.progress !== null && g.progress !== undefined);
+    list.innerHTML = items.map(g => `
+      <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px solid var(--border); font-size:13px;">
+        <span>${g.title}</span>
+        <div style="display:flex; align-items:center; gap:8px;">
+          <button class="btn btn-sm" onclick="adjCheckin('${g.id}', -1)">-</button>
+          <strong>${g.progress}/${g.target}</strong>
+          <button class="btn btn-sm" onclick="adjCheckin('${g.id}', 1)">+</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function adjCheckin(id, delta) {
+    const g = state.goals.find(x => x.id === id);
+    if (!g) return;
+    g.progress = Math.max(0, Math.min(g.target, g.progress + delta));
+    openCheckin();
+    renderFocus();
+  }
+
+  function closeCheckin() {
+    document.getElementById('checkin-box').style.display = 'none';
+  }
+
+  function finishCheckin() {
+    closeCheckin();
+    showToast('Check-in semanal guardado. Cero fricción diaria.');
+  }
+
+  // View 2: Create Goal
+  function setStep(n) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById('step-' + i).style.display = i === n ? 'block' : 'none';
+      document.getElementById('pill-' + i).classList.toggle('active', i === n);
+    });
+  }
+
+  function selectType(t) {
+    state.newGoalType = t;
+    document.getElementById('type-recurring').classList.toggle('selected', t === 'recurring');
+    document.getElementById('type-finite').classList.toggle('selected', t === 'finite');
+  }
+
+  function populateDepSelect() {
+    const sel = document.getElementById('new-dep');
+    const current = sel.value;
+    sel.innerHTML = '<option value="">Ninguna por ahora</option>' +
+      state.goals.map(g => `<option value="${g.id}">${g.title}</option>`).join('');
+    sel.value = current;
+  }
+
+  function createGoal() {
+    const title = document.getElementById('new-title').value.trim();
+    if (!title) {
+      showToast('Escribe un título corto para la meta.');
+      setStep(1);
+      return;
+    }
+    const clarity = document.getElementById('new-clarity').value.trim() || 'Criterio por definir';
+    const why = document.getElementById('new-why').value.trim() || 'Sin nota de compromiso aún';
+    const dep = document.getElementById('new-dep').value;
+    const plan = document.getElementById('new-plan').value.trim() || 'Sin plan Si-Entonces aún';
+    const id = 'goal-' + Date.now();
+
+    const newGoal = {
+      id,
+      title,
+      area: 'Personal',
+      type: state.newGoalType,
+      tier: dep ? 3 : 2,
+      x: dep ? 486 : 486,
+      y: 255,
+      status: dep ? 'locked' : 'stable',
+      clarity,
+      why,
+      plan,
+      cadence: state.newGoalType === 'recurring' ? 'Semanal' : 'Hito finito',
+      progress: dep ? null : 0,
+      target: dep ? null : 4
+    };
+
+    state.goals.push(newGoal);
+    if (dep) state.edges.push({ from: dep, to: id, kind: 'requires' });
+    state.selectedNodeId = id;
+
+    document.getElementById('new-title').value = '';
+    document.getElementById('new-clarity').value = '';
+    document.getElementById('new-why').value = '';
+    document.getElementById('new-plan').value = '';
+    setStep(1);
+    showToast(`"${title}" agregada a tu mapa.`);
+    switchView('tree');
+  }
+
+  // View 3: Diagnostic
+  function selectReason(reason, btn) {
+    document.querySelectorAll('.reason-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const out = document.getElementById('diagnosis-output');
+    out.style.display = 'block';
+
+    if (reason === 'forgot') {
+      out.innerHTML = `
+        <span class="badge badge-blue" style="margin-bottom:8px;">Diagnóstico: Falla de disparador (no de presupuesto)</span>
+        <p style="font-size:14px; margin-bottom:10px;">
+          Perfecto: <strong>no tocamos tu meta de presupuesto</strong> (cero falsos positivos). El ajuste es solo de ventana y recordatorio.
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Ventana reprogramada para los próximos 3 días.')">Reprogramar ventana 3 días</button>
+          <button class="btn btn-sm" onclick="showToast('Recordatorio movido al día de cobro.')">Mover aviso al día de cobro</button>
+        </div>
+      `;
+    } else if (reason === 'budget') {
+      out.innerHTML = `
+        <span class="badge badge-amber" style="margin-bottom:8px;">Patrón confirmado (${state.budgetMissCount} meses seguidos)</span>
+        <p style="font-size:14px; margin-bottom:8px;">
+          Tu cuello de botella real hoy está en el nodo base <strong>Controlar presupuesto mensual</strong>, no en falta de voluntad para invertir.
+        </p>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:12px;">
+          Tu plan Si-Entonces guardado dice: <em>"Si no llego a $200, transfiero mínimo $50 y reviso presupuesto."</em>
+        </p>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary btn-sm" onclick="showToast('Plan B activado: aporte mínimo de $50 este mes.')">Ejecutar Plan B ($50)</button>
+          <button class="btn btn-amber btn-sm" onclick="showToast('IBKR pausado 1 ciclo. Foco movido a Presupuesto.')">Pausar IBKR 1 mes y priorizar Presupuesto</button>
+        </div>
+      `;
+    } else {
+      out.innerHTML = `
+        <span class="badge badge-purple" style="margin-bottom:8px;">Aprendizaje en la cancha</span>
+        <p style="font-size:13px; color:var(--muted); margin-bottom:10px;">
+          Si este bloqueo se repite, puedes convertirlo en un nodo base de tu árbol sin tener que haberlo adivinado el día 1.
+        </p>
+        <input type="text" id="custom-blocker" placeholder="Ej. Configurar transferencia automática al bróker" style="margin-bottom:10px;" />
+        <button class="btn btn-primary btn-sm" onclick="addBlockerNode()">Convertir en prerrequisito en el mapa</button>
+      `;
+    }
+  }
+
+  function addBlockerNode() {
+    const val = document.getElementById('custom-blocker').value.trim();
+    if (!val) return showToast('Describe el bloqueo primero.');
+    const id = 'blk-' + Date.now();
+    state.goals.push({
+      id,
+      title: val,
+      area: 'Desbloqueo',
+      type: 'finite',
+      tier: 1,
+      x: 486, y: 270,
+      status: 'window',
+      clarity: 'Resolver este bloqueo para destrabar el ciclo',
+      why: 'Descubierto durante un ciclo real de IBKR',
+      plan: 'Dedicar un bloque de 30 min esta semana',
+      cadence: 'Hito de desbloqueo'
+    });
+    state.edges.push({ from: id, to: 'ibkr', kind: 'requires' });
+    state.selectedNodeId = id;
+    showToast('Bloqueo convertido en nodo base del árbol.');
+    switchView('tree');
+  }
+
+  // View 4: Tech Tree
+  function renderTree() {
+    const container = document.getElementById('tree-nodes');
+    const svg = document.getElementById('tree-svg');
+    container.innerHTML = '';
+    svg.innerHTML = '';
+
+    // Draw edges
+    state.edges.forEach(e => {
+      const a = state.goals.find(g => g.id === e.from);
+      const b = state.goals.find(g => g.id === e.to);
+      if (!a || !b) return;
+      const x1 = a.x + 184;
+      const y1 = a.y + 30;
+      const x2 = b.x;
+      const y2 = b.y + 30;
+      const mx = (x1 + x2) / 2;
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      // If same column (vertical relation like cook -> budget or sleep -> study)
+      const sameCol = Math.abs(a.x - b.x) < 40;
+      const d = sameCol
+        ? `M ${a.x + 92} ${a.y} C ${a.x + 92} ${(a.y + b.y)/2}, ${b.x + 92} ${(a.y + b.y)/2}, ${b.x + 92} ${b.y + 60}`
+        : `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+
+      path.setAttribute('d', d);
+      path.setAttribute('fill', 'none');
+      path.setAttribute('stroke-width', '2');
+      if (e.kind === 'requires') {
+        path.setAttribute('stroke', '#638cff');
+      } else if (e.kind === 'synergy') {
+        path.setAttribute('stroke', '#a78bfa');
+        path.setAttribute('stroke-dasharray', '5,4');
+      } else {
+        path.setAttribute('stroke', '#ef6461');
+        path.setAttribute('stroke-dasharray', '4,4');
+      }
+      svg.appendChild(path);
+    });
+
+    // Draw nodes
+    const statusLabel = {
+      stable: ['Estable', 'badge-green'],
+      risk: ['En riesgo', 'badge-amber'],
+      window: ['En ventana', 'badge-blue'],
+      locked: ['Bloqueada', 'badge-muted']
+    };
+
+    state.goals.forEach(g => {
+      const el = document.createElement('div');
+      el.className = `tree-node status-${g.status} ${state.selectedNodeId === g.id ? 'selected' : ''}`;
+      el.style.left = g.x + 'px';
+      el.style.top = g.y + 'px';
+      const [lbl, cls] = statusLabel[g.status] || ['Activa', 'badge-muted'];
+      el.innerHTML = `
+        <div class="tree-node-title">${g.title}</div>
+        <div class="tree-node-sub">
+          <span>${g.area}</span>
+          <span class="badge ${cls}" style="padding:1px 7px; font-size:10px;">${lbl}</span>
+        </div>
+      `;
+      el.onclick = () => {
+        state.selectedNodeId = g.id;
+        renderTree();
+      };
+      container.appendChild(el);
+    });
+
+    renderNodeDetail();
+  }
+
+  function renderNodeDetail() {
+    const panel = document.getElementById('node-detail');
+    const g = state.goals.find(x => x.id === state.selectedNodeId);
+    if (!g) return;
+
+    const incoming = state.edges.filter(e => e.to === g.id);
+    const outgoing = state.edges.filter(e => e.from === g.id);
+    const nameOf = id => (state.goals.find(x => x.id === id) || {}).title || id;
+
+    const kindText = { requires: 'Requiere', synergy: 'Recibe apoyo de', conflict: 'Compite con' };
+    const outText = { requires: 'Desbloquea', synergy: 'Aporta a', conflict: 'Compite con' };
+
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px;">
+        <span class="badge badge-muted">${g.type === 'recurring' ? 'Recurrente' : 'Finita'}</span>
+        <span class="badge badge-blue">${g.area}</span>
+      </div>
+      <h3>${g.title}</h3>
+      <div class="detail-row">
+        <strong>Claridad (qué cuenta como cumplido)</strong>
+        ${g.clarity}
+      </div>
+      <div class="detail-row">
+        <strong>Compromiso (por qué importa)</strong>
+        ${g.why}
+      </div>
+      <div class="detail-row">
+        <strong>Plan Si-Entonces (WOOP)</strong>
+        ${g.plan}
+      </div>
+      <div class="detail-row">
+        <strong>Conexiones en la red</strong>
+        ${incoming.map(e => `<div>• ${kindText[e.kind]}: <em>${nameOf(e.from)}</em></div>`).join('')}
+        ${outgoing.map(e => `<div>• ${outText[e.kind]}: <em>${nameOf(e.to)}</em></div>`).join('')}
+        ${incoming.length + outgoing.length === 0 ? '<span style="color:var(--muted)">Sin conexiones aún</span>' : ''}
+      </div>
+      ${g.tier === 1 ? `
+        <div class="detail-row">
+          <button class="btn btn-sm" style="width:100%; justify-content:center;" onclick="toggleHealth('${g.id}')">
+            Simular estado: ${g.status === 'risk' ? 'Pasar a Estable' : 'Pasar a En riesgo'}
+          </button>
+        </div>
+      ` : ''}
+    `;
+  }
+
+  function renderAll() {
+    renderFocus();
+    populateDepSelect();
+    renderTree();
+  }
+
+  renderAll();
+</script>
+</body>
+</html>

@@ -1,0 +1,2085 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Arquitectura Hexagonal · Rumbo v1</title>
+<style>
+:root{
+  --bg:#070b16; --panel:#0f172b; --panel-2:#131d35; --panel-3:#18233f;
+  --line:rgba(148,163,184,.16); --line-strong:rgba(148,163,184,.32);
+  --text:#e8eefc; --muted:#98a7c0; --dim:#6b7c99;
+  --teal:#2dd4bf; --teal-soft:rgba(45,212,191,.12);
+  --sky:#60a5fa; --sky-soft:rgba(96,165,250,.12);
+  --amber:#fbbf24; --amber-soft:rgba(251,191,36,.12);
+  --rose:#fb7185; --rose-soft:rgba(251,113,133,.12);
+  --violet:#c4b5fd; --violet-soft:rgba(196,181,253,.12);
+  --green:#4ade80; --green-soft:rgba(74,222,128,.12);
+  --radius:16px;
+  --mono:ui-monospace,"SF Mono","Cascadia Code",Menlo,Consolas,monospace;
+  --sans:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:
+  radial-gradient(900px 620px at 6% -6%,rgba(45,212,191,.13),transparent 62%),
+  radial-gradient(820px 620px at 100% 6%,rgba(96,165,250,.12),transparent 62%),
+  radial-gradient(720px 520px at 50% 112%,rgba(251,191,36,.07),transparent 62%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:linear-gradient(rgba(148,163,184,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(148,163,184,.05) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 82%);mask-image:radial-gradient(ellipse at 50% 25%,#000 25%,transparent 82%)}
+button{font-family:inherit}
+[hidden]{display:none!important}
+::selection{background:rgba(45,212,191,.3)}
+code,pre,.mono{font-family:var(--mono)}
+a{color:var(--teal)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+/* ---------- Chrome ---------- */
+#progress{position:fixed;top:0;left:0;right:0;height:3px;z-index:70;background:rgba(148,163,184,.08)}
+#progress-bar{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--sky) 55%,var(--amber));transition:width .35s ease}
+.topbar{position:fixed;top:0;left:0;right:0;height:56px;z-index:60;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 clamp(12px,3vw,28px);background:rgba(7,11,22,.74);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:9px;background:none;border:0;color:var(--text);cursor:pointer;font-weight:700;font-size:14.5px;padding:4px 2px}
+.brand-mark{width:26px;height:26px;border-radius:8px;background:linear-gradient(135deg,var(--teal),var(--sky));color:#04121a;display:grid;place-items:center;font-weight:800;font-size:13px}
+.brand-sub{font-family:var(--mono);font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-left:9px;border-left:1px solid var(--line-strong)}
+.top-actions{display:flex;align-items:center;gap:8px}
+.top-hint{font-size:11.5px;color:var(--dim);margin-right:6px;white-space:nowrap}
+.icon-btn{display:inline-flex;align-items:center;gap:6px;background:rgba(19,29,53,.8);border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:12px;font-weight:600;padding:7px 11px;cursor:pointer;transition:.15s;white-space:nowrap}
+.icon-btn:hover{color:var(--text);border-color:rgba(45,212,191,.5)}
+.controls{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:55;display:flex;align-items:center;gap:8px;padding:7px 9px;background:rgba(11,18,34,.88);border:1px solid var(--line-strong);border-radius:999px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 14px 44px rgba(0,0,0,.5);max-width:calc(100vw - 20px)}
+.nav-btn{width:36px;height:36px;flex:0 0 36px;border-radius:50%;border:1px solid var(--line);background:var(--panel-2);color:var(--text);font-size:16px;cursor:pointer;display:grid;place-items:center;transition:.15s}
+.nav-btn:hover:not(:disabled){border-color:var(--teal);color:var(--teal)}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.counter{font-family:var(--mono);font-size:11.5px;letter-spacing:.08em;color:var(--muted);min-width:62px;text-align:center}
+.dots{display:flex;align-items:center;gap:5px;padding:0 4px}
+.dot{width:7px;height:7px;border-radius:50%;border:0;padding:0;background:rgba(148,163,184,.28);cursor:pointer;transition:.2s}
+.dot:hover{background:rgba(148,163,184,.6)}
+.dot.active{width:20px;border-radius:99px;background:var(--teal)}
+
+/* ---------- Base slide ---------- */
+.slide{display:none;min-height:100vh;padding:78px clamp(15px,4vw,40px) 98px}
+.slide.active{display:block;animation:slideIn .38s cubic-bezier(.2,.7,.2,1) both}
+@keyframes slideIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.slide-inner{max-width:1180px;margin:0 auto}
+.slide-head{margin-bottom:clamp(16px,2.2vw,26px);max-width:960px}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--teal);margin-bottom:11px}
+.kicker span{display:inline-grid;place-items:center;min-width:28px;height:22px;padding:0 7px;border-radius:7px;background:var(--teal-soft);border:1px solid rgba(45,212,191,.3);color:var(--teal);letter-spacing:.04em}
+h1,h2.slide-title,h3{letter-spacing:-.02em}
+h2.slide-title{font-size:clamp(26px,3.4vw,42px);line-height:1.08;font-weight:800}
+.lede{margin-top:11px;color:var(--muted);font-size:clamp(14px,1.25vw,17px);max-width:880px;line-height:1.55}
+.lede b,.lede strong{color:#d5e0f5;font-weight:600}
+.hl{color:var(--teal)} .hl2{color:var(--amber)}
+.card{background:linear-gradient(165deg,rgba(19,29,53,.9),rgba(13,21,39,.92));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px,1.7vw,22px)}
+.card,.dag-layout>*,.map-layout>*,.review-grid>*,.flow-grid>*,.when-grid>*,.ports-grid>*,.route-grid>*,.hex-layout>*{min-width:0}
+.map-wrap,.map-scroll,.dag-card,.dag-side,.review-card{min-width:0;max-width:100%}
+.card-title{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10.5px;letter-spacing:.05em;text-transform:uppercase;padding:4px 9px;border-radius:999px;border:1px solid transparent;white-space:nowrap;line-height:1.3}
+.t-teal{background:var(--teal-soft);border-color:rgba(45,212,191,.32);color:var(--teal)}
+.t-sky{background:var(--sky-soft);border-color:rgba(96,165,250,.32);color:var(--sky)}
+.t-amber{background:var(--amber-soft);border-color:rgba(251,191,36,.32);color:var(--amber)}
+.t-violet{background:var(--violet-soft);border-color:rgba(196,181,253,.32);color:var(--violet)}
+.t-rose{background:var(--rose-soft);border-color:rgba(251,113,133,.32);color:var(--rose)}
+.t-green{background:var(--green-soft);border-color:rgba(74,222,128,.32);color:var(--green)}
+.t-muted{background:rgba(148,163,184,.1);border-color:var(--line);color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-size:13.5px;font-weight:600;color:var(--text);background:rgba(19,29,53,.95);border:1px solid var(--line-strong);border-radius:11px;padding:10px 15px;cursor:pointer;transition:transform .12s,border-color .15s,background .15s,box-shadow .15s;text-align:center;line-height:1.25}
+.btn:hover:not(:disabled){border-color:rgba(45,212,191,.55);transform:translateY(-1px)}
+.btn:active:not(:disabled){transform:translateY(0)}
+.btn.primary{background:linear-gradient(135deg,var(--teal),#38bdf8);color:#04121a;border-color:transparent;box-shadow:0 6px 22px rgba(45,212,191,.2)}
+.btn.primary:hover:not(:disabled){filter:brightness(1.06);border-color:transparent}
+.btn.sm{padding:7px 11px;font-size:12px;border-radius:9px}
+.btn.ghost{background:transparent}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.seg{display:inline-flex;background:rgba(7,11,22,.6);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap;max-width:100%}
+.seg-btn{font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:transparent;border:0;border-radius:9px;padding:8px 12px;cursor:pointer;transition:.15s;line-height:1.25}
+.seg-btn:hover{color:var(--text)}
+.seg-btn.active{background:var(--teal-soft);color:var(--teal);box-shadow:inset 0 0 0 1px rgba(45,212,191,.3)}
+.callout{border:1px solid var(--line);border-left:3px solid var(--teal);background:rgba(45,212,191,.06);border-radius:12px;padding:12px 14px;font-size:13.5px;color:#cfe0f5;line-height:1.55}
+.callout b{color:var(--text)}
+.callout.amber{border-left-color:var(--amber);background:rgba(251,191,36,.06)}
+.callout.violet{border-left-color:var(--violet);background:rgba(196,181,253,.06)}
+.callout.rose{border-left-color:var(--rose);background:rgba(251,113,133,.06)}
+.kbd{display:inline-grid;place-items:center;min-width:24px;height:22px;padding:0 6px;margin-right:3px;border-radius:6px;border:1px solid var(--line-strong);border-bottom-width:2px;background:rgba(19,29,53,.9);font-family:var(--mono);font-size:10.5px;color:#cbd5e1}
+p code,li code,h3 code,.gloss-def code,.gloss-rumbo code,.review-verdict code,.myth-real code{font-family:var(--mono);font-size:.86em;color:#fde68a;background:rgba(251,191,36,.09);border:1px solid rgba(251,191,36,.18);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.gloss-head{max-width:none}
+.gloss-card.flipped .gloss-face{border-color:rgba(45,212,191,.38)}
+.scroll-hint{display:none;font-family:var(--mono);font-size:10.5px;letter-spacing:.04em;color:var(--dim);margin-bottom:6px}
+
+/* ---------- Portada ---------- */
+.slide-cover .slide-inner{min-height:calc(100vh - 180px);display:flex;align-items:center}
+.cover-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:clamp(18px,4vw,52px);align-items:center;width:100%}
+.cover-copy h1{font-size:clamp(44px,7vw,84px);line-height:.98;margin:4px 0 18px;font-weight:800;letter-spacing:-.035em}
+.grad{background:linear-gradient(100deg,var(--teal) 8%,var(--sky) 55%,var(--violet));-webkit-background-clip:text;background-clip:text;color:transparent}
+.cover-copy .lede{font-size:clamp(15px,1.4vw,18.5px);max-width:570px}
+.cover-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
+.cover-meta{margin-top:26px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--muted)}
+.cover-art{display:grid;place-items:center}
+.cover-hex{width:min(100%,480px);height:auto;filter:drop-shadow(0 20px 60px rgba(45,212,191,.15));animation:floaty 7s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.spin-slow{animation:spin 36s linear infinite;transform-origin:260px 260px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.svg-label{font-family:var(--mono);font-size:15px;letter-spacing:.22em;fill:#e8eefc;font-weight:700}
+.svg-small{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;fill:#98a7c0}
+.svg-t{fill:var(--teal)} .svg-a{fill:var(--amber)} .svg-s{fill:var(--sky)}
+
+/* ---------- Slide 2: demo acoplamiento ---------- */
+.demo-toolbar{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.demo-actions{display:flex;gap:8px;flex-wrap:wrap}
+.impact-zone{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(15,23,43,.65);transition:border-color .3s,background .3s,box-shadow .3s}
+.zone-tag{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.node-row{display:flex;flex-wrap:wrap;gap:8px}
+.node{display:inline-flex;align-items:center;gap:7px;padding:8px 12px;border-radius:10px;border:1px solid var(--line-strong);background:#101a31;font-size:13px;font-weight:600;color:var(--text);transition:all .28s ease}
+.node.core-node{border-color:rgba(45,212,191,.4);background:linear-gradient(135deg,rgba(45,212,191,.14),rgba(96,165,250,.1));color:#d7fff8}
+.node.ghost{display:none;border-style:dashed;border-color:rgba(251,191,36,.55);color:var(--amber);background:rgba(251,191,36,.07)}
+.connector{display:flex;justify-content:center;padding:7px 0;position:relative}
+.connector::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:0;border-left:2px dashed rgba(251,113,133,.5)}
+.conn-mixed,.conn-hex{position:relative;z-index:1;font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;padding:3px 10px;border-radius:999px;background:#0b1324;border:1px solid rgba(251,113,133,.4);color:#fda4af}
+.conn-hex{display:none;border-color:rgba(196,181,253,.45);color:var(--violet)}
+.only-hex{display:none}
+.impact-stage[data-mode="hex"] .conn-hex{display:inline-block}
+.impact-stage[data-mode="hex"] .conn-mixed{display:none}
+.impact-stage[data-mode="hex"] .connector::before{border-left-color:rgba(196,181,253,.5);border-left-style:solid}
+.impact-stage[data-mode="hex"] .only-hex{display:inline}
+.impact-stage[data-mode="hex"] .only-mixed{display:none}
+.impact-stage[data-mode="hex"] .core-zone{border-color:rgba(45,212,191,.55);box-shadow:0 0 0 1px rgba(45,212,191,.15),0 0 46px rgba(45,212,191,.09);background:rgba(45,212,191,.045)}
+.impact-stage[data-mode="mixed"] .impact-zone{border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.035)}
+.impact-stage[data-mode="mixed"] .core-zone{border-color:rgba(251,113,133,.5);background:rgba(251,113,133,.07)}
+.impact-stage[data-mode="mixed"] .core-node{border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.12);color:#ffe4e6}
+.node.hit-bad{border-color:var(--rose)!important;background:rgba(251,113,133,.17)!important;color:#ffe4e6!important;box-shadow:0 0 0 3px rgba(251,113,133,.12);animation:pulseBad 1s ease}
+.node.hit-ok{border-color:var(--teal)!important;background:rgba(45,212,191,.15)!important;color:#d7fff8!important;box-shadow:0 0 0 3px rgba(45,212,191,.12)}
+.node.hit-swap{border-color:var(--amber)!important;background:rgba(251,191,36,.15)!important;color:#fde68a!important;box-shadow:0 0 0 3px rgba(251,191,36,.12)}
+.impact-stage.show-pg[data-mode="hex"] .node.ghost{display:inline-flex}
+@keyframes pulseBad{0%{transform:scale(1)}35%{transform:scale(1.035)}100%{transform:scale(1)}}
+.demo-result{margin-top:14px;border-radius:12px;padding:13px 15px;font-size:13.5px;line-height:1.55;border:1px solid var(--line);background:rgba(7,11,22,.5);color:var(--muted);min-height:54px;transition:.2s}
+.demo-result.bad{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.08);color:#ffd7dc}
+.demo-result.ok{border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.08);color:#c9fff5}
+.demo-result b{color:var(--text)}
+.demo-result code{font-size:12px;color:var(--amber);background:rgba(251,191,36,.08);padding:1px 5px;border-radius:5px}
+
+/* ---------- Slide 3: hexágono ---------- */
+.hex-layout{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(16px,2.4vw,30px);align-items:center}
+.hex-stage{position:relative;width:100%;max-width:480px;aspect-ratio:1/1;margin:0 auto;container-type:inline-size}
+.hex-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.hex-edge{stroke-width:1.8;opacity:.55;transition:opacity .2s,stroke-width .2s}
+.hex-edge.active{opacity:1;stroke-width:2.6}
+.hex-chip{position:absolute;transform:translate(-50%,-50%);width:23%;min-height:9.5cqw;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:1.5cqw 1cqw;border-radius:2.6cqw;border:1px solid var(--line-strong);background:rgba(16,26,49,.96);color:var(--text);cursor:pointer;font-family:inherit;line-height:1.15;transition:transform .16s,border-color .2s,box-shadow .2s,background .2s;z-index:2}
+.hex-chip b{font-size:clamp(10px,2.5cqw,13.5px);font-weight:700;letter-spacing:-.01em}
+.hex-chip small{font-family:var(--mono);font-size:clamp(7.5px,1.7cqw,10px);color:var(--muted);letter-spacing:.02em}
+.hex-chip.in{border-color:rgba(96,165,250,.45)}
+.hex-chip.out{border-color:rgba(251,191,36,.45)}
+.hex-chip.in::before,.hex-chip.out::before{content:"";position:absolute;top:1.2cqw;right:1.2cqw;width:1.4cqw;height:1.4cqw;border-radius:50%;background:var(--sky)}
+.hex-chip.out::before{background:var(--amber)}
+.hex-chip:hover{transform:translate(-50%,-50%) translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+.hex-chip.active{border-color:var(--teal);background:rgba(45,212,191,.14);box-shadow:0 0 0 1px rgba(45,212,191,.35),0 0 30px rgba(45,212,191,.16)}
+.hex-center{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:36%;aspect-ratio:1.16/1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2cqw;border-radius:3.4cqw;border:1.5px solid rgba(45,212,191,.55);background:linear-gradient(160deg,rgba(20,48,60,.96),rgba(12,24,44,.96));color:var(--text);cursor:pointer;z-index:2;text-align:center;transition:.2s;font-family:inherit}
+.hex-center .hc-kicker{font-family:var(--mono);font-size:clamp(8px,1.9cqw,10.5px);letter-spacing:.16em;color:var(--teal);text-transform:uppercase}
+.hex-center b{font-size:clamp(12px,3.1cqw,18px);font-weight:800;letter-spacing:-.02em}
+.hex-center small{font-size:clamp(8px,1.85cqw,11px);color:var(--muted);line-height:1.3}
+.hex-center:hover,.hex-center.active{box-shadow:0 0 0 2px rgba(45,212,191,.35),0 0 44px rgba(45,212,191,.22);border-color:var(--teal)}
+.hex-legend{display:flex;gap:14px;flex-wrap:wrap;justify-content:center;margin-top:12px;font-size:11.5px;color:var(--muted)}
+.hex-legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.detail-panel{background:linear-gradient(165deg,rgba(19,29,53,.92),rgba(13,21,39,.94));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(16px,2vw,24px);min-height:330px;display:flex;flex-direction:column;gap:10px;justify-content:center}
+.detail-panel h3{font-size:clamp(19px,2vw,25px);line-height:1.15}
+.detail-panel p{font-size:14.5px;color:#c6d3e8;line-height:1.6}
+.detail-block{border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.detail-block>span{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:4px}
+.detail-block code{font-size:12.5px;color:var(--amber);background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.2);padding:3px 7px;border-radius:7px;display:inline-block;overflow-wrap:anywhere}
+.detail-block p{font-size:13px;color:var(--muted)}
+
+/* ---------- Slide 4: puertos y adaptadores ---------- */
+.ports-grid{display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:clamp(14px,2vw,22px);align-items:start}
+.port-cards{display:flex;flex-direction:column;gap:12px}
+.port-card{border:1px solid var(--line);border-radius:14px;padding:15px 16px;background:rgba(15,23,43,.6);border-left:3px solid var(--sky)}
+.port-card.out{border-left-color:var(--amber)}
+.port-card h3{font-size:16px;margin:9px 0 6px;line-height:1.25}
+.port-card p{font-size:13.5px;color:#c6d3e8;line-height:1.55}
+.port-q{font-size:12.5px;color:var(--muted);font-style:italic;margin-top:7px;line-height:1.5}
+.port-eg{margin-top:10px;font-family:var(--mono);font-size:11.5px;color:var(--violet);background:rgba(196,181,253,.07);border:1px solid rgba(196,181,253,.2);border-radius:8px;padding:7px 9px;line-height:1.45;overflow-wrap:anywhere}
+.code-card{background:#0a1122;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.code-tabs{display:flex;gap:2px;padding:6px 6px 0;background:rgba(19,29,53,.7);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.code-tab{font:inherit;font-size:12px;font-weight:600;color:var(--muted);background:transparent;border:0;border-bottom:2px solid transparent;padding:9px 12px;cursor:pointer;border-radius:8px 8px 0 0}
+.code-tab:hover{color:var(--text)}
+.code-tab.active{color:var(--teal);border-bottom-color:var(--teal);background:rgba(45,212,191,.06)}
+.code-panel pre{margin:0;padding:16px 16px 14px;overflow-x:auto;font-size:12.2px;line-height:1.62;color:#dbe7ff;tab-size:2}
+.code-panel .c{color:#6f86a8;font-style:italic}
+.code-note{padding:11px 15px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted);background:rgba(19,29,53,.45);line-height:1.5}
+.code-note b{color:#d5e0f5}
+
+/* ---------- Slide 5: flujo ---------- */
+.flow-shell{display:flex;flex-direction:column;gap:14px}
+.flow-top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.flow-scenario{font-family:var(--mono);font-size:11.5px;color:var(--muted);background:rgba(15,23,43,.7);border:1px solid var(--line);padding:7px 11px;border-radius:9px;line-height:1.4}
+.flow-grid{display:grid;grid-template-columns:minmax(215px,.72fr) minmax(0,1.28fr);gap:14px;align-items:stretch}
+.flow-steps{list-style:none;display:flex;flex-direction:column;gap:6px}
+.flow-step{width:100%;display:flex;align-items:center;gap:9px;text-align:left;background:rgba(15,23,43,.55);border:1px solid var(--line);border-radius:11px;padding:8px 10px;color:var(--muted);cursor:pointer;transition:.15s;font:inherit}
+.flow-step:hover{border-color:var(--line-strong);color:var(--text)}
+.flow-step.active{border-color:rgba(45,212,191,.55);background:rgba(45,212,191,.08);color:var(--text)}
+.fs-num{flex:0 0 24px;height:24px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;background:rgba(148,163,184,.12);color:var(--muted)}
+.flow-step.active .fs-num{background:var(--teal);color:#04121a;font-weight:700}
+.fs-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.fs-text b{font-size:12.5px;font-weight:600}
+.fs-text small{font-family:var(--mono);font-size:9.5px;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.flow-step.skip{opacity:.45}
+.flow-detail{background:linear-gradient(165deg,rgba(19,29,53,.92),rgba(13,21,39,.94));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(14px,1.8vw,20px);display:flex;flex-direction:column;gap:10px;min-height:330px}
+.flow-detail-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.flow-count{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.06em}
+.flow-detail h3{font-size:clamp(17px,1.8vw,21px);line-height:1.2}
+.flow-action{font-size:14px;color:#c6d3e8;line-height:1.6}
+.flow-not{font-size:12.5px;color:var(--muted);border-left:2px solid var(--rose);padding:4px 0 4px 10px;line-height:1.5}
+.flow-not b{color:#fda4af;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:1px}
+.code-mini{margin:0;background:#080e1c;border:1px solid var(--line);border-radius:10px;padding:11px 12px;overflow-x:auto;font-size:11.8px;line-height:1.58;color:#dbe7ff;white-space:pre;flex:1}
+.flow-controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap}
+.flow-dots{display:flex;gap:5px;align-items:center}
+.fdot{width:8px;height:8px;border-radius:50%;border:0;padding:0;background:rgba(148,163,184,.28);cursor:pointer}
+.fdot.active{background:var(--teal);width:18px;border-radius:99px}
+
+/* ---------- Slide 6: laboratorio DAG ---------- */
+.dag-layout{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(14px,2vw,22px);align-items:start}
+.dag-card{display:flex;flex-direction:column;gap:12px}
+.dag-scroll{overflow-x:auto;border-radius:12px;border:1px solid var(--line);background:radial-gradient(circle at 1px 1px,rgba(148,163,184,.14) 1px,transparent 0) 0 0/22px 22px,#0a1122}
+.dag-svg{display:block;width:100%;height:auto;min-width:560px}
+.dag-node{cursor:pointer;outline:none}
+.dag-node rect{fill:#111c33;stroke:rgba(148,163,184,.34);stroke-width:1.4;transition:stroke .15s,fill .15s}
+.dag-node:hover rect{stroke:rgba(45,212,191,.65)}
+.dag-node text{fill:#e8eefc;font-family:var(--sans);font-size:12.5px;font-weight:600;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.dag-node.sel-from rect{stroke:var(--sky);fill:rgba(96,165,250,.14)}
+.dag-node.sel-to rect{stroke:var(--amber);fill:rgba(251,191,36,.12)}
+.dag-node.sel-from.sel-to rect{stroke:var(--teal);fill:rgba(45,212,191,.16)}
+.dag-node:focus-visible rect{stroke:var(--teal);stroke-width:2.4}
+.dag-edge{fill:none;stroke-width:2}
+.dag-edge.requiere{stroke:var(--teal)}
+.dag-edge.aporta{stroke:var(--violet);stroke-dasharray:6 5}
+.dag-edge.rejected{stroke:var(--rose);stroke-dasharray:5 4}
+.dag-controls{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px;font-size:10.5px;color:var(--muted);font-family:var(--mono);letter-spacing:.04em;text-transform:uppercase;flex:1 1 130px;min-width:0}
+.field select{font:inherit;font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:0;text-transform:none;color:var(--text);background:#0b1324;border:1px solid var(--line-strong);border-radius:9px;padding:8px 9px;width:100%;cursor:pointer}
+.field select:focus{border-color:var(--teal);outline:none}
+.dag-actions{display:flex;gap:8px;flex-wrap:wrap}
+.dag-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted)}
+.dag-legend i{display:inline-block;width:20px;height:0;border-top:2px solid var(--teal);vertical-align:middle;margin-right:5px}
+.dag-legend .lg-aporta{border-top:2px dashed var(--violet)}
+.dag-legend .lg-rej{border-top:2px dashed var(--rose)}
+.dag-hint{font-size:12px;color:var(--dim);line-height:1.45}
+.result{border-radius:11px;padding:11px 13px;font-size:13px;line-height:1.55;border:1px solid var(--line);background:rgba(7,11,22,.55);color:var(--muted);min-height:48px}
+.result.ok{border-color:rgba(45,212,191,.45);background:rgba(45,212,191,.08);color:#c9fff5}
+.result.bad{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.08);color:#ffd8dd;animation:shake .32s ease}
+.result.info{border-color:rgba(96,165,250,.4);background:rgba(96,165,250,.07);color:#d5e6ff}
+.result b{color:#fff}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.dag-side{display:flex;flex-direction:column;gap:12px}
+.dag-side .code-panel pre{font-size:11.6px}
+.note-list{display:flex;flex-direction:column;gap:8px}
+.note{display:flex;gap:9px;font-size:13px;color:#c6d3e8;line-height:1.5}
+.note b{color:var(--text)}
+.note .bullet{flex:0 0 8px;height:8px;border-radius:50%;background:var(--teal);margin-top:6px}
+.note.amber .bullet{background:var(--amber)} .note.violet .bullet{background:var(--violet)}
+
+/* ---------- Slide 7: cuándo se usa ---------- */
+.when-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:clamp(14px,2vw,22px);align-items:start}
+.check-list{display:flex;flex-direction:column;gap:5px}
+.check-row{position:relative;display:flex;align-items:flex-start;gap:10px;padding:9px 10px;border-radius:10px;border:1px solid transparent;cursor:pointer;font-size:13.5px;line-height:1.45;color:#c6d3e8;transition:.15s}
+.check-row:hover{background:rgba(148,163,184,.05)}
+.check-row input{position:absolute;opacity:0;width:1px;height:1px}
+.check-box{flex:0 0 19px;height:19px;margin-top:1px;border-radius:6px;border:1.5px solid var(--line-strong);display:grid;place-items:center;font-size:12px;color:transparent;transition:.15s;background:rgba(7,11,22,.4)}
+.check-row input:checked + .check-box{background:var(--teal);border-color:var(--teal);color:#04121a}
+.check-row input:focus-visible + .check-box{outline:2px solid var(--teal);outline-offset:2px}
+.check-row .pts{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--dim);white-space:nowrap;padding-top:2px}
+.check-row.neg .pts{color:#fda4af}
+.check-row:has(input:checked){border-color:rgba(45,212,191,.25);background:rgba(45,212,191,.05)}
+.check-row.neg:has(input:checked){border-color:rgba(251,113,133,.3);background:rgba(251,113,133,.06)}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.preset-row small{font-size:11.5px;color:var(--dim)}
+.verdict{display:flex;flex-direction:column;gap:11px}
+.verdict-top{display:flex;align-items:baseline;gap:10px}
+.verdict-score{font-family:var(--mono);font-size:42px;font-weight:700;line-height:1;color:var(--teal);letter-spacing:-.04em;transition:color .2s}
+.verdict-of{font-size:12px;color:var(--dim)}
+.verdict-title{font-size:clamp(17px,1.8vw,20px);font-weight:700;line-height:1.25}
+.verdict-text{font-size:13.5px;color:var(--muted);line-height:1.55}
+.meter{position:relative;height:10px;border-radius:99px;background:linear-gradient(90deg,rgba(251,113,133,.55) 0 50%,rgba(251,191,36,.55) 50% 71%,rgba(45,212,191,.6) 71% 100%);margin-top:10px}
+.meter-marker{position:absolute;top:50%;left:35%;width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid #0b1324;transform:translate(-50%,-50%);box-shadow:0 0 0 2px var(--teal);transition:left .35s cubic-bezier(.2,.7,.2,1)}
+.meter-labels{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--dim);margin-top:7px;font-family:var(--mono);letter-spacing:.02em}
+.verdict-rumbo{border:1px solid rgba(45,212,191,.28);background:rgba(45,212,191,.06);border-radius:12px;padding:11px 13px;font-size:12.5px;color:#c6d3e8;line-height:1.55}
+.verdict-rumbo b{color:var(--teal)}
+
+/* ---------- Slide 8: comparador de arquitecturas ---------- */
+.arch-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.arch-tab{font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);background:rgba(15,23,43,.65);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer;transition:.15s}
+.arch-tab:hover{color:var(--text);border-color:var(--line-strong)}
+.arch-tab.active{color:#04121a;background:linear-gradient(135deg,var(--teal),#38bdf8);border-color:transparent}
+.arch-panel{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(14px,2vw,22px);align-items:stretch}
+.arch-visual{background:radial-gradient(circle at 1px 1px,rgba(148,163,184,.12) 1px,transparent 0) 0 0/20px 20px,#0a1122;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:290px;text-align:center}
+.arch-facts{display:flex;flex-direction:column;gap:9px;background:linear-gradient(165deg,rgba(19,29,53,.9),rgba(13,21,39,.92));border:1px solid var(--line);border-radius:14px;padding:clamp(14px,1.8vw,20px)}
+.arch-facts h3{font-size:clamp(17px,1.8vw,21px);line-height:1.2;margin-bottom:2px}
+.fact{font-size:13px;color:#c6d3e8;line-height:1.5;border-top:1px solid var(--line);padding-top:8px}
+.fact:first-of-type{border-top:0;padding-top:0}
+.fact b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);margin-bottom:2px;font-weight:600}
+.arch-bottom{margin-top:14px}
+.stack{width:min(100%,260px);display:flex;flex-direction:column;align-items:stretch}
+.stack-layer{border:1px solid var(--line-strong);border-radius:11px;padding:10px 12px;font-size:12.5px;font-weight:600;background:rgba(19,29,53,.9);text-align:center;line-height:1.3}
+.stack-layer small{display:block;font-weight:400;font-size:10.5px;color:var(--muted);margin-top:2px}
+.stack-arrow{font-family:var(--mono);font-size:9.5px;color:var(--dim);padding:3px 0;display:flex;align-items:center;gap:6px;justify-content:center}
+.stack-arrow::before{content:"";width:2px;height:13px;background:rgba(148,163,184,.4)}
+.stack .bad-layer{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.07)}
+.flow-mini{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%;max-width:290px}
+.flow-mini-row{display:flex;align-items:center;gap:6px;justify-content:center;flex-wrap:wrap}
+.mini-box{border:1px solid var(--line-strong);background:rgba(19,29,53,.92);border-radius:10px;padding:8px 10px;font-size:12px;font-weight:600;line-height:1.25}
+.mini-box small{display:block;font-size:9.5px;font-weight:400;color:var(--muted);margin-top:2px}
+.mini-box.acc{border-color:rgba(45,212,191,.5);background:rgba(45,212,191,.09)}
+.mini-box.warn{border-color:rgba(251,113,133,.45);background:rgba(251,113,133,.07)}
+.mini-box.dash{border-style:dashed;color:var(--muted)}
+.mini-arrow{font-family:var(--mono);font-size:11px;color:var(--dim)}
+.mini-note{font-family:var(--mono);font-size:9.5px;color:var(--dim);line-height:1.45;max-width:265px}
+.rings{position:relative;display:grid;place-items:center;width:min(100%,280px);aspect-ratio:1.22/1}
+.ring{position:absolute;border-radius:18px;border:1px solid var(--line-strong);display:flex;align-items:flex-start;justify-content:center;padding:4px 6px;background:rgba(15,23,43,.55);text-align:center}
+.ring.r1{inset:0;border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.045)}
+.ring.r2{inset:15% 12%;border-color:rgba(251,191,36,.4);background:rgba(251,191,36,.045)}
+.ring.r3{inset:31% 25%;border-color:rgba(96,165,250,.45);background:rgba(96,165,250,.06)}
+.ring.r4{inset:47% 38%;border-color:rgba(45,212,191,.55);background:rgba(45,212,191,.1);border-radius:13px;align-items:center}
+.ring-label{font-size:10px;font-weight:600;color:#d5e0f5;background:rgba(10,17,34,.92);padding:2px 6px;border-radius:6px;border:1px solid var(--line);line-height:1.25}
+.micro-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.micro-box{border:1px solid rgba(45,212,191,.4);background:rgba(19,29,53,.9);border-radius:12px;padding:10px 8px;min-width:74px;font-size:11.5px;font-weight:600;line-height:1.3}
+.micro-box small{display:block;font-family:var(--mono);font-size:8.5px;font-weight:400;color:var(--teal);margin-top:3px;letter-spacing:.04em}
+
+/* ---------- Slide 9: mapa del monorepo ---------- */
+.map-layout{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,.78fr);gap:clamp(14px,2vw,22px);align-items:start}
+.map-wrap{background:radial-gradient(circle at 1px 1px,rgba(148,163,184,.12) 1px,transparent 0) 0 0/22px 22px,#0a1122;border:1px solid var(--line);border-radius:14px;padding:10px;overflow:hidden}
+.map-scroll{overflow-x:auto}
+.map-svg{display:block;width:100%;height:auto;min-width:700px}
+.map-node{cursor:pointer;outline:none}
+.map-node rect.box{fill:#101b32;stroke:rgba(148,163,184,.32);stroke-width:1.4;transition:stroke .15s,fill .15s}
+.map-node:hover rect.box{stroke:rgba(45,212,191,.6)}
+.map-node.selected rect.box{stroke:var(--teal);fill:rgba(45,212,191,.08)}
+.map-node.core rect.box{fill:rgba(45,212,191,.07);stroke:rgba(45,212,191,.5)}
+.map-node.selected.core rect.box{stroke:var(--teal);fill:rgba(45,212,191,.13)}
+.map-node:focus-visible rect.box{stroke:var(--teal);stroke-width:2.4}
+.map-mono{font-family:var(--mono);font-size:12.5px;font-weight:700;fill:#e8eefc}
+.map-title{font-family:var(--sans);font-size:15px;font-weight:700;fill:#e8eefc}
+.map-line{font-family:var(--sans);font-size:11.5px;fill:#a8b7cf}
+.map-mono-sm{font-family:var(--mono);font-size:10.5px;fill:#93a4bf}
+.map-teal{fill:var(--teal);font-family:var(--mono);font-size:10.5px;letter-spacing:.03em}
+.map-amber{fill:var(--amber);font-family:var(--mono);font-size:10.5px;letter-spacing:.03em}
+.map-sky{fill:var(--sky);font-family:var(--mono);font-size:10.5px;letter-spacing:.03em}
+.map-wire{fill:none;stroke:rgba(148,163,184,.4);stroke-width:1.6}
+.map-wire.call{stroke:rgba(96,165,250,.65)}
+.map-wire.port{stroke:rgba(196,181,253,.75);stroke-dasharray:5 4}
+.map-wire.dotted{stroke:rgba(148,163,184,.45);stroke-dasharray:2 4;stroke-width:1.3}
+.map-wire-label{font-family:var(--mono);font-size:9.5px;fill:#8fa1bd;letter-spacing:.04em}
+.pkg-detail{background:linear-gradient(165deg,rgba(19,29,53,.92),rgba(13,21,39,.94));border:1px solid var(--line);border-radius:var(--radius);padding:clamp(15px,1.9vw,21px);display:flex;flex-direction:column;gap:10px;min-height:380px}
+.pkg-detail h3{font-size:clamp(18px,1.9vw,23px);line-height:1.15;overflow-wrap:anywhere}
+.pkg-sub{font-family:var(--mono);font-size:11px;color:var(--dim);line-height:1.45}
+.pkg-block h4{font-family:var(--mono);font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin-bottom:5px;font-weight:600}
+.pkg-block ul{list-style:none;display:flex;flex-direction:column;gap:4px}
+.pkg-block li{font-size:12.8px;color:#c6d3e8;line-height:1.45;padding-left:14px;position:relative}
+.pkg-block li::before{content:"";position:absolute;left:2px;top:8px;width:5px;height:5px;border-radius:50%;background:var(--teal);opacity:.75}
+.pkg-block p{font-size:12.8px;color:#c6d3e8;line-height:1.55}
+.pkg-code{background:#080e1c;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-size:11.3px;line-height:1.55;color:#dbe7ff;overflow-x:auto;white-space:pre;margin-top:5px}
+.import-rules{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.import-rules span{font-size:12px;color:var(--muted);background:rgba(15,23,43,.65);border:1px solid var(--line);border-radius:9px;padding:7px 11px;line-height:1.4}
+.import-rules code{color:var(--teal);font-size:11.5px}
+
+/* ---------- Slide 10: detector de acoplamiento ---------- */
+.review-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.review-card{background:linear-gradient(165deg,rgba(19,29,53,.9),rgba(13,21,39,.92));border:1px solid var(--line);border-radius:14px;padding:15px;display:flex;flex-direction:column;gap:10px}
+.review-file{font-family:var(--mono);font-size:11px;color:var(--sky);overflow-wrap:anywhere}
+.review-card pre{margin:0;background:#080e1c;border:1px solid var(--line);border-radius:10px;padding:11px 12px;overflow-x:auto;font-size:11.4px;line-height:1.55;color:#dbe7ff;white-space:pre;flex:1}
+.review-card pre .c{color:#6f86a8;font-style:italic}
+.review-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.review-btns .q{font-size:12px;color:var(--muted);margin-right:auto}
+.review-btns .btn.chosen.right{background:rgba(45,212,191,.18);border-color:var(--teal);color:#d7fff8;opacity:1}
+.review-btns .btn.chosen.wrong{background:rgba(251,113,133,.16);border-color:var(--rose);color:#ffe4e6;opacity:1}
+.review-verdict{border-radius:11px;padding:11px 13px;font-size:12.8px;line-height:1.55;animation:fadeUp .25s ease}
+.review-verdict.ok{border:1px solid rgba(45,212,191,.4);background:rgba(45,212,191,.07);color:#c9fff5}
+.review-verdict.bad{border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.07);color:#ffd8dd}
+.review-verdict b{display:block;color:#fff;margin-bottom:2px;font-size:13px}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- Glosario ---------- */
+.gloss-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.gloss-tip{font-size:12px;color:var(--dim);margin-bottom:4px}
+.gloss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.gloss-card{display:block;width:100%;height:222px;padding:0;border:0;background:none;text-align:left;cursor:pointer;perspective:1200px;-webkit-tap-highlight-color:transparent}
+.gloss-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.2,.7,.2,1)}
+.gloss-card.flipped .gloss-inner{transform:rotateY(180deg)}
+.gloss-face{position:absolute;inset:0;display:flex;flex-direction:column;gap:7px;padding:14px 15px;border-radius:15px;border:1px solid var(--line);background:linear-gradient(155deg,rgba(23,35,63,.96),rgba(13,21,39,.97));overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.gloss-front{justify-content:space-between}
+.gloss-front strong{font-size:clamp(16px,1.55vw,20px);line-height:1.15;letter-spacing:-.015em;font-weight:700}
+.gloss-hint{font-family:var(--mono);font-size:9px;letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.gloss-tag{align-self:flex-start;font-family:var(--mono);font-size:8.5px;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(148,163,184,.1);border:1px solid var(--line);color:var(--muted)}
+.gloss-tag.teal{background:var(--teal-soft);border-color:rgba(45,212,191,.3);color:var(--teal)}
+.gloss-tag.sky{background:var(--sky-soft);border-color:rgba(96,165,250,.3);color:var(--sky)}
+.gloss-tag.amber{background:var(--amber-soft);border-color:rgba(251,191,36,.3);color:var(--amber)}
+.gloss-tag.violet{background:var(--violet-soft);border-color:rgba(196,181,253,.3);color:var(--violet)}
+.gloss-tag.rose{background:var(--rose-soft);border-color:rgba(251,113,133,.3);color:var(--rose)}
+.gloss-back{transform:rotateY(180deg);background:linear-gradient(155deg,#12253a,#0d1729);border-color:rgba(45,212,191,.32);justify-content:flex-start;overflow-y:auto;scrollbar-width:thin}
+.gloss-back strong{font-size:13px;color:var(--teal);line-height:1.2}
+.gloss-def{font-size:12.2px;line-height:1.45;color:#d5e0f5}
+.gloss-rumbo{font-size:11.4px;line-height:1.42;color:var(--muted);margin-top:auto;padding-top:6px;border-top:1px solid var(--line)}
+.gloss-rumbo b{color:var(--amber);font-weight:600}
+
+/* ---------- Mitos ---------- */
+.myth-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;align-items:start}
+.myth{display:flex;flex-direction:column;gap:8px;text-align:left;background:linear-gradient(160deg,rgba(23,35,63,.92),rgba(13,21,39,.94));border:1px solid var(--line);border-radius:15px;padding:15px;color:var(--text);cursor:pointer;font:inherit;transition:border-color .2s,transform .15s,background .2s}
+.myth:hover{border-color:rgba(251,191,36,.5);transform:translateY(-2px)}
+.myth-tag{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber)}
+.myth-text{font-size:14.5px;font-weight:700;line-height:1.35;letter-spacing:-.01em}
+.myth-cta{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);margin-top:auto;padding-top:4px}
+.myth-real{display:none;font-size:12.7px;line-height:1.55;color:#c6d3e8;border-top:1px solid var(--line);padding-top:9px}
+.myth-real b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+.myth.open{border-color:rgba(45,212,191,.45);background:linear-gradient(160deg,rgba(20,44,58,.92),rgba(13,21,39,.95))}
+.myth.open .myth-real{display:block;animation:fadeUp .22s ease}
+.myth.open .myth-cta{display:none}
+
+/* ---------- Quiz ---------- */
+.quiz{max-width:820px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-height:400px}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.quiz-count{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.quiz-dots{display:flex;gap:5px}
+.qdot{width:22px;height:5px;border-radius:99px;background:rgba(148,163,184,.22)}
+.qdot.now{background:var(--sky)} .qdot.ok{background:var(--teal)} .qdot.fail{background:var(--rose)}
+.quiz h3{font-size:clamp(18px,2vw,24px);line-height:1.25;font-weight:700}
+.quiz-options{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;font:inherit;font-size:14px;line-height:1.45;color:#d5e0f5;background:rgba(15,23,43,.7);border:1px solid var(--line-strong);border-radius:12px;padding:12px 13px;cursor:pointer;transition:.15s;width:100%}
+.opt:hover:not(:disabled){border-color:rgba(96,165,250,.6);background:rgba(96,165,250,.07)}
+.opt .key{flex:0 0 24px;height:24px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:11px;background:rgba(148,163,184,.14);color:var(--muted);font-weight:700}
+.opt:disabled{cursor:default}
+.opt.correct{border-color:var(--teal)!important;background:rgba(45,212,191,.1)!important;color:#d7fff8}
+.opt.correct .key{background:var(--teal);color:#04121a}
+.opt.wrong{border-color:var(--rose)!important;background:rgba(251,113,133,.1)!important;color:#ffe4e6}
+.opt.wrong .key{background:var(--rose);color:#2a0a10}
+.opt.dimmed{opacity:.5}
+.quiz-feedback{border-radius:11px;padding:11px 13px;font-size:13.5px;line-height:1.55;animation:fadeUp .22s ease}
+.quiz-feedback.ok{border:1px solid rgba(45,212,191,.4);background:rgba(45,212,191,.07);color:#c9fff5}
+.quiz-feedback.bad{border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.07);color:#ffd8dd}
+.quiz-feedback b{display:block;color:#fff;margin-bottom:2px}
+.quiz-actions{display:flex;justify-content:flex-end;margin-top:auto}
+.quiz-result{display:flex;flex-direction:column;gap:13px;align-items:flex-start}
+.score-big{font-family:var(--mono);font-size:clamp(44px,6vw,64px);font-weight:700;line-height:1;letter-spacing:-.04em;color:var(--teal)}
+.quiz-result h3{font-size:clamp(19px,2.1vw,25px)}
+.quiz-result p{font-size:14px;color:var(--muted);line-height:1.55;max-width:640px}
+.quiz-review{display:flex;flex-direction:column;gap:5px;width:100%}
+.qr-row{display:flex;gap:9px;align-items:flex-start;font-size:12.8px;line-height:1.45;color:#c6d3e8;border-top:1px solid var(--line);padding-top:6px}
+.qr-row .mk{flex:0 0 auto;font-family:var(--mono);font-size:11px}
+.qr-row.ok .mk{color:var(--teal)} .qr-row.fail .mk{color:var(--rose)}
+.quiz-result-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+/* ---------- Cierre ---------- */
+.route-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,.88fr);gap:clamp(14px,2vw,22px);align-items:start}
+.route-steps{display:flex;flex-direction:column;gap:10px}
+.route-step{display:flex;gap:13px;align-items:flex-start;background:linear-gradient(160deg,rgba(19,29,53,.88),rgba(13,21,39,.92));border:1px solid var(--line);border-radius:14px;padding:14px 15px}
+.route-num{flex:0 0 34px;height:34px;border-radius:11px;display:grid;place-items:center;font-family:var(--mono);font-size:13px;font-weight:700;background:rgba(45,212,191,.12);border:1px solid rgba(45,212,191,.35);color:var(--teal)}
+.route-step h3{font-size:15.5px;line-height:1.3;margin-bottom:3px}
+.route-step p{font-size:13px;color:#c6d3e8;line-height:1.5}
+.route-why{font-size:12.2px;color:var(--muted);line-height:1.5;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.route-why b{color:var(--amber);font-weight:600}
+.rule-card{background:linear-gradient(160deg,rgba(20,48,60,.9),rgba(13,25,45,.95));border:1px solid rgba(45,212,191,.4);border-radius:var(--radius);padding:clamp(16px,2vw,24px);display:flex;flex-direction:column;gap:12px;position:sticky;top:76px}
+.rule-card .tag{align-self:flex-start}
+.rule-quote{font-size:clamp(17px,1.9vw,22px);line-height:1.35;font-weight:700;letter-spacing:-.015em;color:#eafffb}
+.rule-quote em{color:var(--teal);font-style:normal}
+.rule-sub{font-size:13.5px;color:#b9d6d6;line-height:1.55}
+.rule-split{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rule-side{border:1px solid var(--line);border-radius:11px;padding:10px 11px;background:rgba(7,11,22,.35)}
+.rule-side b{display:block;font-family:var(--mono);font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal);margin-bottom:3px}
+.rule-side.amber b{color:var(--amber)}
+.rule-side p{font-size:12.5px;color:#c6d3e8;line-height:1.45}
+.route-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:2px}
+.docs-note{font-family:var(--mono);font-size:10.5px;color:var(--dim);line-height:1.5;margin-top:8px}
+
+/* ---------- Responsive ---------- */
+@media (max-width:980px){
+  .hex-layout,.ports-grid,.dag-layout,.when-grid,.map-layout,.route-grid{grid-template-columns:1fr}
+  .cover-grid{grid-template-columns:1fr;gap:16px}
+  .cover-copy h1{font-size:clamp(42px,11vw,66px)}
+  .cover-hex{width:min(62vw,290px)}
+  .detail-panel,.pkg-detail{min-height:0}
+  .gloss-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .gloss-card{height:204px}
+  .myth-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .rule-card{position:static}
+  .arch-panel{grid-template-columns:1fr}
+  .arch-visual{min-height:230px}
+  .hex-stage{max-width:480px}
+}
+@media (max-width:760px){
+  .top-hint{display:none}
+  .slide{padding:70px 14px 96px}
+  .flow-grid{grid-template-columns:1fr}
+  .flow-steps{flex-direction:row;overflow-x:auto;padding-bottom:4px;gap:6px}
+  .flow-steps li{flex:0 0 auto}
+  .flow-step{width:auto;max-width:190px;padding:7px 9px}
+  .fs-text small{display:none}
+  .flow-detail{min-height:0}
+  .review-grid{grid-template-columns:1fr}
+  .scroll-hint{display:block}
+  .dots{display:none}
+  .cover-copy h1{font-size:clamp(38px,12vw,56px)}
+  .quiz{padding:14px}
+}
+@media (max-width:620px){
+  .cover-art{display:none}
+  .gloss-grid{grid-template-columns:1fr}
+  .gloss-card{height:200px}
+  .myth-grid{grid-template-columns:1fr}
+  .gloss-face{padding:13px 14px}
+  .gloss-def{font-size:13px}
+  .gloss-rumbo{font-size:12px}
+  .brand-sub{display:none}
+  .icon-btn{padding:7px 9px;font-size:11.5px}
+  .arch-tabs{gap:5px}
+  .arch-tab{padding:7px 11px;font-size:11.5px}
+  .rule-split{grid-template-columns:1fr}
+  .demo-toolbar{gap:8px}
+  .node{font-size:12px;padding:7px 10px}
+  .counter{min-width:54px;font-size:10.5px}
+  .hex-legend{font-size:10.5px;gap:8px}
+  .topbar{padding:0 10px}
+}
+@media (max-width:400px){
+  .seg-btn{padding:7px 9px;font-size:11.5px}
+  .slide{padding-left:11px;padding-right:11px}
+  .card{padding:12px}
+  .btn{padding:9px 12px;font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .gloss-inner{transition:none}
+}
+</style>
+</head>
+<body>
+<div id="progress" aria-hidden="true"><span id="progress-bar"></span></div>
+
+<header class="topbar">
+  <button class="brand" type="button" data-goto="0" aria-label="Ir a la portada">
+    <span class="brand-mark">R</span> Rumbo <span class="brand-sub">Arquitectura v1</span>
+  </button>
+  <div class="top-actions">
+    <span class="top-hint">← → navegar · G índice · F pantalla completa</span>
+    <button class="icon-btn" type="button" id="index-btn" aria-haspopup="dialog">☰ Índice</button>
+    <button class="icon-btn" type="button" id="fs-btn" title="Pantalla completa (F)">⤢ Pantalla</button>
+  </div>
+</header>
+
+<main id="deck">
+<!-- 01 · Portada -->
+<section class="slide slide-cover" data-section="Inicio" data-title="Portada">
+  <div class="slide-inner cover-grid">
+    <div class="cover-copy">
+      <p class="kicker">Rumbo · Guía visual interactiva</p>
+      <h1>Arquitectura<br><span class="grad">Hexagonal</span></h1>
+      <p class="lede">Cómo funciona, cuándo conviene y en qué se diferencia de otras arquitecturas. Con cada concepto y herramienta de Rumbo v1 explicados en simple.</p>
+      <div class="cover-actions">
+        <button class="btn primary" type="button" data-goto="1">Empezar por el problema <span aria-hidden="true">→</span></button>
+        <button class="btn" type="button" data-open-index>Ver índice</button>
+      </div>
+      <div class="cover-meta">
+        <div><span class="kbd">←</span><span class="kbd">→</span><span class="kbd">espacio</span> o desliza el dedo en el celular</div>
+        <div><span class="kbd">G</span> abre el índice · <span class="kbd">F</span> pantalla completa</div>
+      </div>
+    </div>
+    <div class="cover-art" aria-hidden="true">
+      <svg class="cover-hex" viewBox="0 0 520 520">
+        <defs>
+          <linearGradient id="hexGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2dd4bf"/><stop offset="1" stop-color="#60a5fa"/></linearGradient>
+          <radialGradient id="coreGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(45,212,191,.38)"/><stop offset="1" stop-color="rgba(45,212,191,0)"/></radialGradient>
+        </defs>
+        <circle cx="260" cy="260" r="238" fill="none" stroke="rgba(148,163,184,.14)" stroke-dasharray="2 7"/>
+        <circle cx="260" cy="260" r="196" fill="none" stroke="rgba(148,163,184,.1)"/>
+        <g class="spin-slow">
+          <circle cx="260" cy="260" r="218" fill="none" stroke="url(#hexGrad)" stroke-opacity=".45" stroke-width="1.5" stroke-dasharray="10 18"/>
+          <circle cx="260" cy="42" r="5" fill="#fbbf24"/>
+          <circle cx="260" cy="478" r="4" fill="#60a5fa"/>
+        </g>
+        <polygon points="260,96 402,178 402,342 260,424 118,342 118,178" fill="rgba(13,22,42,.74)" stroke="url(#hexGrad)" stroke-width="2.4"/>
+        <polygon points="260,150 355,205 355,315 260,370 165,315 165,205" fill="rgba(45,212,191,.06)" stroke="rgba(45,212,191,.5)" stroke-width="1.4" stroke-dasharray="6 6"/>
+        <circle cx="260" cy="260" r="118" fill="url(#coreGlow)"/>
+        <circle cx="402" cy="260" r="5" fill="#60a5fa"/><circle cx="118" cy="260" r="5" fill="#fbbf24"/>
+        <circle cx="331" cy="137" r="4.5" fill="#60a5fa"/><circle cx="189" cy="383" r="4.5" fill="#fbbf24"/>
+        <circle cx="331" cy="383" r="4.5" fill="#60a5fa"/><circle cx="189" cy="137" r="4.5" fill="#fbbf24"/>
+        <text x="260" y="130" text-anchor="middle" class="svg-small">puertos en el borde</text>
+        <text x="260" y="254" text-anchor="middle" class="svg-label">DOMINIO</text>
+        <text x="260" y="276" text-anchor="middle" class="svg-small">reglas + casos de uso</text>
+        <text x="506" y="250" text-anchor="end" class="svg-small svg-s">entradas</text>
+        <text x="14" y="250" class="svg-small svg-a">salidas</text>
+        <text x="260" y="492" text-anchor="middle" class="svg-small">adaptadores afuera</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<!-- 02 · El problema -->
+<section class="slide" data-section="Fundamentos" data-title="El problema: acoplamiento">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>01</span> El problema</p>
+      <h2 class="slide-title">Cuando el dominio depende de todo, <span class="hl">todo te frena</span></h2>
+      <p class="lede">Acoplamiento = cuánto depende una pieza de otra. Si las reglas de Rumbo viven mezcladas con React, Hono y SQLite, cambiar una herramienta te obliga a tocar el corazón de la app. Cambia de modo y prueba dos situaciones.</p>
+    </header>
+
+    <div class="card">
+      <div class="demo-toolbar">
+        <div class="seg" role="group" aria-label="Modo de arquitectura">
+          <button class="seg-btn active" type="button" data-demo-mode="mixed">Sin arquitectura (mezclado)</button>
+          <button class="seg-btn" type="button" data-demo-mode="hex">Con arquitectura hexagonal</button>
+        </div>
+        <div class="demo-actions">
+          <button class="btn sm" type="button" data-demo-action="swap">Cambiar SQLite por PostgreSQL</button>
+          <button class="btn sm" type="button" data-demo-action="test">Correr tests del dominio</button>
+        </div>
+      </div>
+
+      <div class="impact-stage" id="impact-stage" data-mode="mixed">
+        <div class="impact-zone">
+          <span class="zone-tag"><span class="only-mixed">Entradas</span><span class="only-hex">Adaptadores de entrada</span></span>
+          <div class="node-row">
+            <span class="node" data-node="ui">React</span>
+            <span class="node" data-node="http">Hono</span>
+            <span class="node" data-node="tests">Vitest · tests</span>
+          </div>
+        </div>
+        <div class="connector" aria-hidden="true"><span class="conn-mixed">dependencia directa</span><span class="conn-hex">puerto de entrada · casos de uso</span></div>
+        <div class="impact-zone core-zone">
+          <span class="zone-tag"><span class="only-mixed">Todo mezclado en el mismo código</span><span class="only-hex">Núcleo protegido</span></span>
+          <div class="node-row"><span class="node core-node" data-node="core">DAG · riesgo heredado · conflictos · ciclos</span></div>
+        </div>
+        <div class="connector" aria-hidden="true"><span class="conn-mixed">dependencia directa</span><span class="conn-hex">puerto de salida · GoalRepository</span></div>
+        <div class="impact-zone">
+          <span class="zone-tag"><span class="only-mixed">Salidas</span><span class="only-hex">Adaptadores de salida</span></span>
+          <div class="node-row">
+            <span class="node" data-node="db">SQLite + Drizzle</span>
+            <span class="node ghost" data-node="pg">PostgreSQL · adaptador nuevo</span>
+            <span class="node" data-node="clock">Reloj · IDs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-result" id="demo-result" role="status" aria-live="polite">Sin arquitectura: todo está en el mismo bloque. Elige una acción para ver el impacto de un cambio.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 · La idea central -->
+<section class="slide" data-section="Fundamentos" data-title="La idea central: puertos y adaptadores">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>02</span> La idea central</p>
+      <h2 class="slide-title">Un centro protegido, <span class="hl">puertos</span> en el borde y <span class="hl2">adaptadores</span> afuera</h2>
+      <p class="lede">Alistair Cockburn lo llamó «Ports &amp; Adapters» (2005). El hexágono es solo una forma cómoda de dibujar: lo importante es qué está adentro, qué está afuera y quién depende de quién. Toca cada pieza del diagrama.</p>
+    </header>
+
+    <div class="hex-layout">
+      <div>
+        <div class="hex-stage" id="hex-stage">
+          <svg viewBox="0 0 560 560" class="hex-svg" aria-hidden="true">
+            <defs>
+              <marker id="arrSky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#60a5fa"/></marker>
+              <marker id="arrAmber" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#fbbf24"/></marker>
+              <radialGradient id="hexCore" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="rgba(45,212,191,.22)"/><stop offset="1" stop-color="rgba(45,212,191,0)"/></radialGradient>
+            </defs>
+            <polygon points="280,148 394,214 394,346 280,412 166,346 166,214" fill="rgba(13,22,42,.82)" stroke="rgba(45,212,191,.55)" stroke-width="2"/>
+            <polygon points="280,186 357,230 357,330 280,374 203,330 203,230" fill="url(#hexCore)" stroke="rgba(45,212,191,.25)" stroke-width="1.2" stroke-dasharray="5 6"/>
+            <g fill="none" stroke-width="1.8" stroke-linecap="round">
+              <line id="hex-line-react" class="hex-edge" x1="366" y1="126" x2="341" y2="176" stroke="#60a5fa" marker-end="url(#arrSky)"/>
+              <line id="hex-line-hono" class="hex-edge" x1="424" y1="280" x2="399" y2="280" stroke="#60a5fa" marker-end="url(#arrSky)"/>
+              <line id="hex-line-tests" class="hex-edge" x1="366" y1="434" x2="341" y2="384" stroke="#60a5fa" marker-end="url(#arrSky)"/>
+              <line id="hex-line-drizzle" class="hex-edge" x1="226" y1="383" x2="198" y2="432" stroke="#fbbf24" marker-end="url(#arrAmber)"/>
+              <line id="hex-line-clock" class="hex-edge" x1="163" y1="280" x2="139" y2="280" stroke="#fbbf24" marker-end="url(#arrAmber)"/>
+              <line id="hex-line-ids" class="hex-edge" x1="224" y1="178" x2="206" y2="129" stroke="#fbbf24" marker-end="url(#arrAmber)"/>
+            </g>
+            <g>
+              <circle cx="337" cy="181" r="5" fill="#0b1324" stroke="#60a5fa" stroke-width="2"/>
+              <circle cx="394" cy="280" r="5" fill="#0b1324" stroke="#60a5fa" stroke-width="2"/>
+              <circle cx="337" cy="379" r="5" fill="#0b1324" stroke="#60a5fa" stroke-width="2"/>
+              <circle cx="223" cy="379" r="5" fill="#0b1324" stroke="#fbbf24" stroke-width="2"/>
+              <circle cx="166" cy="280" r="5" fill="#0b1324" stroke="#fbbf24" stroke-width="2"/>
+              <circle cx="223" cy="181" r="5" fill="#0b1324" stroke="#fbbf24" stroke-width="2"/>
+            </g>
+          </svg>
+          <button class="hex-chip in" type="button" data-adapter="react" style="left:68.6%;top:17.9%"><b>React</b><small>cliente HTTP</small></button>
+          <button class="hex-chip in" type="button" data-adapter="hono" style="left:87.1%;top:50%"><b>Hono</b><small>rutas HTTP</small></button>
+          <button class="hex-chip in" type="button" data-adapter="tests" style="left:68.6%;top:82.1%"><b>Vitest</b><small>tests</small></button>
+          <button class="hex-chip out" type="button" data-adapter="drizzle" style="left:31.4%;top:82.1%"><b>Drizzle</b><small>SQLite</small></button>
+          <button class="hex-chip out" type="button" data-adapter="clock" style="left:12.9%;top:50%"><b>Reloj</b><small>fecha actual</small></button>
+          <button class="hex-chip out" type="button" data-adapter="ids" style="left:31.4%;top:17.9%"><b>IDs</b><small>generador</small></button>
+          <button class="hex-center active" type="button" data-adapter="core"><span class="hc-kicker">Núcleo</span><b>Rumbo core</b><small>dominio + casos de uso + puertos</small></button>
+        </div>
+        <div class="hex-legend">
+          <span><i style="background:var(--sky)"></i>Entrada: la llama el exterior</span>
+          <span><i style="background:var(--amber)"></i>Salida: la llama el núcleo</span>
+          <span><i style="background:var(--teal)"></i>Núcleo: no conoce a nadie de afuera</span>
+        </div>
+      </div>
+
+      <aside class="detail-panel" id="hex-detail" aria-live="polite">
+        <span class="tag t-teal">El interior</span>
+        <h3>El núcleo de Rumbo</h3>
+        <p>Entidades, reglas de dominio y casos de uso. Es lo único que queda adentro del hexágono.</p>
+        <div class="detail-block"><span>Regla de oro</span><p>Su código no importa React, Hono, Drizzle ni SQLite. Las dependencias siempre apuntan hacia adentro.</p></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 04 · Puertos y adaptadores -->
+<section class="slide" data-section="En acción" data-title="Puertos y adaptadores: los dos lados">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>03</span> Puertos y adaptadores</p>
+      <h2 class="slide-title">Dos lados del hexágono: <span class="hl">qué sabe hacer</span> y <span class="hl2">qué necesita</span></h2>
+      <p class="lede">Un puerto es un contrato (una interfaz de TypeScript) que pertenece al núcleo. Un adaptador es la pieza de afuera que cumple ese contrato traduciendo a una tecnología concreta. Mira el mismo puerto con dos adaptadores distintos.</p>
+    </header>
+
+    <div class="ports-grid">
+      <div class="port-cards">
+        <div class="port-card">
+          <span class="tag t-sky">Puerto de entrada · driving</span>
+          <h3>Lo que el exterior puede pedirle a la app</h3>
+          <p>El <b>núcleo lo implementa</b> con un caso de uso. Un <b>adaptador de entrada</b> lo llama: una ruta HTTP, un test, una CLI.</p>
+          <p class="port-q">Pregunta clave: «¿Qué sabe hacer la app?»</p>
+          <div class="port-eg">Rumbo: Hono → AddRelation.execute(input)<br>o un test de Vitest llamando al mismo caso de uso.</div>
+        </div>
+        <div class="port-card out">
+          <span class="tag t-amber">Puerto de salida · driven</span>
+          <h3>Lo que la app necesita del exterior</h3>
+          <p>El <b>núcleo lo declara</b> como interfaz. Un <b>adaptador de salida</b> lo implementa: base de datos, reloj, generador de IDs, servicio externo.</p>
+          <p class="port-q">Pregunta clave: «¿Qué necesita la app para funcionar?»</p>
+          <div class="port-eg">Rumbo: GoalRepository (guardar/buscar metas),<br>Clock (fecha de hoy), IdGenerator (nuevos IDs).</div>
+        </div>
+      </div>
+
+      <div class="code-card">
+        <div class="code-tabs" role="tablist" aria-label="Ejemplos de código de puertos y adaptadores">
+          <button class="code-tab active" type="button" role="tab" data-code="port" aria-selected="true">Puerto (en core)</button>
+          <button class="code-tab" type="button" role="tab" data-code="real" aria-selected="false">Adaptador real (SQLite)</button>
+          <button class="code-tab" type="button" role="tab" data-code="fake" aria-selected="false">Adaptador de prueba</button>
+        </div>
+        <div class="code-panel" data-panel="port">
+<pre><code><span class="c">// packages/core/src/application/ports.ts</span>
+import type { Goal, GoalId } from '../domain/goal';
+
+export interface GoalRepository {
+  save(goal: Goal): Promise&lt;void&gt;;
+  findById(id: GoalId): Promise&lt;Goal | null&gt;;
+  list(): Promise&lt;Goal[]&gt;;
+}</code></pre>
+        </div>
+        <div class="code-panel" data-panel="real" hidden>
+<pre><code><span class="c">// apps/api/src/db/drizzle-goal-repository.ts</span>
+export class DrizzleGoalRepository implements GoalRepository {
+  async save(goal: Goal): Promise&lt;void&gt; {
+    const row = toRow(goal);
+    await this.db.insert(goalsTable).values(row)
+      .onConflictDoUpdate({ target: goalsTable.id, set: row });
+  }
+
+  async findById(id: GoalId): Promise&lt;Goal | null&gt; {
+    const [row] = await this.db.select().from(goalsTable)
+      .where(eq(goalsTable.id, id));
+    return row ? toGoal(row) : null;
+  }
+
+  async list(): Promise&lt;Goal[]&gt; {
+    const rows = await this.db.select().from(goalsTable);
+    return rows.map(toGoal);
+  }
+}</code></pre>
+        </div>
+        <div class="code-panel" data-panel="fake" hidden>
+<pre><code><span class="c">// packages/core/src/application/fakes.ts (para tests)</span>
+export class InMemoryGoalRepository implements GoalRepository {
+  private readonly items = new Map&lt;GoalId, Goal&gt;();
+
+  async save(goal: Goal): Promise&lt;void&gt; {
+    this.items.set(goal.id, goal);
+  }
+
+  async findById(id: GoalId): Promise&lt;Goal | null&gt; {
+    return this.items.get(id) ?? null;
+  }
+
+  async list(): Promise&lt;Goal[]&gt; {
+    return [...this.items.values()];
+  }
+}</code></pre>
+        </div>
+        <p class="code-note" id="code-note"><b>El puerto vive en el núcleo.</b> Habla el idioma del dominio (Goal, GoalId). No menciona tablas, SQL ni HTTP.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 · Flujo completo -->
+<section class="slide" data-section="En acción" data-title="Una petición real, paso a paso">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>04</span> El flujo completo</p>
+      <h2 class="slide-title">Una petición real, <span class="hl">paso a paso</span></h2>
+      <p class="lede">Conecta «Controlar presupuesto» → «Invertir en IBKR» con <code>requiere</code> y observa qué hace cada pieza… y qué no sabe. Cambia el escenario para ver qué pasa cuando la relación crearía un ciclo.</p>
+    </header>
+
+    <div class="flow-shell">
+      <div class="flow-top">
+        <div class="seg" role="group" aria-label="Escenario del flujo">
+          <button class="seg-btn active" type="button" data-flow-mode="happy">Relación válida</button>
+          <button class="seg-btn" type="button" data-flow-mode="cycle">Relación con ciclo</button>
+        </div>
+        <span class="flow-scenario" id="flow-scenario"></span>
+      </div>
+      <div class="flow-grid">
+        <ol class="flow-steps" id="flow-steps" aria-label="Pasos del flujo"></ol>
+        <div class="flow-detail" id="flow-detail" aria-live="polite"></div>
+      </div>
+      <div class="flow-controls">
+        <button class="btn sm" type="button" id="flow-prev">← Anterior</button>
+        <div class="flow-dots" id="flow-dots"></div>
+        <button class="btn sm primary" type="button" id="flow-next">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 · Laboratorio DAG -->
+<section class="slide" data-section="En acción" data-title="Laboratorio DAG: la regla en tus manos">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>05</span> El dominio en acción</p>
+      <h2 class="slide-title">La regla del DAG, <span class="hl">en tus manos</span></h2>
+      <p class="lede">Las conexiones <code>requiere</code> deben formar un <b>grafo acíclico dirigido</b>: ninguna meta puede depender, directa o indirectamente, de sí misma. Toca dos metas del mapa (o usa los menús) e intenta conectarlas.</p>
+    </header>
+
+    <div class="dag-layout">
+      <div class="card dag-card">
+        <div class="card-title"><span>Laboratorio DAG</span><span class="tag t-muted">función pura del core</span></div>
+        <p class="scroll-hint">Desliza el mapa horizontalmente para ver todas las metas →</p>
+        <div class="dag-scroll">
+          <svg class="dag-svg" id="dag-svg" viewBox="0 0 640 380" role="img" aria-label="Grafo de metas de Rumbo"></svg>
+        </div>
+        <div class="dag-controls">
+          <label class="field">Desde (base)<select id="dag-from"></select></label>
+          <label class="field">Hacia (dependiente)<select id="dag-to"></select></label>
+          <label class="field">Tipo de conexión<select id="dag-type"><option value="requiere">requiere (DAG)</option><option value="aporta_a">aporta_a (sin DAG)</option></select></label>
+        </div>
+        <div class="dag-actions">
+          <button class="btn primary sm" type="button" id="dag-connect">Intentar conectar</button>
+          <button class="btn sm" type="button" id="dag-reset">Reiniciar grafo</button>
+        </div>
+        <div class="result info" id="dag-result" role="status" aria-live="polite"></div>
+        <div class="dag-legend">
+          <span><i></i>requiere (DAG)</span>
+          <span><i class="lg-aporta"></i>aporta_a</span>
+          <span><i class="lg-rej"></i>rechazada por el dominio</span>
+        </div>
+        <p class="dag-hint">Toca una meta y luego otra para elegir origen y destino. El resultado lo decide la misma función pura que usarías en <code>packages/core</code>.</p>
+      </div>
+
+      <div class="dag-side">
+        <div class="code-card">
+          <div class="code-tabs" style="padding:10px 13px"><span class="code-tab active" style="padding:0;border:0;cursor:default">packages/core/src/domain/dag.ts</span></div>
+          <div class="code-panel"><pre><code><span class="c">// packages/core/src/domain/dag.ts</span>
+export function createsCycle(
+  relations: readonly Relation[],
+  base: GoalId,
+  dependent: GoalId,
+): boolean {
+  <span class="c">// ¿"dependent" ya alcanza a "base" por relaciones requiere?</span>
+  const pending: GoalId[] = [dependent];
+  const seen = new Set&lt;GoalId&gt;();
+  while (pending.length &gt; 0) {
+    const current = pending.pop()!;
+    if (current === base) return true;
+    if (seen.has(current)) continue;
+    seen.add(current);
+    for (const r of relations) {
+      if (r.type === 'requiere' && r.from === current) {
+        pending.push(r.to);
+      }
+    }
+  }
+  return false;
+}</code></pre></div>
+        </div>
+        <div class="card note-list">
+          <div class="note"><span class="bullet"></span><span><b>Función pura:</b> mismas entradas → misma salida, sin tocar nada afuera. Por eso se prueba con Vitest en milisegundos.</span></div>
+          <div class="note amber"><span class="bullet"></span><span><b>Solo <code>requiere</code> entra al DAG.</b> <code>aporta_a</code> y <code>compite_con</code> no bloquean metas ni se validan como ciclos.</span></div>
+          <div class="note violet"><span class="bullet"></span><span><b>Invariante:</b> si conectar creara un ciclo, la operación se rechaza y no se guarda nada.</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 · Cuándo se usa -->
+<section class="slide" data-section="Decisión" data-title="¿Cuándo se usa la arquitectura hexagonal?">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>06</span> Cuándo se usa</p>
+      <h2 class="slide-title">No es una medalla: es una herramienta <span class="hl">para cierto tipo de problema</span></h2>
+      <p class="lede">Hexagonal brilla cuando hay reglas de negocio que proteger y el exterior va a cambiar. Estorba cuando solo hay que guardar y mostrar datos. Marca lo que aplica a tu caso.</p>
+    </header>
+
+    <div class="when-grid">
+      <div class="card">
+        <div class="card-title"><span>¿Aplica a tu proyecto?</span><span class="tag t-muted">marca lo que corresponda</span></div>
+        <div class="check-list" id="when-list">
+          <label class="check-row"><input type="checkbox" data-score="2" data-rumbo="1" /><span class="check-box" aria-hidden="true">✓</span><span>Hay reglas de negocio que quiero probar sin UI ni base de datos.</span><span class="pts">+2</span></label>
+          <label class="check-row"><input type="checkbox" data-score="2" data-rumbo="1" /><span class="check-box" aria-hidden="true">✓</span><span>El mismo dominio se usará desde varias entradas (web, API, tests, CLI).</span><span class="pts">+2</span></label>
+          <label class="check-row"><input type="checkbox" data-score="2" data-rumbo="1" /><span class="check-box" aria-hidden="true">✓</span><span>Quiero que cambiar la base de datos o un proveedor no toque las reglas.</span><span class="pts">+2</span></label>
+          <label class="check-row"><input type="checkbox" data-score="1" data-rumbo="1" /><span class="check-box" aria-hidden="true">✓</span><span>El proyecto vivirá meses o años y va a crecer por partes.</span><span class="pts">+1</span></label>
+          <label class="check-row neg"><input type="checkbox" data-score="-2" /><span class="check-box" aria-hidden="true">✓</span><span>Es un CRUD simple: solo guardar y mostrar datos, sin reglas propias.</span><span class="pts">−2</span></label>
+          <label class="check-row neg"><input type="checkbox" data-score="-3" /><span class="check-box" aria-hidden="true">✓</span><span>Es un prototipo desechable o un script de una tarde.</span><span class="pts">−3</span></label>
+          <label class="check-row neg"><input type="checkbox" data-score="-1" /><span class="check-box" aria-hidden="true">✓</span><span>Aprender el patrón ahora frena más de lo que ayuda.</span><span class="pts">−1</span></label>
+        </div>
+        <div class="preset-row">
+          <button class="btn sm" type="button" data-when-preset>Marcar caso Rumbo</button>
+          <button class="btn sm ghost" type="button" data-when-clear>Limpiar</button>
+          <small>El ejemplo Rumbo suma +7.</small>
+        </div>
+      </div>
+
+      <div class="card verdict">
+        <div class="card-title"><span>Veredicto</span><span class="tag t-muted">orientativo</span></div>
+        <div class="verdict-top"><span class="verdict-score" id="verdict-score">0</span><span class="verdict-of">puntos · rango −6 a +8</span></div>
+        <div class="meter" aria-hidden="true"><span class="meter-marker" id="meter-marker"></span></div>
+        <div class="meter-labels"><span>No hace falta</span><span>Según el caso</span><span>Buen caso</span></div>
+        <h3 class="verdict-title" id="verdict-title">Marca lo que aplica a tu proyecto</h3>
+        <p class="verdict-text" id="verdict-text">Cada casilla suma o resta. No es una nota mágica: es una guía para ordenar la decisión.</p>
+        <div class="verdict-rumbo"><b>En Rumbo:</b> el dominio tiene invariantes fuertes (DAG, riesgo heredado, diagnóstico), hay dos clientes (celular y PC) y quieres tests rápidos. Por eso hexagonal encaja.</div>
+      </div>
+    </div>
+
+    <div class="callout amber" style="margin-top:14px"><b>El costo honesto:</b> hexagonal agrega puertos, mapeos entre capas y una raíz de composición. Es más código y más piezas para aprender. Se paga solo si el proyecto tiene reglas que proteger o infraestructura que probablemente cambie; en un CRUD simple, ese costo no se recupera.</div>
+  </div>
+</section>
+
+<!-- 08 · Comparador de arquitecturas -->
+<section class="slide" data-section="Decisión" data-title="Hexagonal frente a otras arquitecturas">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>07</span> Comparador</p>
+      <h2 class="slide-title">¿En qué se diferencia de <span class="hl">otras arquitecturas</span>?</h2>
+      <p class="lede">Elige una arquitectura para ver su idea central, hacia dónde apuntan sus dependencias, dónde vive la base de datos y cómo se relaciona con hexagonal.</p>
+    </header>
+
+    <div class="arch-tabs" role="tablist" aria-label="Arquitecturas para comparar">
+      <button class="arch-tab" type="button" role="tab" data-arch-tab="capas" aria-selected="false">Por capas</button>
+      <button class="arch-tab" type="button" role="tab" data-arch-tab="mvc" aria-selected="false">MVC</button>
+      <button class="arch-tab active" type="button" role="tab" data-arch-tab="hex" aria-selected="true">Hexagonal</button>
+      <button class="arch-tab" type="button" role="tab" data-arch-tab="clean" aria-selected="false">Clean</button>
+      <button class="arch-tab" type="button" role="tab" data-arch-tab="onion" aria-selected="false">Onion</button>
+      <button class="arch-tab" type="button" role="tab" data-arch-tab="micro" aria-selected="false">Microservicios</button>
+    </div>
+
+    <div class="arch-panel" data-arch-panel="capas" hidden>
+      <div class="arch-visual">
+        <div class="stack">
+          <div class="stack-layer">Presentación<small>UI · controladores · vistas</small></div>
+          <div class="stack-arrow">depende de ↓</div>
+          <div class="stack-layer">Negocio<small>reglas de la aplicación</small></div>
+          <div class="stack-arrow" style="color:#fda4af">depende de ↓ · aquí está el problema</div>
+          <div class="stack-layer bad-layer">Datos<small>ORM · tablas · SQL</small></div>
+        </div>
+      </div>
+      <div class="arch-facts">
+        <span class="tag t-muted">Arquitectura clásica</span>
+        <h3>Por capas (Layered / N-capas)</h3>
+        <div class="fact"><b>Idea en una frase</b>Organiza el código en capas horizontales: presentación, negocio y datos.</div>
+        <div class="fact"><b>Dirección de dependencias</b>Hacia abajo: cada capa usa la de abajo. El negocio suele importar el ORM o los repositorios de datos.</div>
+        <div class="fact"><b>¿Dónde vive la base de datos?</b>En la capa inferior; sus modelos muchas veces se filtran hacia el negocio y la UI.</div>
+        <div class="fact"><b>Fortaleza</b>Simple, conocida y fácil de explicar.</div>
+        <div class="fact"><b>Riesgo</b>El negocio queda acoplado a la base: cambiar de motor atraviesa todas las capas.</div>
+        <div class="fact"><b>Relación con hexagonal</b>Hexagonal conserva la separación, pero el negocio define el puerto y la infraestructura lo implementa: invierte la dependencia en las salidas.</div>
+      </div>
+    </div>
+
+    <div class="arch-panel" data-arch-panel="mvc" hidden>
+      <div class="arch-visual">
+        <div class="flow-mini">
+          <div class="flow-mini-row"><span class="mini-box">Usuario</span><span class="mini-arrow">→</span><span class="mini-box">Controlador</span></div>
+          <div class="mini-arrow">↓</div>
+          <div class="flow-mini-row"><span class="mini-box warn">Modelo<small>a menudo = tabla / ORM</small></span><span class="mini-arrow">↔</span><span class="mini-box">Base de datos</span></div>
+          <div class="mini-arrow">↓</div>
+          <div class="flow-mini-row"><span class="mini-box">Vista</span><span class="mini-arrow">→</span><span class="mini-box">Usuario</span></div>
+          <p class="mini-note">Patrón de presentación: ordena cómo entran las peticiones y cómo se muestran las respuestas.</p>
+        </div>
+      </div>
+      <div class="arch-facts">
+        <span class="tag t-muted">Patrón de presentación</span>
+        <h3>MVC (Modelo · Vista · Controlador)</h3>
+        <div class="fact"><b>Idea en una frase</b>Ordena la interfaz y las peticiones: el controlador recibe, el modelo guarda, la vista muestra.</div>
+        <div class="fact"><b>Dirección de dependencias</b>El controlador conoce el modelo y la vista; el modelo suele conocer el ORM.</div>
+        <div class="fact"><b>¿Dónde vive la base de datos?</b>Dentro del Modelo. En Active Record, una clase equivale a una tabla.</div>
+        <div class="fact"><b>Fortaleza</b>Rápido de arrancar; es el patrón por defecto de muchos frameworks web.</div>
+        <div class="fact"><b>Riesgo</b>Controladores con reglas de negocio y «modelos gordos» atados a la base.</div>
+        <div class="fact"><b>Relación con hexagonal</b>MVC puede vivir dentro de los adaptadores de entrada. No define por sí solo dónde van las reglas ni cómo desacoplar la persistencia.</div>
+      </div>
+    </div>
+
+    <div class="arch-panel" data-arch-panel="hex">
+      <div class="arch-visual">
+        <div class="flow-mini">
+          <div class="flow-mini-row"><span class="mini-box">Hono · HTTP</span><span class="mini-arrow">→</span><span class="mini-box">Tests</span></div>
+          <div class="mini-arrow">↓ puerto de entrada ↓</div>
+          <div class="mini-box acc" style="padding:12px 16px">Dominio + casos de uso<small>el núcleo no conoce tecnologías</small></div>
+          <div class="mini-arrow">↑ puerto de salida ↑</div>
+          <div class="flow-mini-row"><span class="mini-box">SQLite + Drizzle</span><span class="mini-box">Reloj</span><span class="mini-box">IDs</span></div>
+          <p class="mini-note">Entradas a un lado, salidas al otro. El núcleo siempre en el medio.</p>
+        </div>
+      </div>
+      <div class="arch-facts">
+        <span class="tag t-teal">Ports &amp; Adapters</span>
+        <h3>Hexagonal</h3>
+        <div class="fact"><b>Idea en una frase</b>Centro con dominio y casos de uso; puertos en el borde; adaptadores afuera.</div>
+        <div class="fact"><b>Dirección de dependencias</b>Siempre hacia adentro. En las salidas, la infraestructura depende del núcleo (inversión de dependencias).</div>
+        <div class="fact"><b>¿Dónde vive la base de datos?</b>Es un detalle reemplazable detrás de un puerto de salida.</div>
+        <div class="fact"><b>Fortaleza</b>Varias entradas y salidas, infraestructura intercambiable, tests del dominio sin framework.</div>
+        <div class="fact"><b>Riesgo</b>Ceremonia y mapeos innecesarios si el dominio es CRUD simple.</div>
+        <div class="fact"><b>Relación con hexagonal</b>Es la arquitectura de esta guía.</div>
+      </div>
+    </div>
+
+    <div class="arch-panel" data-arch-panel="clean" hidden>
+      <div class="arch-visual">
+        <div class="rings">
+          <div class="ring r1"><span class="ring-label">Frameworks y drivers</span></div>
+          <div class="ring r2"><span class="ring-label">Adaptadores de interfaz</span></div>
+          <div class="ring r3"><span class="ring-label">Casos de uso</span></div>
+          <div class="ring r4"><span class="ring-label">Entidades</span></div>
+        </div>
+        <p class="mini-note">La Regla de Dependencia: el código fuente solo apunta hacia adentro.</p>
+      </div>
+      <div class="arch-facts">
+        <span class="tag t-sky">Círculos concéntricos</span>
+        <h3>Clean Architecture</h3>
+        <div class="fact"><b>Idea en una frase</b>Entidades → Casos de uso → Adaptadores de interfaz → Frameworks y drivers, en círculos que apuntan hacia adentro.</div>
+        <div class="fact"><b>Dirección de dependencias</b>La Regla de Dependencia: el código fuente solo apunta hacia adentro.</div>
+        <div class="fact"><b>¿Dónde vive la base de datos?</b>En el círculo más externo: un detalle.</div>
+        <div class="fact"><b>Fortaleza</b>Regla explícita y casos de uso con nombre propio.</div>
+        <div class="fact"><b>Riesgo</b>Muchas capas y nombres; ceremonia si no hay reglas que proteger.</div>
+        <div class="fact"><b>Relación con hexagonal</b>Prima muy cercana. Comparte la inversión de dependencias y los límites; Hexagonal enfatiza la simetría entrada/salida y Clean nombra más capas.</div>
+      </div>
+    </div>
+
+    <div class="arch-panel" data-arch-panel="onion" hidden>
+      <div class="arch-visual">
+        <div class="rings">
+          <div class="ring r1"><span class="ring-label">Infraestructura</span></div>
+          <div class="ring r2"><span class="ring-label">Servicios de aplicación</span></div>
+          <div class="ring r3"><span class="ring-label">Servicios de dominio</span></div>
+          <div class="ring r4"><span class="ring-label">Modelo de dominio</span></div>
+        </div>
+        <p class="mini-note">Capas en cebolla: cuanto más afuera, más tecnología y menos reglas.</p>
+      </div>
+      <div class="arch-facts">
+        <span class="tag t-violet">Cebolla</span>
+        <h3>Onion Architecture</h3>
+        <div class="fact"><b>Idea en una frase</b>Capas alrededor del modelo de dominio: dominio → servicios de dominio → servicios de aplicación → infraestructura.</div>
+        <div class="fact"><b>Dirección de dependencias</b>Hacia el centro; la infraestructura implementa interfaces del interior.</div>
+        <div class="fact"><b>¿Dónde vive la base de datos?</b>En la capa más externa.</div>
+        <div class="fact"><b>Fortaleza</b>Pone un modelo de dominio rico en el centro.</div>
+        <div class="fact"><b>Riesgo</b>Fácil de confundir con capas clásicas si no se respeta la dirección.</div>
+        <div class="fact"><b>Relación con hexagonal</b>Misma familia. Hexagonal hace explícitos los puertos y los actores; Onion enfatiza el modelo de dominio.</div>
+      </div>
+    </div>
+
+    <div class="arch-panel" data-arch-panel="micro" hidden>
+      <div class="arch-visual">
+        <div class="flow-mini">
+          <div class="micro-row"><div class="micro-box">Servicio A<small>hexágono</small></div><div class="micro-box">Servicio B<small>hexágono</small></div><div class="micro-box">Servicio C<small>hexágono</small></div></div>
+          <div class="mini-arrow">↕ HTTP · eventos ↕</div>
+          <div class="flow-mini-row"><span class="mini-box dash">DB propia</span><span class="mini-box dash">DB propia</span><span class="mini-box dash">DB propia</span></div>
+          <p class="mini-note">Cada servicio se despliega aparte y puede ser hexagonal por dentro.</p>
+        </div>
+      </div>
+      <div class="arch-facts">
+        <span class="tag t-amber">Decisión de despliegue</span>
+        <h3>Microservicios</h3>
+        <div class="fact"><b>Idea en una frase</b>Varios servicios desplegables por separado; cada uno dueño de sus datos.</div>
+        <div class="fact"><b>Dirección de dependencias</b>Entre servicios, por HTTP o eventos; dentro de cada uno, la arquitectura que elijas.</div>
+        <div class="fact"><b>¿Dónde vive la base de datos?</b>Una base por servicio (idealmente).</div>
+        <div class="fact"><b>Fortaleza</b>Escala, despliegue y equipos independientes.</div>
+        <div class="fact"><b>Riesgo</b>Complejidad distribuida: red, latencia, consistencia, operación.</div>
+        <div class="fact"><b>Relación con hexagonal</b>Es una decisión de despliegue, no un estilo de organización interna. Rumbo v1 no la necesita: un monorepo con un núcleo y una API alcanza.</div>
+      </div>
+    </div>
+
+    <div class="callout arch-bottom"><b>En común:</b> Hexagonal, Clean y Onion son primas. Cambian los nombres y el énfasis; comparten una regla: las dependencias apuntan hacia el dominio.</div>
+  </div>
+</section>
+
+<!-- 09 · Rumbo v1 en el hexágono -->
+<section class="slide" data-section="Rumbo v1" data-title="Dónde vive cada pieza en el monorepo">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>08</span> Rumbo v1</p>
+      <h2 class="slide-title">Dónde vive cada pieza en <span class="hl">el monorepo</span></h2>
+      <p class="lede">Tres paquetes, una sola regla: <code>packages/core</code> es el interior del hexágono; <code>apps/api</code> aporta los adaptadores y la composición; <code>apps/web</code> es un cliente que habla por HTTP. Toca cada bloque.</p>
+    </header>
+
+    <div class="map-layout">
+      <div>
+        <p class="scroll-hint">Desliza el mapa horizontalmente para ver todos los bloques →</p>
+        <div class="map-wrap">
+          <div class="map-scroll">
+            <svg class="map-svg" viewBox="0 0 760 440" role="img" aria-label="Mapa del monorepo de Rumbo">
+              <defs>
+                <marker id="mapArrowSky" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#60a5fa"/></marker>
+                <marker id="mapArrowViolet" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c4b5fd"/></marker>
+              </defs>
+              <path class="map-wire call" d="M196 190 L216 190 L216 76 L233 76" marker-end="url(#mapArrowSky)"/>
+              <path class="map-wire call" d="M434 88 Q 462 104 482 154" marker-end="url(#mapArrowSky)"/>
+              <path class="map-wire port" d="M486 256 Q 462 268 441 300" marker-end="url(#mapArrowViolet)"/>
+              <line class="map-wire dotted" x1="336" y1="174" x2="336" y2="125"/>
+              <line class="map-wire dotted" x1="336" y1="260" x2="336" y2="299"/>
+              <line class="map-wire dotted" x1="436" y1="217" x2="483" y2="217"/>
+              <text class="map-wire-label" transform="rotate(-90 223 142)" x="223" y="142" text-anchor="middle">HTTP / JSON</text>
+              <text class="map-wire-label" x="446" y="152" text-anchor="end">llama</text>
+              <text class="map-wire-label" x="452" y="290" text-anchor="end">usa puerto</text>
+
+              <g class="map-node" data-pkg="web" tabindex="0" role="button" aria-label="apps web: cliente HTTP">
+                <rect class="box" x="18" y="150" width="178" height="136" rx="18"/>
+                <text class="map-mono" x="107" y="180" text-anchor="middle">apps/web</text>
+                <text class="map-line" x="107" y="202" text-anchor="middle">React · Vite</text>
+                <text class="map-line" x="107" y="220" text-anchor="middle">Tailwind · React Flow</text>
+                <text class="map-line" x="107" y="238" text-anchor="middle">PWA instalable</text>
+                <text class="map-amber" x="107" y="264" text-anchor="middle">cliente HTTP</text>
+              </g>
+
+              <g class="map-node" data-pkg="hono" tabindex="0" role="button" aria-label="Hono: adaptador de entrada">
+                <rect class="box" x="238" y="24" width="196" height="98" rx="16"/>
+                <text class="map-title" x="336" y="54" text-anchor="middle">Hono</text>
+                <text class="map-sky" x="336" y="75" text-anchor="middle">adaptador de entrada</text>
+                <text class="map-line" x="336" y="95" text-anchor="middle">recibe JSON · valida forma</text>
+                <text class="map-mono-sm" x="336" y="111" text-anchor="middle">apps/api/src/http</text>
+              </g>
+
+              <g class="map-node" data-pkg="compose" tabindex="0" role="button" aria-label="Raíz de composición">
+                <rect class="box" x="238" y="176" width="196" height="82" rx="16" style="stroke-dasharray:5 4"/>
+                <text class="map-line" x="336" y="202" text-anchor="middle" style="font-weight:700;fill:#e8eefc;font-size:13px">Composición (main.ts)</text>
+                <text class="map-mono-sm" x="336" y="220" text-anchor="middle">el único que conoce todo</text>
+                <text class="map-line" x="336" y="238" text-anchor="middle">conecta las piezas reales</text>
+              </g>
+
+              <g class="map-node" data-pkg="drizzle" tabindex="0" role="button" aria-label="Drizzle y SQLite: adaptador de salida">
+                <rect class="box" x="238" y="302" width="196" height="110" rx="16"/>
+                <text class="map-title" x="336" y="328" text-anchor="middle">Drizzle + SQLite</text>
+                <text class="map-amber" x="336" y="348" text-anchor="middle">adaptador de salida</text>
+                <text class="map-line" x="336" y="367" text-anchor="middle">implementa GoalRepository</text>
+                <text class="map-mono-sm" x="336" y="385" text-anchor="middle">mapea Goal ↔ filas SQL</text>
+                <text class="map-mono-sm" x="336" y="401" text-anchor="middle">apps/api/src/db</text>
+              </g>
+
+              <g class="map-node core selected" data-pkg="core" tabindex="0" role="button" aria-label="packages core: el hexágono">
+                <rect class="box" x="486" y="104" width="250" height="224" rx="20"/>
+                <text class="map-mono" x="611" y="136" text-anchor="middle">packages/core</text>
+                <text class="map-teal" x="611" y="155" text-anchor="middle">TypeScript puro · Vitest</text>
+                <line x1="506" y1="167" x2="716" y2="167" stroke="rgba(148,163,184,.2)"/>
+                <text class="map-line" x="504" y="188">domain/ · entidades y reglas</text>
+                <text class="map-mono-sm" x="504" y="205">DAG · riesgo heredado · conflictos</text>
+                <text class="map-line" x="504" y="227">application/ · casos de uso</text>
+                <text class="map-mono-sm" x="504" y="244">crear meta, conectar, cerrar ciclo</text>
+                <text class="map-line" x="504" y="266">ports/ · interfaces</text>
+                <text class="map-mono-sm" x="504" y="283">GoalRepository, Clock, IdGenerator</text>
+                <text class="map-teal" x="611" y="307" text-anchor="middle">cero React · cero Hono · cero SQL</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+        <div class="import-rules">
+          <span><code>packages/core</code> → solo TypeScript puro</span>
+          <span><code>apps/api</code> → core + Hono + Drizzle + SQLite</span>
+          <span><code>apps/web</code> → React + Vite; habla con la API por HTTP</span>
+        </div>
+      </div>
+
+      <aside class="pkg-detail" id="pkg-detail" aria-live="polite">
+        <span class="tag t-teal">El hexágono</span>
+        <h3>packages/core</h3>
+        <p class="pkg-sub">TypeScript puro + Vitest</p>
+        <div class="pkg-block"><h4>Qué contiene</h4><ul><li><code>domain/</code>: Goal, Relation, CycleLog, Diagnosis y Tag.</li><li>Reglas puras: DAG, riesgo heredado, conflictos activos, diagnóstico.</li><li><code>application/</code>: casos de uso y puertos.</li></ul></div>
+        <div class="pkg-block"><h4>Qué NO puede hacer</h4><p>Importar React, Hono, Drizzle, SQLite ni frameworks. Si aparece uno de esos imports en core, el hexágono se rompió.</p></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · Detector de acoplamiento -->
+<section class="slide" data-section="Rumbo v1" data-title="Detector de acoplamiento: revisa el código">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>09</span> Límites en la práctica</p>
+      <h2 class="slide-title">Detector de acoplamiento: <span class="hl">¿respeta el hexágono?</span></h2>
+      <p class="lede">Cuatro fragmentos de código de Rumbo. Decide si respetan la regla o si rompen el hexágono, y mira por qué.</p>
+    </header>
+
+    <div class="review-grid">
+      <div class="review-card" data-correct="rompe">
+        <span class="review-file">packages/core/src/domain/goal.ts</span>
+<pre><code>import { pgTable, uuid, text } from 'drizzle-orm/pg-core';
+
+export const goalsTable = pgTable('goals', {
+  id: uuid('id').primaryKey(),
+  title: text('title').notNull(),
+});</code></pre>
+        <div class="review-btns"><span class="q">¿Respeta el hexágono?</span><button class="btn sm" type="button" data-review-answer="ok">Respeta ✓</button><button class="btn sm" type="button" data-review-answer="rompe">Rompe ✗</button></div>
+        <div class="review-verdict" hidden><b></b><span>El dominio importa Drizzle y PostgreSQL. Ahora cambiar de base de datos —o correr un test— depende del esquema y del driver. Las tablas van en <code>apps/api/src/db/schema.ts</code>; el dominio solo define <code>Goal</code>.</span></div>
+      </div>
+
+      <div class="review-card" data-correct="rompe">
+        <span class="review-file">apps/web/src/pages/TreePage.tsx</span>
+<pre><code><span class="c">// La UI decide si una conexión crea un ciclo</span>
+function createsCycle(edges: Edge[], from: string, to: string) {
+  <span class="c">// ... el mismo BFS copiado de packages/core</span>
+}
+if (createsCycle(edges, from, to)) {
+  toast.error('Esa conexión crearía un ciclo');
+}</code></pre>
+        <div class="review-btns"><span class="q">¿Respeta el hexágono?</span><button class="btn sm" type="button" data-review-answer="ok">Respeta ✓</button><button class="btn sm" type="button" data-review-answer="rompe">Rompe ✗</button></div>
+        <div class="review-verdict" hidden><b></b><span>Regla de dominio duplicada en React. Cuando cambie en core, la web puede opinar distinto. La UI envía la relación y muestra el error que devuelve la API (<code>409 CYCLE_DETECTED</code>).</span></div>
+      </div>
+
+      <div class="review-card" data-correct="ok">
+        <span class="review-file">apps/api/src/http/relations.routes.ts</span>
+<pre><code>app.post('/relations', async (c) => {
+  const input = parseNewRelation(await c.req.json());
+  const result = await addRelation.execute(input);
+
+  if (result.isErr()) {
+    return c.json({ code: result.error }, 409);
+  }
+  return c.json(result.value, 201);
+});</code></pre>
+        <div class="review-btns"><span class="q">¿Respeta el hexágono?</span><button class="btn sm" type="button" data-review-answer="ok">Respeta ✓</button><button class="btn sm" type="button" data-review-answer="rompe">Rompe ✗</button></div>
+        <div class="review-verdict" hidden><b></b><span>Es un adaptador de entrada: valida la forma del JSON, llama al caso de uso y traduce el error de dominio a HTTP. No sabe cómo se detecta un ciclo.</span></div>
+      </div>
+
+      <div class="review-card" data-correct="ok">
+        <span class="review-file">apps/api/src/db/drizzle-goal-repository.ts</span>
+<pre><code>export class DrizzleGoalRepository implements GoalRepository {
+  async save(goal: Goal): Promise&lt;void&gt; {
+    await this.db.insert(goalsTable)
+      .values(toRow(goal));
+  }
+  <span class="c">// findById, list... mismo patrón: fila ↔ Goal</span>
+}</code></pre>
+        <div class="review-btns"><span class="q">¿Respeta el hexágono?</span><button class="btn sm" type="button" data-review-answer="ok">Respeta ✓</button><button class="btn sm" type="button" data-review-answer="rompe">Rompe ✗</button></div>
+        <div class="review-verdict" hidden><b></b><span>Es un adaptador de salida: implementa el puerto <code>GoalRepository</code> y traduce <code>Goal</code> ↔ fila. Depende del dominio para mapear; el dominio no depende de él.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 · Glosario: lenguaje y pruebas -->
+<section class="slide" data-section="Glosario" data-title="Glosario: lenguaje y pruebas">
+  <div class="slide-inner">
+    <header class="slide-head gloss-head">
+      <div>
+        <p class="kicker"><span>10</span> Glosario · Lenguaje y pruebas</p>
+        <h2 class="slide-title">Las palabras del <span class="hl">núcleo</span></h2>
+        <p class="lede">Ocho conceptos para escribir y probar <code>packages/core</code>: el lugar donde TypeScript se exprime de verdad.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="gloss-tip">Toca una tarjeta para girarla</span><button class="btn sm" type="button" data-gloss-all>Girar todas</button></div>
+    </header>
+    <div class="gloss-grid">
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Lenguaje</span><strong>TypeScript</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>TypeScript</strong><span class="gloss-def">Lenguaje que añade tipos a JavaScript. El compilador revisa los tipos antes de ejecutar y después los borra: en ejecución corre JavaScript puro.</span><span class="gloss-rumbo"><b>En Rumbo:</b> todo el monorepo: core, API y web comparten lenguaje y tipos del dominio.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Lenguaje</span><strong>Tipos estrictos</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Tipos estrictos</strong><span class="gloss-def">Modo del compilador (<code>strict: true</code>) que obliga a tratar con cuidado <code>null</code>, <code>undefined</code> y los tipos implícitos. Más errores en el editor, menos sorpresas al ejecutar.</span><span class="gloss-rumbo"><b>En Rumbo:</b> se activa desde el día 1, sobre todo en <code>packages/core</code>.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Lenguaje</span><strong>Unión discriminada</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Unión discriminada</strong><span class="gloss-def">Tipo que puede ser una de varias variantes, distinguidas por un campo común (la etiqueta). TypeScript obliga a cubrir cada caso.</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>Relation</code> es <code>requiere</code> | <code>aporta_a</code> | <code>compite_con</code>; solo <code>compite_con</code> trae el campo <code>recurso</code>.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Herramientas</span><strong>Vitest</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Vitest</strong><span class="gloss-def">Runner de tests para proyectos TypeScript y Vite. Escribes <code>test(...)</code> con <code>expect(...)</code> y se ejecutan en milisegundos.</span><span class="gloss-rumbo"><b>En Rumbo:</b> ejecuta los tests de <code>packages/core</code> sin navegador ni base de datos.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Herramientas</span><strong>Test unitario</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Test unitario</strong><span class="gloss-def">Prueba automática y pequeña: una función o un caso de uso con entradas controladas y un resultado esperado. Rápida, aislada y repetible.</span><span class="gloss-rumbo"><b>En Rumbo:</b> «A → B → A en requiere se rechaza»; «si A está en riesgo, B muestra riesgo heredado».</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag violet">Dominio</span><strong>DAG</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>DAG</strong><span class="gloss-def">Grafo acíclico dirigido: conexiones con dirección (flechas) y sin ciclos. Ningún nodo puede volver a sí mismo siguiendo las flechas.</span><span class="gloss-rumbo"><b>En Rumbo:</b> las relaciones <code>requiere</code> forman un DAG; <code>aporta_a</code> y <code>compite_con</code> no bloquean ni entran en la validación.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Lenguaje</span><strong>Función pura</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Función pura</strong><span class="gloss-def">Función que devuelve siempre lo mismo para las mismas entradas y no modifica nada fuera de sí misma: sin efectos secundarios.</span><span class="gloss-rumbo"><b>En Rumbo:</b> la validación DAG y el cálculo de riesgo son funciones puras: fáciles de testear y de razonar.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag violet">Dominio</span><strong>Invariante</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Invariante</strong><span class="gloss-def">Regla que se cumple en todos los estados válidos del sistema. Si una operación la rompe, la operación se rechaza.</span><span class="gloss-rumbo"><b>En Rumbo:</b> «no hay ciclos en requiere»; «una meta recurrente nunca pasa a Completada».</span></span></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · Glosario: web y experiencia -->
+<section class="slide" data-section="Glosario" data-title="Glosario: web y experiencia">
+  <div class="slide-inner">
+    <header class="slide-head gloss-head">
+      <div>
+        <p class="kicker"><span>10</span> Glosario · Web y experiencia</p>
+        <h2 class="slide-title">Las herramientas de <span class="hl2">apps/web</span></h2>
+        <p class="lede">Lo que hace que Rumbo se sienta una app instalable en el celular y un mapa vivo en la PC.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="gloss-tip">Toca una tarjeta para girarla</span><button class="btn sm" type="button" data-gloss-all>Girar todas</button></div>
+    </header>
+    <div class="gloss-grid">
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Frontend</span><strong>React</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>React</strong><span class="gloss-def">Biblioteca para construir interfaces con componentes. Cuando cambian los datos, React actualiza solo las partes necesarias de la pantalla.</span><span class="gloss-rumbo"><b>En Rumbo:</b> pantallas de foco semanal, crear meta, diagnóstico y mapa.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Herramientas</span><strong>Vite</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Vite</strong><span class="gloss-def">Servidor de desarrollo muy rápido y empaquetador de producción para proyectos web modernos. Entiende TypeScript y React sin configuración pesada.</span><span class="gloss-rumbo"><b>En Rumbo:</b> sirve <code>apps/web</code> mientras desarrollas y genera el build final.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Frontend</span><strong>Tailwind CSS</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Tailwind CSS</strong><span class="gloss-def">Framework de estilos con clases utilitarias (<code>flex</code>, <code>p-4</code>, <code>rounded-xl</code>) escritas directo en el JSX. Evita hojas CSS largas y mantiene el diseño consistente.</span><span class="gloss-rumbo"><b>En Rumbo:</b> base del diseño mobile-first con identidad propia.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Herramientas</span><strong>React Flow</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>React Flow</strong><span class="gloss-def">Librería de nodos y aristas sobre React. Ya resuelve zoom, arrastre, paneo y conexiones personalizadas.</span><span class="gloss-rumbo"><b>En Rumbo:</b> es el «árbol tecnológico»: el mapa de metas conectadas por <code>requiere</code>, <code>aporta_a</code> y <code>compite_con</code>.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Web</span><strong>PWA</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>PWA</strong><span class="gloss-def">Progressive Web App: web con manifest, service worker y caché. El navegador permite instalarla en la pantalla de inicio y usarla como app.</span><span class="gloss-rumbo"><b>En Rumbo:</b> instalable en celular y PC, sin tienda de apps y con una sola base de código.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag rose">UX</span><strong>Mobile-first</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Mobile-first</strong><span class="gloss-def">Diseñar primero para la pantalla del celular (una columna, botones grandes, poco texto) y después ampliar a escritorio.</span><span class="gloss-rumbo"><b>En Rumbo:</b> registrar un ciclo o hacer el check-in semanal debe caber en un pulgar.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag violet">UX</span><strong>Tech Tree</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Tech Tree</strong><span class="gloss-def">«Árbol tecnológico» de los juegos de estrategia: nodos que se desbloquean al cumplir prerrequisitos y ramas que se refuerzan entre sí.</span><span class="gloss-rumbo"><b>En Rumbo:</b> es la metáfora del mapa de metas. Diferencia clave: en la vida real los cimientos pueden decaer.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Herramientas</span><strong>Motor gráfico</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Motor gráfico</strong><span class="gloss-def">La parte del software que dibuja y mueve un mapa interactivo: nodos, líneas, zoom, coordenadas, colisiones.</span><span class="gloss-rumbo"><b>En Rumbo:</b> no se escribe desde cero: React Flow aporta el motor y Rumbo define nodos y conexiones.</span></span></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 13 · Glosario: backend y datos -->
+<section class="slide" data-section="Glosario" data-title="Glosario: backend y datos">
+  <div class="slide-inner">
+    <header class="slide-head gloss-head">
+      <div>
+        <p class="kicker"><span>10</span> Glosario · Backend y datos</p>
+        <h2 class="slide-title">Las herramientas de <span class="hl2">apps/api</span></h2>
+        <p class="lede">Lo que recibe las peticiones, guarda tu red de metas y permite cambiarla de motor sin tocar el dominio.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="gloss-tip">Toca una tarjeta para girarla</span><button class="btn sm" type="button" data-gloss-all>Girar todas</button></div>
+    </header>
+    <div class="gloss-grid">
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Backend</span><strong>Hono</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Hono</strong><span class="gloss-def">Framework web minimalista para TypeScript. Corre en Node.js y también en entornos edge o serverless. Rutas con <code>app.get</code>, <code>app.post</code>.</span><span class="gloss-rumbo"><b>En Rumbo:</b> adaptador de entrada de <code>apps/api</code>: recibe HTTP, valida la forma del JSON y llama a los casos de uso.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Datos</span><strong>Drizzle ORM</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Drizzle ORM</strong><span class="gloss-def">ORM de TypeScript con el esquema declarado en código. Las consultas se sienten como SQL y el resultado viene tipado.</span><span class="gloss-rumbo"><b>En Rumbo:</b> adaptador de salida: define las tablas y traduce <code>Goal</code> ↔ filas en <code>apps/api</code>.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Datos</span><strong>SQLite</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>SQLite</strong><span class="gloss-def">Base de datos relacional completa contenida en un solo archivo. No necesita servidor: ideal para empezar y para uso local.</span><span class="gloss-rumbo"><b>En Rumbo:</b> persiste tu red real en v1: un archivo, cero infraestructura.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Datos</span><strong>ORM</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>ORM</strong><span class="gloss-def">Object-Relational Mapping: capa que traduce entre objetos del código y filas de una base relacional. Ahorra SQL repetitivo; acopla si se usa como si fuera el dominio.</span><span class="gloss-rumbo"><b>En Rumbo:</b> Drizzle vive solo en el adaptador de salida. El dominio nunca importa Drizzle.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Datos</span><strong>Esquema y migraciones</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Esquema y migraciones</strong><span class="gloss-def">El esquema describe tablas y columnas. Una migración es un script versionado que cambia el esquema sin perder datos.</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>schema.ts</code> y las migraciones viven en <code>apps/api/src/db</code>.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Datos</span><strong>PostgreSQL</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>PostgreSQL</strong><span class="gloss-def">Base de datos relacional cliente-servidor, robusta y muy usada en producción. Más potente que SQLite y también más pesada de operar.</span><span class="gloss-rumbo"><b>En Rumbo:</b> salida natural si la app crece. Solo cambia el adaptador de salida y la composición.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag amber">Datos</span><strong>Turso</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Turso</strong><span class="gloss-def">Servicio de SQLite distribuido en la nube, con réplicas cerca del usuario. Útil para sincronizar varios dispositivos.</span><span class="gloss-rumbo"><b>En Rumbo:</b> alternativa futura para sincronizar celular y PC sin administrar servidores; el puerto <code>GoalRepository</code> no cambia.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Backend</span><strong>Sincronización</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Sincronización</strong><span class="gloss-def">Hacer que los datos de dos dispositivos converjan a un mismo estado. Necesita una fuente de verdad (la API) y reglas para resolver cambios.</span><span class="gloss-rumbo"><b>En Rumbo:</b> celular y PC hablan con la misma API y la misma base; el core decide qué operaciones son válidas.</span></span></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 14 · Glosario: arquitectura y equipo -->
+<section class="slide" data-section="Glosario" data-title="Glosario: arquitectura y equipo">
+  <div class="slide-inner">
+    <header class="slide-head gloss-head">
+      <div>
+        <p class="kicker"><span>10</span> Glosario · Arquitectura y equipo</p>
+        <h2 class="slide-title">Las piezas del <span class="hl">hexágono</span>, con nombre y apellido</h2>
+        <p class="lede">Vocabulario para leer y escribir código hexagonal sin perderse entre puertos, adaptadores y composición.</p>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="gloss-tip">Toca una tarjeta para girarla</span><button class="btn sm" type="button" data-gloss-all>Girar todas</button></div>
+    </header>
+    <div class="gloss-grid">
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Equipo</span><strong>Monorepo liviano</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Monorepo liviano</strong><span class="gloss-def">Un solo repositorio con varios paquetes o apps (<code>packages/</code>, <code>apps/</code>) que comparten configuración y tipos. «Liviano»: sin herramientas pesadas de publicación.</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>packages/core</code>, <code>apps/api</code> y <code>apps/web</code> comparten TypeScript y los tipos del dominio.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag violet">Dominio</span><strong>Entidad</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Entidad</strong><span class="gloss-def">Objeto del dominio con identidad propia y reglas asociadas: una meta, una relación, un registro de ciclo.</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>Goal</code>, <code>Relation</code>, <code>CycleLog</code>, <code>Diagnosis</code> y <code>Tag</code>, con sus invariantes.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Aplicación</span><strong>Caso de uso</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Caso de uso</strong><span class="gloss-def">Acción concreta que el sistema permite hacer, orquestando entidades y puertos: crear una meta, añadir una relación, cerrar un ciclo.</span><span class="gloss-rumbo"><b>En Rumbo:</b> vive en <code>packages/core/application</code>: conoce puertos y dominio; no conoce HTTP ni SQL.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Hexagonal</span><strong>Puerto</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Puerto</strong><span class="gloss-def">Contrato (interfaz) en el borde del núcleo. Define qué se puede pedir al sistema o qué necesita del exterior, sin nombrar tecnologías.</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>GoalRepository</code>, <code>Clock</code>, <code>IdGenerator</code> y los casos de uso que expone el núcleo.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Hexagonal</span><strong>Adaptador</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Adaptador</strong><span class="gloss-def">Pieza exterior que traduce entre una tecnología concreta y un puerto: HTTP ↔ caso de uso, o <code>Goal</code> ↔ fila SQL.</span><span class="gloss-rumbo"><b>En Rumbo:</b> Hono (entrada), React vía HTTP (cliente), Drizzle + SQLite (salida), Vitest (entrada de prueba).</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag teal">Hexagonal</span><strong>Inversión de dependencias</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Inversión de dependencias (DIP)</strong><span class="gloss-def">Principio: los módulos de alto nivel (reglas) no dependen de los de bajo nivel (base de datos); ambos dependen de una abstracción.</span><span class="gloss-rumbo"><b>En Rumbo:</b> el dominio define <code>GoalRepository</code>; Drizzle lo implementa. La flecha de dependencia apunta hacia el dominio.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Aplicación</span><strong>Inyección de dependencias</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Inyección de dependencias</strong><span class="gloss-def">Pasar las dependencias desde afuera (por constructor o parámetro) en lugar de crearlas dentro. Permite cambiar el adaptador sin tocar el caso de uso.</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>new AddRelation(goalRepository)</code>: en producción recibe el repositorio SQLite; en tests, el de memoria.</span></span></span></button>
+      <button class="gloss-card" type="button" aria-pressed="false"><span class="gloss-inner"><span class="gloss-face gloss-front"><span class="gloss-tag sky">Aplicación</span><strong>Raíz de composición</strong><span class="gloss-hint">Toca para girar ↻</span></span><span class="gloss-face gloss-back"><strong>Raíz de composición</strong><span class="gloss-def">El único lugar donde se construyen los objetos reales y se conectan adaptadores con casos de uso. También se llama «composition root».</span><span class="gloss-rumbo"><b>En Rumbo:</b> <code>apps/api/src/main.ts</code>: crea la DB, el repositorio, los casos de uso y las rutas.</span></span></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 15 · Mitos -->
+<section class="slide" data-section="Comprobación" data-title="Mitos y realidades sobre hexagonal">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>11</span> Mitos y realidades</p>
+      <h2 class="slide-title">Seis mitos sobre hexagonal <span class="hl">(y qué hay de cierto)</span></h2>
+      <p class="lede">Frases que se escuchan seguido. Toca cada tarjeta para ver la realidad.</p>
+    </header>
+
+    <div class="myth-grid">
+      <button class="myth" type="button" aria-expanded="false"><span class="myth-tag">Mito 01</span><strong class="myth-text">«Hexagonal significa tener 6 capas o 6 módulos.»</strong><span class="myth-cta">Ver la realidad →</span><span class="myth-real"><b>Realidad</b>El hexágono es solo una forma de dibujar. Hay dos zonas —interior (dominio + casos de uso) y exterior (adaptadores)— unidas por puertos. Puede haber 1, 3 o 20 adaptadores.</span></button>
+      <button class="myth" type="button" aria-expanded="false"><span class="myth-tag">Mito 02</span><strong class="myth-text">«Cada clase necesita su propia interfaz.»</strong><span class="myth-cta">Ver la realidad →</span><span class="myth-real"><b>Realidad</b>Solo conviene crear un puerto donde el exterior cambia o necesitas reemplazarlo en tests: repositorios, reloj, IDs, servicios externos. Las funciones puras del dominio no necesitan interfaz.</span></button>
+      <button class="myth" type="button" aria-expanded="false"><span class="myth-tag">Mito 03</span><strong class="myth-text">«Es solo para apps grandes o microservicios.»</strong><span class="myth-cta">Ver la realidad →</span><span class="myth-real"><b>Realidad</b>Rumbo v1 es un monorepo chico con tres paquetes. El patrón sirve justamente para ordenar el proyecto cuando todavía es fácil de manejar.</span></button>
+      <button class="myth" type="button" aria-expanded="false"><span class="myth-tag">Mito 04</span><strong class="myth-text">«El dominio no puede tener interfaces ni tipos propios.»</strong><span class="myth-cta">Ver la realidad →</span><span class="myth-real"><b>Realidad</b>El dominio no depende de frameworks ni librerías externas, pero sí declara sus contratos con TypeScript puro. <code>GoalRepository</code> vive en el núcleo, no en Drizzle.</span></button>
+      <button class="myth" type="button" aria-expanded="false"><span class="myth-tag">Mito 05</span><strong class="myth-text">«Hexagonal y Clean son lo mismo.»</strong><span class="myth-cta">Ver la realidad →</span><span class="myth-real"><b>Realidad</b>Son primas. Comparten la regla de dependencias hacia adentro; Hexagonal nombra puertos y adaptadores simétricos y Clean nombra Entities, Use Cases, Interface Adapters y Frameworks &amp; Drivers. Se combinan sin problema.</span></button>
+      <button class="myth" type="button" aria-expanded="false"><span class="myth-tag">Mito 06</span><strong class="myth-text">«Con hexagonal se escribe más código y nada más.»</strong><span class="myth-cta">Ver la realidad →</span><span class="myth-real"><b>Realidad</b>Hay más piezas (puertos, mapeos, composición), pero se recupera en tests rápidos y cambios de infraestructura baratos. En un CRUD simple ese costo no se recupera: por eso importa cuándo usarla.</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 16 · Quiz -->
+<section class="slide" data-section="Comprobación" data-title="Quiz: comprueba lo que aprendiste">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>12</span> Comprobación</p>
+      <h2 class="slide-title">Cinco preguntas para <span class="hl">comprobar lo aprendido</span></h2>
+      <p class="lede">Elige una respuesta por pregunta. Verás al instante por qué es correcta o incorrecta, y al final tu resultado.</p>
+    </header>
+
+    <div class="card quiz" id="quiz">
+      <div class="quiz-meta"><span class="quiz-count" id="quiz-count">Pregunta 1 de 5</span><div class="quiz-dots" id="quiz-dots" aria-hidden="true"></div></div>
+      <h3 id="quiz-question"></h3>
+      <div class="quiz-options" id="quiz-options"></div>
+      <div class="quiz-feedback" id="quiz-feedback" hidden></div>
+      <div class="quiz-actions"><button class="btn primary" type="button" id="quiz-next" hidden>Siguiente →</button></div>
+      <div class="quiz-result" id="quiz-result" hidden></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 · Cierre -->
+<section class="slide" data-section="Cierre" data-title="Ruta Rumbo v1 y la regla de oro">
+  <div class="slide-inner">
+    <header class="slide-head">
+      <p class="kicker"><span>13</span> Cierre</p>
+      <h2 class="slide-title">Tu ruta de construcción y <span class="hl">la regla que lo resume todo</span></h2>
+      <p class="lede">El orden del MVP no es casual: primero las reglas, después la persistencia, al final la experiencia. Cada paso se apoya en el anterior.</p>
+    </header>
+
+    <div class="route-grid">
+      <div class="route-steps">
+        <div class="route-step">
+          <span class="route-num">01</span>
+          <div>
+            <h3><code>packages/core</code> + Vitest</h3>
+            <p>Entidades, reglas (DAG, riesgo heredado, conflictos, ciclos), puertos y casos de uso. TypeScript puro con tests que corren en milisegundos.</p>
+            <div class="route-why"><b>Por qué primero:</b> es el corazón. Si el dominio está claro y probado, el resto se conecta sin sorpresas.</div>
+          </div>
+        </div>
+        <div class="route-step">
+          <span class="route-num">02</span>
+          <div>
+            <h3><code>apps/api</code> + SQLite</h3>
+            <p>Hono como adaptador de entrada, Drizzle + SQLite como adaptador de salida, <code>main.ts</code> como raíz de composición y migraciones.</p>
+            <div class="route-why"><b>Por qué segundo:</b> persiste tu red real y obliga a que los puertos se cumplan con tecnología de verdad.</div>
+          </div>
+        </div>
+        <div class="route-step">
+          <span class="route-num">03</span>
+          <div>
+            <h3><code>apps/web</code> + PWA</h3>
+            <p>React, Vite, Tailwind, React Flow y PWA instalable. Primero la identidad visual; después el mapa con zoom, arrastre y conexiones propias.</p>
+            <div class="route-why"><b>Por qué al final:</b> la UI es un cliente de la API. Cuando el contrato está estable, la web solo muestra y envía.</div>
+          </div>
+        </div>
+        <p class="docs-note">Documentos base del proyecto: docs/foundations.md · docs/domain-model.md · docs/arquitectura-hexagonal.html (esta guía).</p>
+      </div>
+
+      <aside class="rule-card">
+        <span class="tag t-teal">La regla de oro</span>
+        <p class="rule-quote">El núcleo de Rumbo no sabe que existen React, Hono, Drizzle ni SQLite. Solo sabe de <em>metas, ciclos y puertos</em>.</p>
+        <p class="rule-sub">Todo lo demás es un detalle reemplazable. Antes de crear un archivo, pregunta: ¿es una regla del negocio o una herramienta?</p>
+        <div class="rule-split">
+          <div class="rule-side"><b>Regla del negocio</b><p>Validar ciclos, calcular riesgo heredado, diagnosticar un ciclo.</p></div>
+          <div class="rule-side amber"><b>Herramienta</b><p>HTTP, SQLite, Drizzle, React Flow, PWA, Vitest.</p></div>
+        </div>
+        <div class="route-actions">
+          <button class="btn primary sm" type="button" data-goto="0">Volver al inicio</button>
+          <button class="btn sm" type="button" data-goto="15">Repetir el quiz</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<nav class="controls" aria-label="Navegación de diapositivas">
+  <button class="nav-btn" type="button" id="prev-btn" aria-label="Diapositiva anterior">←</button>
+  <span class="counter" id="counter">01 / 17</span>
+  <div class="dots" id="dots" aria-hidden="true"></div>
+  <button class="nav-btn" type="button" id="next-btn" aria-label="Diapositiva siguiente">→</button>
+</nav>
+
+<div class="overview" id="overview" role="dialog" aria-modal="true" aria-label="Índice de diapositivas" hidden>
+  <div class="ov-panel">
+    <div class="ov-head">
+      <div>
+        <p class="kicker" style="margin-bottom:4px">Índice</p>
+        <h3 style="font-size:clamp(19px,2.2vw,26px)">Arquitectura Hexagonal · Rumbo v1</h3>
+      </div>
+      <button class="icon-btn" type="button" id="ov-close">Cerrar ✕</button>
+    </div>
+    <div class="ov-grid" id="ov-grid"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+const slides = $$('.slide');
+const total = slides.length;
+let current = 0;
+const counter = $('#counter'), dotsWrap = $('#dots'), prevBtn = $('#prev-btn'), nextBtn = $('#next-btn'), progressBar = $('#progress-bar');
+const overview = $('#overview'), ovGrid = $('#ov-grid');
+let lastFocus = null;
+
+/* ---------- Navegación ---------- */
+slides.forEach((s, i) => {
+  const b = document.createElement('button');
+  b.className = 'dot'; b.type = 'button'; b.tabIndex = -1;
+  b.setAttribute('aria-label', `Ir a la diapositiva ${i + 1}: ${s.dataset.title || ''}`);
+  b.addEventListener('click', () => goTo(i));
+  dotsWrap.appendChild(b);
+});
+const dots = $$('.dot', dotsWrap);
+
+function goTo(i, opts = {}) {
+  const idx = Math.max(0, Math.min(total - 1, i));
+  slides[current].classList.remove('active');
+  current = idx;
+  slides[current].classList.add('active');
+  dots.forEach((d, k) => d.classList.toggle('active', k === current));
+  counter.textContent = `${String(current + 1).padStart(2, '0')} / ${total}`;
+  progressBar.style.width = `${((current + 1) / total) * 100}%`;
+  prevBtn.disabled = current === 0;
+  nextBtn.disabled = current === total - 1;
+  if (!opts.keepHash) history.replaceState(null, '', `#${current + 1}`);
+  window.scrollTo(0, 0);
+}
+function next() { if (current < total - 1) goTo(current + 1); }
+function prev() { if (current > 0) goTo(current - 1); }
+prevBtn.addEventListener('click', prev);
+nextBtn.addEventListener('click', next);
+
+function buildOverview() {
+  slides.forEach((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'ov-item'; b.dataset.index = i;
+    b.innerHTML = `<span class="ov-num">${String(i + 1).padStart(2, '0')}</span><span><span class="ov-section">${s.dataset.section || ''}</span><span class="ov-title">${s.dataset.title || ''}</span></span>`;
+    b.addEventListener('click', () => { closeOverview(); goTo(i); });
+    ovGrid.appendChild(b);
+  });
+}
+function openOverview() {
+  lastFocus = document.activeElement;
+  $$('.ov-item', ovGrid).forEach((b, i) => b.classList.toggle('current', i === current));
+  overview.hidden = false;
+  document.body.style.overflow = 'hidden';
+  $('#ov-close').focus();
+}
+function closeOverview() {
+  if (overview.hidden) return;
+  overview.hidden = true;
+  document.body.style.overflow = '';
+  if (lastFocus && lastFocus.focus) lastFocus.focus();
+}
+buildOverview();
+$('#index-btn').addEventListener('click', openOverview);
+$('#ov-close').addEventListener('click', closeOverview);
+overview.addEventListener('click', (e) => { if (e.target === overview) closeOverview(); });
+$$('[data-open-index]').forEach(b => b.addEventListener('click', openOverview));
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-goto]');
+  if (!btn) return;
+  const n = parseInt(btn.dataset.goto, 10);
+  if (!Number.isNaN(n)) goTo(n);
+});
+
+function toggleFullscreen() {
+  if (!document.fullscreenElement) {
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => {});
+  } else if (document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+}
+$('#fs-btn').addEventListener('click', toggleFullscreen);
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && !overview.hidden) { closeOverview(); return; }
+  const t = e.target;
+  if (t && t.closest && t.closest('input, textarea, select, [contenteditable="true"]')) return;
+  if (!overview.hidden) return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'g' || e.key === 'G') { e.preventDefault(); openOverview(); return; }
+  if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleFullscreen(); return; }
+  if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); next(); }
+  else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+  else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
+  else if (e.key === 'End') { e.preventDefault(); goTo(total - 1); }
+});
+
+let touchX = 0, touchY = 0, touchOk = false;
+const deck = $('#deck');
+deck.addEventListener('touchstart', (e) => {
+  const t = e.target;
+  touchOk = !(t.closest && t.closest('pre, .map-scroll, .dag-scroll, select, input, .flow-steps'));
+  const p = e.changedTouches[0]; touchX = p.clientX; touchY = p.clientY;
+}, { passive: true });
+deck.addEventListener('touchend', (e) => {
+  if (!touchOk) return;
+  const p = e.changedTouches[0];
+  const dx = p.clientX - touchX, dy = p.clientY - touchY;
+  if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.6) { if (dx < 0) next(); else prev(); }
+}, { passive: true });
+
+window.addEventListener('hashchange', () => {
+  const n = parseInt(location.hash.replace('#', ''), 10);
+  if (Number.isFinite(n) && n >= 1 && n <= total) goTo(n - 1);
+});
+
+/* ---------- Slide 2: demo de acoplamiento ---------- */
+const demoButtons = $$('[data-demo-mode]');
+const demo = { mode: 'mixed', action: null };
+const stage = $('#impact-stage'), demoResult = $('#demo-result');
+const DEMO_DEFAULT = {
+  mixed: 'Sin arquitectura: todo está en el mismo bloque. Elige una acción para ver el impacto de un cambio.',
+  hex: 'Con hexagonal: el núcleo está aislado por puertos. Elige una acción para ver qué cambia… y qué no.'
+};
+const DEMO_DATA = {
+  mixed: {
+    swap: { cls: 'bad', html: '<b>Se rompe en 6 archivos del núcleo.</b> El archivo que valida el DAG importa el esquema de la base y los tipos de Drizzle. Cambiar de motor obliga a revisar reglas, rutas, tests y componentes. <code>0</code> archivos quedan intactos.' },
+    test: { cls: 'bad', html: '<b>Los tests del dominio necesitan SQLite.</b> Para probar «no se permiten ciclos en requiere» hay que levantar la base, crear tablas y sembrar datos. Lentos y frágiles.' }
+  },
+  hex: {
+    swap: { cls: 'ok', html: '<b>1 adaptador nuevo + 1 línea en la composición.</b> Se escribe <code>DrizzlePostgresGoalRepository</code> que cumple <code>GoalRepository</code> y se conecta en <code>main.ts</code>. El núcleo cambia: <b>0 archivos</b>.' },
+    test: { cls: 'ok', html: '<b>Tests en milisegundos y sin base de datos.</b> Los tests llaman a los casos de uso con <code>InMemoryGoalRepository</code>. Mismo puerto, otro adaptador; el dominio ni se entera.' }
+  }
+};
+const DEMO_HITS = {
+  mixed: { swap: [['ui', 'http', 'db', 'core', 'clock'], 'hit-bad'], test: [['core', 'db', 'ui', 'http'], 'hit-bad'] },
+  hex: { swap: [['db'], 'hit-swap'], test: [['tests', 'core'], 'hit-ok'] }
+};
+function renderDemo() {
+  stage.dataset.mode = demo.mode;
+  stage.classList.remove('show-pg');
+  $$('.node', stage).forEach(n => n.classList.remove('hit-bad', 'hit-ok', 'hit-swap'));
+  demoButtons.forEach(b => b.classList.toggle('active', b.dataset.demoMode === demo.mode));
+  if (!demo.action) {
+    demoResult.className = 'demo-result';
+    demoResult.innerHTML = DEMO_DEFAULT[demo.mode];
+    return;
+  }
+  const data = DEMO_DATA[demo.mode][demo.action];
+  demoResult.className = 'demo-result ' + data.cls;
+  demoResult.innerHTML = data.html;
+  const [nodes, cls] = DEMO_HITS[demo.mode][demo.action];
+  nodes.forEach(id => { const el = $(`.node[data-node="${id}"]`, stage); if (el) el.classList.add(cls); });
+  if (demo.mode === 'hex' && demo.action === 'swap') {
+    stage.classList.add('show-pg');
+    const pg = $('.node[data-node="pg"]', stage); if (pg) pg.classList.add('hit-swap');
+  }
+}
+demoButtons.forEach(b => b.addEventListener('click', () => { demo.mode = b.dataset.demoMode; demo.action = null; renderDemo(); }));
+$$('[data-demo-action]').forEach(b => b.addEventListener('click', () => { demo.action = b.dataset.demoAction; renderDemo(); }));
+renderDemo();
+
+/* ---------- Slide 3: hexágono interactivo ---------- */
+const HEX_DETAILS = {
+  core: { badge: 'El interior', badgeClass: 't-teal', title: 'El núcleo de Rumbo', body: 'Entidades, reglas de dominio y casos de uso. Es lo único que queda adentro del hexágono.', port: null, extraLabel: 'Regla de oro', extra: 'Su código no importa React, Hono, Drizzle ni SQLite. Las dependencias siempre apuntan hacia adentro.' },
+  hono: { badge: 'Adaptador de entrada', badgeClass: 't-sky', title: 'Hono · rutas HTTP', body: 'Recibe las peticiones de la web, valida la forma del JSON y llama al caso de uso que corresponde. Traduce HTTP ↔ dominio.', port: 'Casos de uso · p. ej. AddRelation.execute(input)', extraLabel: 'Si se reemplaza', extra: 'Por otro framework HTTP o una CLI: el núcleo no cambia.' },
+  react: { badge: 'Cliente de la API', badgeClass: 't-sky', title: 'React + React Flow · apps/web', body: 'La interfaz no llama al núcleo directamente: habla por HTTP con el adaptador Hono. Muestra datos y envía acciones.', port: 'API HTTP · POST /relations, GET /goals…', extraLabel: 'A futuro', extra: 'Como PWA podría usar el core en el navegador con un adaptador local para funcionar offline (no es requisito de v1).' },
+  tests: { badge: 'Adaptador de entrada', badgeClass: 't-sky', title: 'Vitest · tests', body: 'Los tests llaman a los mismos casos de uso, pero con adaptadores en memoria en lugar de SQLite. Son un actor más del hexágono.', port: 'Casos de uso', extraLabel: 'Ventaja', extra: 'El dominio se prueba en milisegundos y sin infraestructura.' },
+  drizzle: { badge: 'Adaptador de salida', badgeClass: 't-amber', title: 'Drizzle + SQLite', body: 'Implementa el puerto GoalRepository: guarda y recupera metas traduciendo entidades ↔ filas SQL.', port: 'GoalRepository', extraLabel: 'Si se reemplaza', extra: 'Por PostgreSQL o Turso: se escribe otro adaptador que cumpla el mismo puerto. El núcleo no se entera.' },
+  clock: { badge: 'Adaptador de salida', badgeClass: 't-amber', title: 'Reloj del sistema', body: 'Devuelve la fecha actual para saber en qué período (semana o mes) cae un registro de ciclo.', port: 'Clock · now()', extraLabel: 'Por qué es un puerto', extra: 'En tests se usa un reloj fijo («hoy es 5 de marzo») y el resultado es siempre el mismo.' },
+  ids: { badge: 'Adaptador de salida', badgeClass: 't-amber', title: 'Generador de IDs', body: 'Crea identificadores únicos para metas, relaciones y registros de ciclo.', port: 'IdGenerator · newId()', extraLabel: 'Por qué es un puerto', extra: 'En tests se usa un generador secuencial predecible («goal-1», «goal-2»).' }
+};
+const hexDetail = $('#hex-detail');
+function selectHex(id) {
+  const d = HEX_DETAILS[id]; if (!d) return;
+  $$('[data-adapter]').forEach(el => el.classList.toggle('active', el.dataset.adapter === id));
+  $$('.hex-edge').forEach(el => el.classList.toggle('active', el.id === 'hex-line-' + id));
+  hexDetail.innerHTML = `<span class="tag ${d.badgeClass}">${d.badge}</span><h3>${d.title}</h3><p>${d.body}</p>${d.port ? `<div class="detail-block"><span>Puerto</span><code>${d.port}</code></div>` : ''}<div class="detail-block"><span>${d.extraLabel}</span><p>${d.extra}</p></div>`;
+}
+$$('[data-adapter]').forEach(el => el.addEventListener('click', () => selectHex(el.dataset.adapter)));
+selectHex('core');
+
+/* ---------- Slide 4: pestañas de código ---------- */
+const CODE_NOTES = {
+  port: '<b>El puerto vive en el núcleo.</b> Habla el idioma del dominio (Goal, GoalId). No menciona tablas, SQL ni HTTP.',
+  real: '<b>El adaptador vive en apps/api.</b> Conoce Drizzle, SQLite y el dominio (para mapear). El dominio no lo conoce a él.',
+  fake: '<b>Mismo puerto, otro adaptador.</b> El caso de uso recibe cualquiera de los dos y no cambia ni una línea.'
+};
+const codeNote = $('#code-note');
+$$('.code-tab[data-code]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const key = tab.dataset.code;
+    $$('.code-tab[data-code]').forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $$('.code-panel[data-panel]').forEach(p => { p.hidden = p.dataset.panel !== key; });
+    codeNote.innerHTML = CODE_NOTES[key];
+  });
+});
+
+/* ---------- Slide 5: flujo paso a paso ---------- */
+const FLOW = {
+  happy: {
+    scenario: 'Nueva relación requiere: «Controlar presupuesto» → «Invertir en IBKR» · POST /relations',
+    steps: [
+      { tone: 't-amber', layer: 'Web · React', name: 'React envía la relación', title: 'React envía la relación', action: 'En el mapa, el usuario conecta «Controlar presupuesto» → «Invertir en IBKR» con tipo requiere. La web hace POST /relations con { from, to, type }.', not: 'No valida si se forma un ciclo: muestra y envía.', code: `await fetch('/relations', {\n  method: 'POST',\n  headers: { 'Content-Type': 'application/json' },\n  body: JSON.stringify({ from, to, type: 'requiere' }),\n});` },
+      { tone: 't-sky', layer: 'API · adaptador de entrada', name: 'Hono traduce HTTP', title: 'Hono recibe el JSON y llama al caso de uso', action: 'La ruta revisa que el cuerpo tenga la forma correcta (from, to, type) y llama a AddRelation.execute(input).', not: 'No decide reglas de negocio ni consulta la base de datos.', code: `app.post('/relations', async (c) => {\n  const input = parseNewRelation(await c.req.json());\n  const result = await addRelation.execute(input);\n  return result.isOk()\n    ? c.json(result.value, 201)\n    : c.json({ code: result.error }, 409);\n});` },
+      { tone: 't-teal', layer: 'Core · aplicación', name: 'El caso de uso orquesta', title: 'AddRelation pide el grafo y consulta al dominio', action: 'El caso de uso obtiene las relaciones actuales a través del puerto GoalRepository, arma la relación nueva y le pregunta al dominio si crea un ciclo.', not: 'No sabe si los datos vinieron por HTTP ni si se guardan en SQLite.', code: `const relations = await this.goals.listRelations();\nif (createsCycle(relations, input.from, input.to)) {\n  return err('CYCLE_DETECTED');\n}\nawait this.goals.addRelation(input);\nreturn ok(input);` },
+      { tone: 't-teal', layer: 'Core · dominio', name: 'La regla DAG decide', title: 'createsCycle dice que no hay ciclo', action: 'La función recorre las relaciones requiere y comprueba si el destino ya puede llegar al origen. No hay camino de vuelta: la relación es válida.', not: 'No conoce HTTP, ni React, ni SQL. Es una función pura y testeable.', code: `// packages/core/src/domain/dag.ts\ncreatesCycle(relations, 'presupuesto', 'invertir')\n// → false: se puede conectar sin cerrar un ciclo` },
+      { tone: 't-violet', layer: 'Core · puerto de salida', name: 'Se pide guardar', title: 'El caso de uso llama al puerto', action: 'Como el dominio aprobó la relación, el caso de uso pide guardarla a GoalRepository.addRelation(relation). Solo conoce la interfaz.', not: 'No sabe si detrás hay SQLite, PostgreSQL o un Map en memoria.', code: `await this.goals.addRelation(input);\n// GoalRepository es una interfaz del núcleo` },
+      { tone: 't-violet', layer: 'API · adaptador de salida', name: 'Drizzle escribe en SQLite', title: 'El adaptador traduce y persiste', action: 'DrizzleGoalRepository convierte la relación en una fila de la tabla relations y la inserta en SQLite.', not: 'No reinterpreta reglas: si el caso de uso no lo pidió, no guarda nada.', code: `await this.db.insert(relationsTable)\n  .values(toRow(relation));` },
+      { tone: 't-amber', layer: 'Respuesta', name: 'Vuelve el resultado', title: 'Hono responde 201 y React actualiza el mapa', action: 'La respuesta viaja de vuelta: Hono devuelve 201 con la relación creada y React dibuja la nueva flecha en el mapa.', not: 'El núcleo nunca supo que existía HTTP.', code: `HTTP/1.1 201 Created\n{ "from": "presupuesto", "to": "invertir", "type": "requiere" }` }
+    ]
+  },
+  cycle: {
+    scenario: '«Invertir en IBKR» quiere ser base de «Controlar presupuesto», que ya es su base',
+    steps: [
+      { tone: 't-amber', layer: 'Web · React', name: 'React envía la relación invertida', title: 'React envía la relación invertida', action: 'El usuario intenta conectar «Invertir en IBKR» → «Controlar presupuesto» con tipo requiere (Invertir sería base de Presupuesto). La web envía POST /relations con { from: \'invertir\', to: \'presupuesto\', type: \'requiere\' }.', not: 'No valida si se forma un ciclo: muestra y envía.', code: `await fetch('/relations', {\n  method: 'POST',\n  body: JSON.stringify({\n    from: 'invertir',\n    to: 'presupuesto',\n    type: 'requiere',\n  }),\n});` },
+      { tone: 't-sky', layer: 'API · adaptador de entrada', name: 'Hono traduce HTTP', title: 'Hono recibe el JSON y llama al caso de uso', action: 'La ruta valida la forma del cuerpo y llama a AddRelation.execute(input).', not: 'No decide reglas de negocio ni consulta la base de datos.', code: `app.post('/relations', async (c) => {\n  const input = parseNewRelation(await c.req.json());\n  const result = await addRelation.execute(input);\n  return result.isOk()\n    ? c.json(result.value, 201)\n    : c.json({ code: result.error }, 409);\n});` },
+      { tone: 't-teal', layer: 'Core · aplicación', name: 'El caso de uso orquesta', title: 'AddRelation pide el grafo y consulta al dominio', action: 'El caso de uso carga las relaciones actuales a través del puerto GoalRepository y llama a createsCycle con la relación propuesta.', not: 'No sabe si los datos vinieron por HTTP ni si se guardan en SQLite.', code: `const relations = await this.goals.listRelations();\nif (createsCycle(relations, input.from, input.to)) {\n  return err('CYCLE_DETECTED');\n}` },
+      { tone: 't-teal', layer: 'Core · dominio', name: 'El dominio detecta el ciclo', title: 'createsCycle encuentra el camino de vuelta', action: 'Desde «presupuesto» ya existe una relación requiere hacia «invertir» (Presupuesto es base de Invertir). Agregar «invertir» → «presupuesto» cerraría el círculo: el dominio devuelve true y el caso de uso responde error CYCLE_DETECTED.', not: 'El dominio no guarda nada ni conoce códigos HTTP: solo aplica la invariante.', code: `createsCycle(relations, 'invertir', 'presupuesto')\n// → true  (camino: presupuesto → invertir)\n// resultado del caso de uso: err('CYCLE_DETECTED')` },
+      { tone: 't-violet', layer: 'Core · puerto de salida', name: 'La base de datos no se toca', title: 'El caso de uso devuelve el error antes de guardar', action: 'Como el dominio rechazó la operación, el caso de uso retorna el error sin llamar a GoalRepository.addRelation. El adaptador de salida nunca se ejecuta.', not: 'No se escribió nada: la invariante del DAG se cumple.', code: `return err('CYCLE_DETECTED');\n// no se llama a GoalRepository.addRelation()` },
+      { tone: 't-amber', layer: 'Respuesta', name: 'Hono responde 409', title: 'El error de dominio viaja de vuelta como HTTP 409', action: 'Hono traduce CYCLE_DETECTED a un 409 Conflict y React muestra «Esa conexión crearía un ciclo». El mapa no cambia.', not: 'El dominio no sabe qué es un 409: Hono traduce el error.', code: `HTTP/1.1 409 Conflict\n{ "code": "CYCLE_DETECTED" }` }
+    ]
+  }
+};
+const flow = { mode: 'happy', step: 0 };
+const flowStepsEl = $('#flow-steps'), flowDetailEl = $('#flow-detail'), flowScenario = $('#flow-scenario'), flowDots = $('#flow-dots'), flowPrev = $('#flow-prev'), flowNext = $('#flow-next');
+function renderFlow() {
+  const data = FLOW[flow.mode];
+  const steps = data.steps;
+  flow.step = Math.max(0, Math.min(steps.length - 1, flow.step));
+  flowScenario.textContent = data.scenario;
+  $$('[data-flow-mode]').forEach(b => b.classList.toggle('active', b.dataset.flowMode === flow.mode));
+  flowStepsEl.innerHTML = steps.map((s, i) => `<li><button class="flow-step ${i === flow.step ? 'active' : ''}" type="button" data-flow-step="${i}" ${i === flow.step ? 'aria-current="step"' : ''}><span class="fs-num">${i + 1}</span><span class="fs-text"><b>${s.name}</b><small>${s.layer}</small></span></button></li>`).join('');
+  const s = steps[flow.step];
+  flowDetailEl.innerHTML = `<div class="flow-detail-head"><span class="tag ${s.tone}">${s.layer}</span><span class="flow-count">Paso ${flow.step + 1} de ${steps.length}</span></div><h3>${s.title}</h3><p class="flow-action">${s.action}</p><div class="flow-not"><b>Lo que NO hace</b>${s.not}</div><pre class="code-mini"><code>${s.code}</code></pre>`;
+  flowDots.innerHTML = steps.map((_, i) => `<button class="fdot ${i === flow.step ? 'active' : ''}" type="button" data-flow-dot="${i}" aria-label="Ir al paso ${i + 1}"></button>`).join('');
+  flowPrev.disabled = flow.step === 0;
+  flowNext.disabled = flow.step === steps.length - 1;
+  flowNext.textContent = flow.step === steps.length - 1 ? 'Fin del recorrido' : 'Siguiente →';
+}
+flowStepsEl.addEventListener('click', (e) => { const b = e.target.closest('[data-flow-step]'); if (b) { flow.step = +b.dataset.flowStep; renderFlow(); } });
+flowDots.addEventListener('click', (e) => { const b = e.target.closest('[data-flow-dot]'); if (b) { flow.step = +b.dataset.flowDot; renderFlow(); } });
+$$('[data-flow-mode]').forEach(b => b.addEventListener('click', () => { flow.mode = b.dataset.flowMode; flow.step = 0; renderFlow(); }));
+flowPrev.addEventListener('click', () => { if (flow.step > 0) { flow.step--; renderFlow(); } });
+flowNext.addEventListener('click', () => { if (flow.step < FLOW[flow.mode].steps.length - 1) { flow.step++; renderFlow(); } });
+renderFlow();
+
+/* ---------- Slide 6: laboratorio DAG ---------- */
+const DAG_NODES = [
+  { id: 'presupuesto', label: 'Presupuesto', x: 92, y: 78 },
+  { id: 'dormir', label: 'Dormir 7.5 h', x: 92, y: 286 },
+  { id: 'invertir', label: 'Invertir IBKR', x: 320, y: 78 },
+  { id: 'entrenar', label: 'Entrenar fuerza', x: 320, y: 286 },
+  { id: 'libertad', label: 'Libertad financiera', x: 548, y: 182 }
+];
+const DAG_INITIAL = [
+  { from: 'presupuesto', to: 'invertir', type: 'requiere' },
+  { from: 'invertir', to: 'libertad', type: 'requiere' },
+  { from: 'dormir', to: 'entrenar', type: 'requiere' }
+];
+const dag = { edges: DAG_INITIAL.map(e => ({ ...e })), from: 'invertir', to: 'presupuesto', type: 'requiere', rejected: null };
+const dagSvg = $('#dag-svg'), dagFrom = $('#dag-from'), dagTo = $('#dag-to'), dagType = $('#dag-type'), dagResult = $('#dag-result'), dagConnect = $('#dag-connect'), dagResetBtn = $('#dag-reset');
+const DAG_DEFAULT_MSG = 'El grafo actual es un DAG válido. Toca «Intentar conectar» para probar la relación marcada… o elige otras metas.';
+const dagLabel = id => (DAG_NODES.find(n => n.id === id) || { label: id }).label;
+const dagFindNode = id => DAG_NODES.find(n => n.id === id);
+function dagEdgePath(a, b) {
+  const dx = b.x - a.x, dy = b.y - a.y;
+  const s = Math.min(dx === 0 ? Infinity : 69 / Math.abs(dx), dy === 0 ? Infinity : 22 / Math.abs(dy));
+  const x1 = a.x + dx * s, y1 = a.y + dy * s;
+  const x2 = b.x - dx * s, y2 = b.y - dy * s;
+  const len = Math.hypot(dx, dy) || 1;
+  const nx = -dy / len, ny = dx / len;
+  const bend = 16;
+  const cx = (x1 + x2) / 2 + nx * bend, cy = (y1 + y2) / 2 + ny * bend;
+  return `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+function dagFindPath(start, target) {
+  const stack = [[start]];
+  const seen = new Set([start]);
+  while (stack.length > 0) {
+    const path = stack.pop();
+    const cur = path[path.length - 1];
+    if (cur === target) return path;
+    for (const e of dag.edges) {
+      if (e.type === 'requiere' && e.from === cur && !seen.has(e.to)) {
+        seen.add(e.to);
+        stack.push([...path, e.to]);
+      }
+    }
+  }
+  return null;
+}
+function initDagSelects() {
+  const opts = DAG_NODES.map(n => `<option value="${n.id}">${n.label}</option>`).join('');
+  dagFrom.innerHTML = `<option value="">Elige origen…</option>${opts}`;
+  dagTo.innerHTML = `<option value="">Elige destino…</option>${opts}`;
+}
+function renderDag() {
+  const parts = ['<defs>'];
+  [['teal', '#2dd4bf'], ['violet', '#c4b5fd'], ['rose', '#fb7185']].forEach(([name, color]) => {
+    parts.push(`<marker id="dag-arrow-${name}" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${color}"/></marker>`);
+  });
+  parts.push('</defs>');
+  dag.edges.forEach(e => {
+    const a = dagFindNode(e.from), b = dagFindNode(e.to); if (!a || !b) return;
+    const cls = e.type === 'requiere' ? 'requiere' : 'aporta';
+    const marker = e.type === 'requiere' ? 'teal' : 'violet';
+    parts.push(`<path class="dag-edge ${cls}" d="${dagEdgePath(a, b)}" marker-end="url(#dag-arrow-${marker})"><title>${dagLabel(e.from)} → ${dagLabel(e.to)} (${e.type})</title></path>`);
+  });
+  if (dag.rejected) {
+    const a = dagFindNode(dag.rejected.from), b = dagFindNode(dag.rejected.to);
+    if (a && b) parts.push(`<path class="dag-edge rejected" d="${dagEdgePath(a, b)}" marker-end="url(#dag-arrow-rose)"/>`);
+  }
+  DAG_NODES.forEach(n => {
+    const cls = ['dag-node', n.id === dag.from ? 'sel-from' : '', n.id === dag.to ? 'sel-to' : ''].filter(Boolean).join(' ');
+    parts.push(`<g class="${cls}" data-node="${n.id}" tabindex="0" role="button" aria-label="Meta ${n.label}"><rect x="${n.x - 69}" y="${n.y - 22}" width="138" height="44" rx="12"/><text x="${n.x}" y="${n.y}">${n.label}</text></g>`);
+  });
+  dagSvg.innerHTML = parts.join('');
+  dagFrom.value = dag.from || '';
+  dagTo.value = dag.to || '';
+  dagType.value = dag.type;
+  dagConnect.disabled = !dag.from || !dag.to;
+}
+function setDagMessage(kind, html) {
+  dagResult.className = 'result ' + kind;
+  dagResult.innerHTML = html;
+}
+function dagSelectionChanged() {
+  dag.rejected = null;
+  renderDag();
+  setDagMessage('info', DAG_DEFAULT_MSG);
+}
+function selectDagNode(id) {
+  if (!dag.from || !dag.to) {
+    if (!dag.from) dag.from = id;
+    else if (dag.from !== id) dag.to = id;
+  } else {
+    dag.from = id; dag.to = '';
+  }
+  dagSelectionChanged();
+}
+dagFrom.addEventListener('change', () => { dag.from = dagFrom.value; dagSelectionChanged(); });
+dagTo.addEventListener('change', () => { dag.to = dagTo.value; dagSelectionChanged(); });
+dagType.addEventListener('change', () => { dag.type = dagType.value; });
+dagSvg.addEventListener('click', (e) => { const g = e.target.closest('[data-node]'); if (g) selectDagNode(g.dataset.node); });
+dagSvg.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') {
+    const g = e.target.closest('[data-node]');
+    if (g) { e.preventDefault(); selectDagNode(g.dataset.node); }
+  }
+});
+dagConnect.addEventListener('click', () => {
+  const { from, to, type } = dag;
+  dag.rejected = null;
+  if (!from || !to) { setDagMessage('info', 'Elige un origen y un destino para conectar.'); renderDag(); return; }
+  if (from === to) {
+    dag.rejected = { from, to, type };
+    setDagMessage('bad', `<b>Rechazada:</b> «${dagLabel(from)}» no puede conectarse consigo misma. Sería un ciclo de largo 1.`);
+    renderDag(); return;
+  }
+  if (type === 'requiere') {
+    const path = dagFindPath(to, from);
+    if (path) {
+      dag.rejected = { from, to, type };
+      const cycle = [from, ...path].map(dagLabel).join(' → ');
+      setDagMessage('bad', `<b>Rechazada por el dominio:</b> agregar «${dagLabel(from)}» → «${dagLabel(to)}» con <b>requiere</b> crearía un ciclo: ${cycle}. No se guardó ninguna relación.`);
+      renderDag(); return;
+    }
+  }
+  if (dag.edges.some(e => e.from === from && e.to === to && e.type === type)) {
+    setDagMessage('info', `Esa relación <b>${type}</b> ya existe en el grafo. Prueba con otras metas o cambia el tipo.`);
+    renderDag(); return;
+  }
+  dag.edges.push({ from, to, type });
+  if (type === 'requiere') {
+    setDagMessage('ok', `<b>Aceptada:</b> «${dagLabel(from)}» → «${dagLabel(to)}» con <b>requiere</b> es válida. El grafo sigue siendo un DAG.`);
+  } else {
+    setDagMessage('ok', `<b>Aceptada:</b> «aporta_a» no bloquea metas ni participa de la validación DAG. Se permite aunque junte nodos que ya estaban conectados.`);
+  }
+  renderDag();
+});
+dagResetBtn.addEventListener('click', () => {
+  dag.edges = DAG_INITIAL.map(e => ({ ...e }));
+  dag.from = 'invertir'; dag.to = 'presupuesto'; dag.type = 'requiere'; dag.rejected = null;
+  renderDag();
+  setDagMessage('info', DAG_DEFAULT_MSG);
+});
+initDagSelects();
+renderDag();
+setDagMessage('info', DAG_DEFAULT_MSG);
+
+/* ---------- Slide 7: ¿cuándo se usa? ---------- */
+const whenInputs = $$('#when-list input[type="checkbox"]');
+const verdictScore = $('#verdict-score'), verdictTitle = $('#verdict-title'), verdictText = $('#verdict-text'), meterMarker = $('#meter-marker');
+function renderWhen() {
+  let score = 0;
+  whenInputs.forEach(i => { if (i.checked) score += parseInt(i.dataset.score, 10); });
+  verdictScore.textContent = (score > 0 ? '+' : score < 0 ? '−' : '') + Math.abs(score);
+  const color = score >= 4 ? 'var(--teal)' : score >= 1 ? 'var(--amber)' : 'var(--rose)';
+  verdictScore.style.color = color;
+  const pct = ((score + 6) / 14) * 100;
+  meterMarker.style.left = Math.max(2, Math.min(98, pct)) + '%';
+  meterMarker.style.boxShadow = `0 0 0 2px ${color}`;
+  let title, text;
+  if (score >= 4) {
+    title = 'Buen caso para arquitectura hexagonal';
+    text = 'Tu proyecto tiene reglas que proteger y un exterior que probablemente cambie. El costo extra de puertos y adaptadores se recupera.';
+  } else if (score >= 1) {
+    title = 'Según cómo crezca';
+    text = 'Puede servir si el dominio gana reglas. Si sigue siendo CRUD simple, una organización por capas alcanza y cuesta menos.';
+  } else {
+    title = 'Probablemente no lo necesites (todavía)';
+    text = 'Con poco dominio propio y vida corta, el costo de puertos y adaptadores no se recupera. Empieza simple; ya llegarán las reglas.';
+  }
+  verdictTitle.textContent = title;
+  verdictText.textContent = text;
+}
+whenInputs.forEach(i => i.addEventListener('change', renderWhen));
+$('[data-when-preset]').addEventListener('click', () => { whenInputs.forEach(i => { i.checked = i.dataset.rumbo === '1'; }); renderWhen(); });
+$('[data-when-clear]').addEventListener('click', () => { whenInputs.forEach(i => { i.checked = false; }); renderWhen(); });
+renderWhen();
+
+/* ---------- Slide 8: comparador de arquitecturas ---------- */
+$$('[data-arch-tab]').forEach(tab => {
+  tab.addEventListener('click', () => {
+    const key = tab.dataset.archTab;
+    $$('[data-arch-tab]').forEach(t => { const on = t === tab; t.classList.toggle('active', on); t.setAttribute('aria-selected', on ? 'true' : 'false'); });
+    $$('[data-arch-panel]').forEach(p => { p.hidden = p.dataset.archPanel !== key; });
+  });
+});
+
+/* ---------- Slide 9: mapa del monorepo ---------- */
+const PKG_DETAILS = {
+  core: { badge: 'El hexágono', badgeClass: 't-teal', title: 'packages/core', sub: 'TypeScript puro + Vitest · sin frameworks', blocks: [
+    { h: 'Qué contiene', list: ['<code>domain/</code>: Goal, Relation, CycleLog, Diagnosis y Tag.', 'Reglas puras: DAG, riesgo heredado, conflictos activos y diagnóstico.', '<code>application/</code>: casos de uso con nombre propio.', '<code>ports/</code>: interfaces como GoalRepository, Clock e IdGenerator.'] },
+    { h: 'Qué NO puede hacer', p: 'Importar React, Hono, Drizzle, SQLite ni frameworks. Si aparece uno de esos imports en core, el hexágono se rompió.' },
+    { h: 'Qué aprendes de TypeScript', p: 'Tipos estrictos, uniones discriminadas (<code>requiere | aporta_a | compite_con</code>), funciones puras y tests rápidos con Vitest.' }
+  ] },
+  web: { badge: 'Cliente de la API', badgeClass: 't-amber', title: 'apps/web', sub: 'React + Vite + Tailwind + React Flow + PWA', blocks: [
+    { h: 'Qué contiene', list: ['<code>src/ui/</code>: pantallas, componentes y el mapa con React Flow.', '<code>src/api-client.ts</code>: fetch tipado hacia la API.', 'Manifest y service worker de la PWA.'] },
+    { h: 'Regla en v1', p: 'No importa <code>packages/core</code>: habla con la API por HTTP. La UI muestra y envía; no calcula reglas de dominio.' },
+    { h: 'A futuro', p: 'Si quieres modo offline, la PWA puede importar core y usar un adaptador local (IndexedDB) que cumpla los mismos puertos.' }
+  ] },
+  hono: { badge: 'Adaptador de entrada', badgeClass: 't-sky', title: 'apps/api · Hono', sub: 'apps/api/src/http', blocks: [
+    { h: 'Qué contiene', list: ['Rutas HTTP: POST /goals, POST /relations, POST /cycles…', 'Validación de la forma del JSON (no de reglas de negocio).', 'Mapeo de errores de dominio a status: CYCLE_DETECTED → 409.'] },
+    { h: 'Regla', p: 'No contiene reglas de negocio ni consultas SQL. Solo traduce HTTP ↔ casos de uso.' }
+  ] },
+  compose: { badge: 'Raíz de composición', badgeClass: 't-sky', title: 'main.ts', sub: 'apps/api/src/main.ts · composition root', blocks: [
+    { h: 'Qué hace', p: 'Crea la conexión a SQLite, instancia DrizzleGoalRepository, arma los casos de uso con ese adaptador y monta las rutas Hono.' },
+    { h: 'Por qué importa', p: 'Es el único archivo que conoce todas las piezas. Cambiar SQLite por PostgreSQL se decide aquí (más el adaptador nuevo).' },
+    { h: 'Ejemplo', code: 'const goals = new DrizzleGoalRepository(db);\nconst addRelation = new AddRelation(goals);\nconst app = createApp({ addRelation });' }
+  ] },
+  drizzle: { badge: 'Adaptador de salida', badgeClass: 't-amber', title: 'Drizzle + SQLite', sub: 'apps/api/src/db', blocks: [
+    { h: 'Qué contiene', list: ['<code>schema.ts</code>: tablas y columnas con Drizzle.', '<code>client.ts</code>: conexión a SQLite.', '<code>drizzle-goal-repository.ts</code>: implementa GoalRepository.', 'Migraciones versionadas del esquema.'] },
+    { h: 'Regla', p: 'Conoce Drizzle, SQLite y el dominio (para mapear entidades ↔ filas). El dominio no lo conoce a él y no decide reglas.' }
+  ] }
+};
+const pkgDetail = $('#pkg-detail');
+function renderPkg(id) {
+  const d = PKG_DETAILS[id]; if (!d) return;
+  $$('.map-node').forEach(n => n.classList.toggle('selected', n.dataset.pkg === id));
+  const blocks = d.blocks.map(b => {
+    if (b.list) return `<div class="pkg-block"><h4>${b.h}</h4><ul>${b.list.map(li => `<li>${li}</li>`).join('')}</ul></div>`;
+    if (b.code) return `<div class="pkg-block"><h4>${b.h}</h4><pre class="pkg-code">${b.code}</pre></div>`;
+    return `<div class="pkg-block"><h4>${b.h}</h4><p>${b.p}</p></div>`;
+  }).join('');
+  pkgDetail.innerHTML = `<span class="tag ${d.badgeClass}">${d.badge}</span><h3>${d.title}</h3><p class="pkg-sub">${d.sub}</p>${blocks}`;
+}
+$$('.map-node').forEach(n => {
+  n.addEventListener('click', () => renderPkg(n.dataset.pkg));
+  n.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); renderPkg(n.dataset.pkg); } });
+});
+renderPkg('core');
+
+/* ---------- Slide 10: detector de acoplamiento ---------- */
+$$('.review-card').forEach(card => {
+  const correct = card.dataset.correct;
+  const verdict = $('.review-verdict', card);
+  const verdictTitle = $('b', verdict);
+  const buttons = $$('[data-review-answer]', card);
+  buttons.forEach(btn => btn.addEventListener('click', () => {
+    const pick = btn.dataset.reviewAnswer;
+    const good = pick === correct;
+    buttons.forEach(b => {
+      b.disabled = true;
+      if (b.dataset.reviewAnswer === correct) b.classList.add('chosen', 'right');
+      else if (b === btn) b.classList.add('chosen', 'wrong');
+    });
+    verdict.hidden = false;
+    verdict.classList.add(correct === 'ok' ? 'ok' : 'bad');
+    verdictTitle.textContent = good
+      ? (correct === 'ok' ? '✓ Respeta el hexágono' : '✗ Rompe el hexágono')
+      : (correct === 'ok' ? 'Casi: sí respeta el hexágono' : 'Casi: rompe el hexágono');
+  }));
+});
+
+/* ---------- Glosario: tarjetas que giran ---------- */
+$$('.gloss-card').forEach(card => card.addEventListener('click', () => {
+  const on = !card.classList.contains('flipped');
+  card.classList.toggle('flipped', on);
+  card.setAttribute('aria-pressed', on ? 'true' : 'false');
+}));
+$$('[data-gloss-all]').forEach(btn => {
+  const slide = btn.closest('.slide');
+  btn.addEventListener('click', () => {
+    const cards = $$('.gloss-card', slide);
+    const allFlipped = cards.every(c => c.classList.contains('flipped'));
+    const on = !allFlipped;
+    cards.forEach(c => { c.classList.toggle('flipped', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    btn.textContent = on ? 'Volver todas' : 'Girar todas';
+  });
+});
+
+/* ---------- Mitos ---------- */
+$$('.myth').forEach(m => m.addEventListener('click', () => {
+  const open = !m.classList.contains('open');
+  m.classList.toggle('open', open);
+  m.setAttribute('aria-expanded', open ? 'true' : 'false');
+}));
+
+/* ---------- Quiz ---------- */
+const QUESTIONS = [
+  { q: '¿Dónde debe vivir la validación que prohíbe ciclos en «requiere»?', options: ['En la ruta de Hono, al recibir el JSON', 'En packages/core, como regla de dominio pura', 'En un componente de React, antes de enviar', 'En un trigger de SQLite'], correct: 1, short: 'Dónde vive la validación DAG', why: 'La regla es del dominio. Hono, React y SQLite son detalles que pueden cambiar; el núcleo debe poder probarla sin ellos.' },
+  { q: 'Si mañana cambias SQLite por PostgreSQL en Rumbo, ¿qué debería cambiar?', options: ['Las entidades y reglas de packages/core', 'Los casos de uso', 'El adaptador de salida (repositorio Drizzle) y la composición', 'Nada: la base de datos es indiferente'], correct: 2, short: 'Cambiar SQLite por PostgreSQL', why: 'El núcleo solo conoce el puerto GoalRepository. Se escribe un nuevo adaptador que cumpla ese contrato y se conecta en main.ts.' },
+  { q: '¿Cuál de estos es un puerto de salida (driven)?', options: ['La ruta POST /relations de Hono', 'Un botón del mapa en React Flow', 'GoalRepository.save(goal)', 'Un test de Vitest'], correct: 2, short: 'Reconocer un puerto de salida', why: 'Es lo que la app necesita del exterior: guardar. Lo implementa un adaptador (Drizzle + SQLite, o uno en memoria para tests).' },
+  { q: '¿Qué diferencia clave tiene la arquitectura hexagonal con la de capas clásica?', options: ['Hexagonal no tiene capas', 'En hexagonal el dominio define interfaces y la infraestructura las implementa: las dependencias apuntan hacia adentro', 'Hexagonal solo sirve para microservicios', 'En hexagonal la base de datos va en el centro'], correct: 1, short: 'Hexagonal frente a capas clásicas', why: 'En capas clásicas el negocio suele depender de la capa de datos. En hexagonal, la base de datos implementa un puerto del núcleo.' },
+  { q: '¿Qué es una unión discriminada en TypeScript?', options: ['Una lista de valores sin repetir', 'Un tipo que puede ser una de varias variantes, distinguidas por un campo común', 'Una forma de borrar los tipos al ejecutar', 'Un tipo de conexión del grafo'], correct: 1, short: 'Unión discriminada en TypeScript', why: 'Por ejemplo, Relation es requiere | aporta_a | compite_con, y el campo tipo permite que TypeScript sepa qué otros campos existen en cada variante.' }
+];
+const quiz = { index: 0, score: 0, answered: false, picks: [] };
+const quizCount = $('#quiz-count'), quizDots = $('#quiz-dots'), quizQuestion = $('#quiz-question'), quizOptions = $('#quiz-options'), quizFeedback = $('#quiz-feedback'), quizNext = $('#quiz-next'), quizResult = $('#quiz-result'), quizActions = quizNext.parentElement, quizMeta = $('.quiz-meta', $('#quiz'));
+function quizDotsHtml(activeIndex) {
+  return QUESTIONS.map((_, i) => {
+    let cls = 'qdot';
+    if (quiz.picks[i] === true) cls += ' ok';
+    if (quiz.picks[i] === false) cls += ' fail';
+    if (i === activeIndex) cls += ' now';
+    return `<span class="${cls}"></span>`;
+  }).join('');
+}
+function renderQuiz() {
+  quiz.answered = false;
+  quizMeta.hidden = false; quizQuestion.hidden = false; quizOptions.hidden = false; quizFeedback.hidden = true; quizNext.hidden = true; quizResult.hidden = true; quizActions.hidden = false;
+  quizCount.textContent = `Pregunta ${quiz.index + 1} de ${QUESTIONS.length}`;
+  quizDots.innerHTML = quizDotsHtml(quiz.index);
+  const q = QUESTIONS[quiz.index];
+  quizQuestion.textContent = q.q;
+  quizOptions.innerHTML = q.options.map((o, i) => `<button class="opt" type="button" data-opt="${i}"><span class="key">${'ABCD'[i]}</span><span>${o}</span></button>`).join('');
+  quizFeedback.className = 'quiz-feedback'; quizFeedback.hidden = true;
+  quizNext.textContent = quiz.index === QUESTIONS.length - 1 ? 'Ver resultado →' : 'Siguiente pregunta →';
+}
+quizOptions.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-opt]');
+  if (!btn || quiz.answered) return;
+  quiz.answered = true;
+  const q = QUESTIONS[quiz.index];
+  const pick = parseInt(btn.dataset.opt, 10);
+  const good = pick === q.correct;
+  quiz.picks[quiz.index] = good;
+  if (good) quiz.score++;
+  $$('.opt', quizOptions).forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.correct) b.classList.add('correct');
+    else if (i === pick) b.classList.add('wrong');
+    else b.classList.add('dimmed');
+  });
+  quizFeedback.hidden = false;
+  quizFeedback.className = 'quiz-feedback ' + (good ? 'ok' : 'bad');
+  quizFeedback.innerHTML = `<b>${good ? '✓ Correcto' : '✗ No es esa'}</b>${q.why}`;
+  quizNext.hidden = false;
+  quizDots.innerHTML = quizDotsHtml(quiz.index);
+  quizNext.focus({ preventScroll: true });
+});
+quizNext.addEventListener('click', () => {
+  if (quiz.index < QUESTIONS.length - 1) { quiz.index++; renderQuiz(); }
+  else renderQuizResult();
+});
+function renderQuizResult() {
+  quizMeta.hidden = false; quizQuestion.hidden = true; quizOptions.hidden = true; quizFeedback.hidden = true; quizNext.hidden = true; quizActions.hidden = true;
+  quizResult.hidden = false;
+  quizCount.textContent = 'Resultado final';
+  quizDots.innerHTML = quizDotsHtml(-1);
+  const s = quiz.score, n = QUESTIONS.length;
+  let title, text;
+  if (s === n) { title = '¡Dominas la idea!'; text = 'Respondiste todo bien. Ahora puedes explicar por qué el núcleo de Rumbo no necesita saber qué base de datos usa.'; }
+  else if (s >= 3) { title = 'Muy bien encaminado'; text = 'Tienes clara la regla de dependencias. Repasa las que fallaron y vuelve a intentarlo.'; }
+  else { title = 'Buen intento: vale la pena repasar'; text = 'Vuelve a las diapositivas de puertos, flujo y comparador, y prueba otra vez. La idea central son tres frases: núcleo adentro, puertos en el borde, adaptadores afuera.'; }
+  quizResult.innerHTML = `<span class="score-big">${s} / ${n}</span><h3>${title}</h3><p>${text}</p><div class="quiz-review">${QUESTIONS.map((q, i) => `<div class="qr-row ${quiz.picks[i] ? 'ok' : 'fail'}"><span class="mk">${quiz.picks[i] ? '✓' : '✗'}</span><span><b>${i + 1}. ${q.short}</b> — ${q.why}</span></div>`).join('')}</div><div class="quiz-result-actions"><button class="btn primary sm" type="button" id="quiz-retry">Intentar de nuevo</button><button class="btn sm" type="button" data-goto="10">Repasar el glosario</button></div>`;
+  const retry = $('#quiz-retry');
+  if (retry) retry.addEventListener('click', resetQuiz);
+}
+function resetQuiz() {
+  quiz.index = 0; quiz.score = 0; quiz.answered = false; quiz.picks = [];
+  renderQuiz();
+}
+renderQuiz();
+
+/* ---------- Inicio ---------- */
+const hashN = parseInt(location.hash.replace('#', ''), 10);
+const startIndex = Number.isFinite(hashN) && hashN >= 1 && hashN <= total ? hashN - 1 : 0;
+goTo(startIndex);
+})();
+</script>
+</body>
+</html>
