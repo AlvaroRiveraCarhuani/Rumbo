@@ -1,14 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import {
+  CADENCE_PRESETS,
   InMemoryRumboRepository,
+  addGoalSubGoal,
   addRelation,
+  buildGoal,
   computeDerivedSignals,
+  connectGoalSubGoals,
   connectGoals,
   createGoal,
+  disconnectGoalSubGoals,
   getFocusGoals,
   getGraphSnapshot,
+  normalizeCadence,
   recordCycle,
   recordGoalCycle,
+  removeGoalSubGoal,
+  toggleGoalSubGoal,
   updateGoalStatus,
   type Goal,
   type Relation,
@@ -20,16 +28,18 @@ const sampleGoals: Goal[] = [
     title: 'Control monthly budget',
     kind: 'recurring',
     status: 'at_risk',
-    cadence: 'monthly',
+    cadence: CADENCE_PRESETS.monthly,
     tagIds: ['tag-finance'],
+    subGoals: [],
   },
   {
     id: 'ibkr',
     title: 'Invest $200 in IBKR',
     kind: 'recurring',
     status: 'active',
-    cadence: 'monthly',
+    cadence: CADENCE_PRESETS.monthly,
     tagIds: ['tag-finance'],
+    subGoals: [],
   },
   {
     id: 'freedom',
@@ -37,15 +47,17 @@ const sampleGoals: Goal[] = [
     kind: 'finite',
     status: 'blocked',
     tagIds: ['tag-finance'],
+    subGoals: [],
   },
   {
     id: 'sleep',
     title: 'Sleep 7.5 hours',
     kind: 'recurring',
     status: 'active',
-    cadence: 'weekly',
+    cadence: CADENCE_PRESETS.weekly,
     targetCount: 5,
     tagIds: ['tag-health'],
+    subGoals: [],
   },
   {
     id: 'study',
@@ -53,14 +65,16 @@ const sampleGoals: Goal[] = [
     kind: 'finite',
     status: 'active',
     tagIds: ['tag-study'],
+    subGoals: [],
   },
   {
     id: 'cook',
     title: 'Cook at home',
     kind: 'recurring',
     status: 'paused',
-    cadence: 'weekly',
+    cadence: CADENCE_PRESETS.weekly,
     tagIds: ['tag-health', 'tag-finance'],
+    subGoals: [],
   },
 ];
 
@@ -288,5 +302,107 @@ describe('Application: Use cases via InMemoryRumboRepository', () => {
       kind: 'requires',
     });
     expect(cycle.ok).toBe(false);
+  });
+
+  it('normalizes preset and custom cadences and rejects invalid intervals', () => {
+    expect(normalizeCadence('weekly')).toEqual({ ok: true, value: { every: 1, unit: 'weeks' } });
+    expect(normalizeCadence('quarterly')).toEqual({ ok: true, value: { every: 3, unit: 'months' } });
+    expect(normalizeCadence('annual')).toEqual({ ok: true, value: { every: 1, unit: 'years' } });
+    expect(normalizeCadence({ every: 2, unit: 'weeks' })).toEqual({
+      ok: true,
+      value: { every: 2, unit: 'weeks' },
+    });
+
+    expect(normalizeCadence({ every: 0, unit: 'days' }).ok).toBe(false);
+    expect(normalizeCadence({ every: 1.5, unit: 'months' }).ok).toBe(false);
+
+    const marathon = buildGoal({
+      id: 'marathon',
+      kind: 'recurring',
+      title: 'Run annual marathon',
+      cadence: 'annual',
+    });
+    expect(marathon.ok).toBe(true);
+    if (marathon.ok && marathon.value.kind === 'recurring') {
+      expect(marathon.value.cadence).toEqual({ every: 1, unit: 'years' });
+    }
+  });
+
+  it('manages internal A -> B sub-goals inside a Goal without polluting global graph', async () => {
+    const repo = new InMemoryRumboRepository();
+    const created = await createGoal(repo, {
+      id: 'half-marathon',
+      kind: 'finite',
+      title: 'Run 21K',
+      subGoals: [{ id: 'sg-1', title: 'Run 5K' }],
+    });
+    expect(created.ok).toBe(true);
+
+    const added = await addGoalSubGoal(repo, 'half-marathon', {
+      id: 'sg-2',
+      title: 'Run 10K',
+    });
+    expect(added.ok).toBe(true);
+    if (added.ok) {
+      expect(added.value.subGoals).toHaveLength(2);
+    }
+
+    const toggled = await toggleGoalSubGoal(repo, 'half-marathon', 'sg-1');
+    expect(toggled.ok).toBe(true);
+    if (toggled.ok) {
+      expect(toggled.value.subGoals[0]?.done).toBe(true);
+    }
+
+    const removed = await removeGoalSubGoal(repo, 'half-marathon', 'sg-2');
+    expect(removed.ok).toBe(true);
+    if (removed.ok) {
+      expect(removed.value.subGoals).toHaveLength(1);
+    }
+
+    const emptyErr = await addGoalSubGoal(repo, 'half-marathon', {
+      id: 'sg-empty',
+      title: '   ',
+    });
+    expect(emptyErr.ok).toBe(false);
+  });
+
+  it('connects internal sub-goals as a DAG, rejects cycles, and cleans dangling refs on delete', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'muscle',
+      kind: 'finite',
+      title: 'Gain muscle mass',
+      subGoals: [
+        { id: 'sg-surplus', title: 'Caloric surplus' },
+        { id: 'sg-protein', title: '140g protein daily' },
+      ],
+    });
+
+    const connected = await connectGoalSubGoals(repo, 'muscle', 'sg-surplus', 'sg-protein');
+    expect(connected.ok).toBe(true);
+    if (connected.ok) {
+      expect(connected.value.subGoals.find((s) => s.id === 'sg-protein')?.parentIds).toEqual([
+        'sg-surplus',
+      ]);
+    }
+
+    // Cycle should be rejected
+    const cycleErr = await connectGoalSubGoals(repo, 'muscle', 'sg-protein', 'sg-surplus');
+    expect(cycleErr.ok).toBe(false);
+
+    // Disconnect works
+    const disc = await disconnectGoalSubGoals(repo, 'muscle', 'sg-surplus', 'sg-protein');
+    expect(disc.ok).toBe(true);
+    if (disc.ok) {
+      expect(disc.value.subGoals.find((s) => s.id === 'sg-protein')?.parentIds).toEqual([]);
+    }
+
+    // Re-connect and remove parent -> dangling reference cleaned automatically
+    await connectGoalSubGoals(repo, 'muscle', 'sg-surplus', 'sg-protein');
+    const removed = await removeGoalSubGoal(repo, 'muscle', 'sg-surplus');
+    expect(removed.ok).toBe(true);
+    if (removed.ok) {
+      expect(removed.value.subGoals.find((s) => s.id === 'sg-protein')?.parentIds).toEqual([]);
+    }
   });
 });

@@ -11,6 +11,7 @@ export * from './ports/rumbo-repository.js';
 export * from './application/create-goal.js';
 export * from './application/connect-goals.js';
 export * from './application/update-goal-status.js';
+export * from './application/manage-subgoals.js';
 export * from './application/record-goal-cycle.js';
 export * from './application/get-graph-snapshot.js';
 

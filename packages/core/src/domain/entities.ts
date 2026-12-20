@@ -1,4 +1,5 @@
 export type GoalId = string;
+export type SubGoalId = string;
 export type RelationId = string;
 export type TagId = string;
 export type CycleLogId = string;
@@ -7,7 +8,30 @@ export type RecurringStatus = 'blocked' | 'active' | 'at_risk' | 'paused';
 export type FiniteStatus = RecurringStatus | 'completed';
 export type GoalStatus = FiniteStatus;
 
-export type Cadence = 'weekly' | 'monthly';
+export type CadenceUnit = 'days' | 'weeks' | 'months' | 'years';
+export type CadencePreset = 'weekly' | 'monthly' | 'quarterly' | 'annual';
+
+export interface Cadence {
+  readonly every: number;
+  readonly unit: CadenceUnit;
+}
+
+export type CadenceInput = CadencePreset | Cadence;
+
+export const CADENCE_PRESETS: Readonly<Record<CadencePreset, Cadence>> = {
+  weekly: { every: 1, unit: 'weeks' },
+  monthly: { every: 1, unit: 'months' },
+  quarterly: { every: 3, unit: 'months' },
+  annual: { every: 1, unit: 'years' },
+};
+
+export interface SubGoal {
+  readonly id: SubGoalId;
+  readonly title: string;
+  readonly done: boolean;
+  readonly parentIds: readonly SubGoalId[];
+}
+
 export type FiniteResource = 'time' | 'energy' | 'money';
 
 export interface Tag {
@@ -28,6 +52,7 @@ interface GoalBase {
   readonly id: GoalId;
   readonly title: string;
   readonly tagIds: readonly TagId[];
+  readonly subGoals: readonly SubGoal[];
   readonly clarity?: string;
   readonly commitmentWhy?: string;
   readonly ifThenPlan?: string;
