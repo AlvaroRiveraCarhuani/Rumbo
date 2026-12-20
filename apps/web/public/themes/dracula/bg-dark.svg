@@ -1,0 +1,227 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#130a1d"/>
+      <stop offset="34%" stop-color="#2c1030"/>
+      <stop offset="58%" stop-color="#5a183d"/>
+      <stop offset="76%" stop-color="#3d1232"/>
+      <stop offset="100%" stop-color="#170b1e"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd9cf" stop-opacity="0.62"/>
+      <stop offset="42%" stop-color="#f0788e" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#f0788e" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonStone" cx="38%" cy="34%" r="72%">
+      <stop offset="0%" stop-color="#fff6ea"/>
+      <stop offset="55%" stop-color="#f8d9cc"/>
+      <stop offset="100%" stop-color="#e3aaa9"/>
+    </radialGradient>
+    <linearGradient id="crimsonGold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f0b775"/>
+      <stop offset="55%" stop-color="#c05a62"/>
+      <stop offset="100%" stop-color="#7d2742"/>
+    </linearGradient>
+    <linearGradient id="castleNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#150b1d"/>
+      <stop offset="100%" stop-color="#0c0612"/>
+    </linearGradient>
+    <radialGradient id="calmNight" cx="50%" cy="47%" r="54%">
+      <stop offset="0%" stop-color="#140b16" stop-opacity="0.56"/>
+      <stop offset="70%" stop-color="#140b16" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#140b16" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteNight" cx="50%" cy="48%" r="74%">
+      <stop offset="48%" stop-color="#06030a" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#06030a" stop-opacity="0.76"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.12"/></feComponentTransfer>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="3" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <g id="batShape">
+      <path d="M0 0 C -0.8 -3 -2 -4.6 -3.4 -4.8 L -3.4 -2.6 C -7 -7.4 -13 -8.4 -18 -5 C -14.4 -4.6 -13.2 -1 -14.4 3 C -10.8 -0.8 -7.2 0.4 -6 4.2 L -1.6 1.8 L 0 5.4 L 1.6 1.8 L 6 4.2 C 7.2 0.4 10.8 -0.8 14.4 3 C 13.2 -1 14.4 -4.6 18 -5 C 13 -8.4 7 -7.4 3.4 -2.6 L 3.4 -4.8 C 2 -4.6 0.8 -3 0 0 Z"/>
+    </g>
+
+    <pattern id="batBorderNight" width="84" height="84" patternUnits="userSpaceOnUse">
+      <use href="#batShape" transform="translate(42 44) scale(0.8)" fill="#c05a62" opacity="0.7"/>
+      <circle cx="14" cy="14" r="1.8" fill="#f0b775" opacity="0.8"/>
+      <circle cx="70" cy="70" r="1.8" fill="#f0b775" opacity="0.8"/>
+      <path d="M0 84 h84 M84 0 v84" stroke="#7d2742" stroke-width="0.7" opacity="0.4"/>
+    </pattern>
+
+    <g id="pineDark">
+      <path d="M0 -40 L11 -16 H5 L15 6 H7 L18 30 H-18 L-7 6 H-15 L-5 -16 H-11 Z" fill="#130a19"/>
+      <rect x="-2.5" y="30" width="5" height="10" fill="#130a19"/>
+    </g>
+
+    <g id="crossDark">
+      <path d="M0 -34 V0 M-9 -24 H9" stroke="#0d0613" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Night sky -->
+  <rect width="1600" height="900" fill="url(#nightSky)"/>
+
+  <!-- Stars (top band) -->
+  <g fill="#f8e4dc">
+    <circle cx="120" cy="66" r="1.7" opacity="0.85"/>
+    <circle cx="220" cy="128" r="1.2" opacity="0.7"/>
+    <circle cx="330" cy="58" r="1.8" opacity="0.85"/>
+    <circle cx="452" cy="112" r="1.3" opacity="0.7"/>
+    <circle cx="556" cy="52" r="1.6" opacity="0.9"/>
+    <circle cx="648" cy="150" r="1.1" opacity="0.65"/>
+    <circle cx="726" cy="84" r="1.7" opacity="0.85"/>
+    <circle cx="824" cy="46" r="1.4" opacity="0.8"/>
+    <circle cx="1460" cy="66" r="1.6" opacity="0.85"/>
+    <circle cx="1536" cy="150" r="1.2" opacity="0.65"/>
+    <circle cx="1380" cy="250" r="1.3" opacity="0.6"/>
+    <circle cx="1420" cy="420" r="1.2" opacity="0.5"/>
+    <circle cx="1560" cy="420" r="1.2" opacity="0.5"/>
+    <circle cx="120" cy="290" r="1.3" opacity="0.55"/>
+    <circle cx="80" cy="430" r="1.2" opacity="0.5"/>
+  </g>
+  <g stroke="#f8e4dc" stroke-width="1.2" stroke-linecap="round" opacity="0.8">
+    <path d="M390 200v8M386 204h8"/>
+    <path d="M700 210v7M696.5 213.5h7"/>
+    <path d="M210 330v6M207 333h6"/>
+  </g>
+
+  <!-- ===== Full moon (center-left of castle) at (960 210) r 130 ===== -->
+  <g transform="translate(960 210)">
+    <circle r="300" fill="url(#moonGlow)"/>
+    <circle r="130" fill="url(#moonStone)"/>
+    <g fill="#e6b6b8" opacity="0.45">
+      <circle cx="-52" cy="-38" r="18"/>
+      <circle cx="24" cy="40" r="12"/>
+      <circle cx="-14" cy="64" r="8"/>
+      <circle cx="58" cy="-22" r="11"/>
+      <circle cx="-80" cy="28" r="9"/>
+    </g>
+    <circle r="118" fill="none" stroke="#fff6ea" stroke-width="1.6" opacity="0.5"/>
+  </g>
+
+  <!-- Static distant bats (right side, away from animated sky) -->
+  <use href="#batShape" transform="translate(1380 110) scale(0.8)" fill="#0d0613" opacity="0.85"/>
+  <use href="#batShape" transform="translate(1452 168) scale(0.55)" fill="#0d0613" opacity="0.8"/>
+  <use href="#batShape" transform="translate(1330 178) scale(0.45)" fill="#0d0613" opacity="0.75"/>
+
+  <!-- Distant mountain ranges -->
+  <path d="M0 520 C 90 468, 160 430, 230 448 C 292 408, 336 378, 400 420 C 462 452, 520 492, 610 480 C 730 466, 800 500, 910 494 C 1020 488, 1110 470, 1200 478 C 1310 488, 1420 438, 1500 456 C 1552 468, 1582 486, 1600 496 V900 H0 Z" fill="#3a143d" opacity="0.9"/>
+  <path d="M0 600 C 140 550, 262 566, 402 610 C 562 656, 702 618, 862 648 C 1022 676, 1200 626, 1380 656 C 1480 674, 1552 656, 1600 646 V900 H0 Z" fill="#27102e"/>
+  <path d="M0 730 C 120 688, 280 698, 420 748 C 580 802, 760 766, 940 798 C 1120 828, 1300 776, 1460 806 C 1522 818, 1572 806, 1600 796 V900 H0 Z" fill="#170b1e"/>
+
+  <!-- Pines on the distant hills (left) -->
+  <g opacity="0.9">
+    <use href="#pineDark" transform="translate(110 736) scale(0.6)"/>
+    <use href="#pineDark" transform="translate(148 722) scale(0.7)"/>
+    <use href="#pineDark" transform="translate(190 740) scale(0.55)"/>
+    <use href="#pineDark" transform="translate(240 760) scale(0.75)"/>
+    <use href="#pineDark" transform="translate(292 748) scale(0.6)"/>
+    <use href="#pineDark" transform="translate(340 774) scale(0.8)"/>
+    <use href="#pineDark" transform="translate(398 786) scale(0.65)"/>
+    <use href="#pineDark" transform="translate(450 802) scale(0.85)"/>
+    <use href="#pineDark" transform="translate(520 812) scale(0.7)"/>
+  </g>
+
+  <!-- ===== Crag under the castle ===== -->
+  <path d="M780 840 C 860 770, 950 660, 1040 580 L 1040 548 H 1320 L 1320 580 C 1400 600, 1500 648, 1580 706 C 1594 718, 1600 734, 1600 760 V 900 H 740 Z" fill="#120a17"/>
+
+  <!-- ===== Castle silhouette (shared anchor with bg-light) ===== -->
+  <g transform="translate(1180 450) scale(0.82)">
+    <g fill="url(#castleNight)" stroke="#0b0510" stroke-width="2.4" stroke-linejoin="round">
+      <!-- Main wall -->
+      <rect x="-128" y="-112" width="256" height="232"/>
+      <rect x="-78" y="-128" width="12" height="16"/>
+      <rect x="-58" y="-128" width="12" height="16"/>
+      <rect x="46" y="-128" width="12" height="16"/>
+      <rect x="66" y="-128" width="12" height="16"/>
+      <!-- Left outer tower (crenellated) -->
+      <rect x="-168" y="-206" width="40" height="326"/>
+      <rect x="-168" y="-222" width="12" height="16"/>
+      <rect x="-150" y="-222" width="12" height="16"/>
+      <rect x="-132" y="-222" width="12" height="16"/>
+      <!-- Left mid tower (spire) -->
+      <rect x="-118" y="-286" width="38" height="406"/>
+      <path d="M-122 -286 L-62 -286 L-92 -356 Z"/>
+      <!-- Central spire -->
+      <rect x="-38" y="-328" width="76" height="448"/>
+      <path d="M-46 -328 L46 -328 L0 -436 Z"/>
+      <!-- Right mid tower (spire) -->
+      <rect x="80" y="-252" width="38" height="372"/>
+      <path d="M76 -252 L122 -252 L99 -322 Z"/>
+      <!-- Right outer tower (spire) -->
+      <rect x="128" y="-280" width="40" height="400"/>
+      <path d="M124 -280 L172 -280 L148 -348 Z"/>
+      <!-- Gate -->
+      <path d="M-24 120 V48 A24 24 0 0 1 24 48 V120 Z" fill="#0b0510"/>
+    </g>
+    <!-- Lit windows (aligned with live candles) -->
+    <g fill="#ffc369" filter="url(#softGlow)">
+      <rect x="-7" y="-273" width="14" height="34" rx="7"/>
+      <rect x="-105" y="-246" width="12" height="28" rx="6"/>
+      <rect x="-153" y="-172" width="10" height="24" rx="5"/>
+      <rect x="93" y="-206" width="12" height="28" rx="6"/>
+      <rect x="143" y="-222" width="10" height="24" rx="5"/>
+      <rect x="-65" y="-84" width="14" height="30" rx="7"/>
+      <rect x="-7" y="-84" width="14" height="30" rx="7"/>
+      <rect x="51" y="-84" width="14" height="30" rx="7"/>
+      <rect x="-97" y="6" width="10" height="24" rx="5" opacity="0.85"/>
+      <rect x="87" y="6" width="10" height="24" rx="5" opacity="0.85"/>
+    </g>
+  </g>
+
+  <!-- Pines on the crag (right) -->
+  <g>
+    <use href="#pineDark" transform="translate(1400 742) scale(0.9)"/>
+    <use href="#pineDark" transform="translate(1450 760) scale(0.7)"/>
+    <use href="#pineDark" transform="translate(1510 796) scale(1.0)"/>
+    <use href="#pineDark" transform="translate(1552 820) scale(0.8)"/>
+    <use href="#pineDark" transform="translate(1020 780) scale(0.85)"/>
+    <use href="#pineDark" transform="translate(960 812) scale(1.0)"/>
+    <use href="#pineDark" transform="translate(900 846) scale(0.85)"/>
+    <use href="#pineDark" transform="translate(1350 846) scale(1.1)"/>
+    <use href="#pineDark" transform="translate(1430 866) scale(0.9)"/>
+  </g>
+
+  <!-- Dead tree (bottom-left) -->
+  <g transform="translate(150 770) scale(1.25)" fill="#0f0814">
+    <path d="M-6 68 C -4 30, -3 6, -4 -22 C -12 -38, -26 -48, -40 -52 C -26 -54, -14 -46, -5 -34 C -8 -52, -4 -66, 6 -82 C 4 -64, 4 -48, 5 -34 C 12 -46, 22 -54, 36 -56 C 24 -46, 14 -34, 8 -18 C 6 10, 5 40, 7 68 Z"/>
+    <path d="M-20 -46 C -28 -62, -40 -68, -52 -72 C -38 -74, -26 -66, -16 -52 Z"/>
+    <path d="M20 -50 C 30 -64, 42 -68, 54 -68 C 40 -72, 28 -64, 18 -54 Z"/>
+  </g>
+
+  <!-- Graveyard crosses (bottom-left) -->
+  <use href="#crossDark" transform="translate(270 846) scale(0.9)"/>
+  <use href="#crossDark" transform="translate(312 858) scale(0.7)"/>
+  <use href="#crossDark" transform="translate(352 850) scale(0.8)"/>
+
+  <!-- Calm central veil -->
+  <rect width="1600" height="900" fill="url(#calmNight)"/>
+
+  <!-- Gothic border -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#0a040f" stroke-width="14" opacity="0.95"/>
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#c05a62" stroke-width="3"/>
+  <rect x="34" y="34" width="1532" height="36" fill="url(#batBorderNight)" opacity="0.9"/>
+  <rect x="34" y="830" width="1532" height="36" fill="url(#batBorderNight)" opacity="0.9"/>
+  <rect x="34" y="70" width="36" height="760" fill="url(#batBorderNight)" opacity="0.9"/>
+  <rect x="1530" y="70" width="36" height="760" fill="url(#batBorderNight)" opacity="0.9"/>
+  <rect x="80" y="80" width="1440" height="740" fill="none" stroke="#c05a62" stroke-width="2" opacity="0.85"/>
+  <rect x="86" y="86" width="1428" height="728" fill="none" stroke="#f0b775" stroke-width="1" opacity="0.5"/>
+
+  <g fill="#c05a62" stroke="#3e1a24" stroke-width="1.6">
+    <path d="M80 68 L92 80 L80 92 L68 80 Z"/>
+    <path d="M1520 68 L1532 80 L1520 92 L1508 80 Z"/>
+    <path d="M80 808 L92 820 L80 832 L68 820 Z"/>
+    <path d="M1520 808 L1532 820 L1520 832 L1508 820 Z"/>
+  </g>
+
+  <rect width="1600" height="900" filter="url(#grain)"/>
+  <rect width="1600" height="900" fill="url(#vignetteNight)"/>
+</svg>

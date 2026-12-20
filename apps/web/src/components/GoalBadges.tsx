@@ -1,4 +1,4 @@
-import type { FiniteResource, GoalStatus } from '@rumbo/core';
+import type { Cadence, CadenceUnit, FiniteResource, GoalStatus } from '@rumbo/core';
 
 const STATUS_META: Record<
   GoalStatus,
@@ -16,6 +16,22 @@ const RESOURCE_LABEL: Record<FiniteResource, string> = {
   energy: 'energía',
   money: 'dinero',
 };
+
+const CADENCE_UNIT_LABEL: Record<CadenceUnit, { readonly singular: string; readonly plural: string }> = {
+  days: { singular: 'día', plural: 'días' },
+  weeks: { singular: 'semana', plural: 'semanas' },
+  months: { singular: 'mes', plural: 'meses' },
+  years: { singular: 'año', plural: 'años' },
+};
+
+export function formatCadence(cadence: Cadence): string {
+  if (cadence.every === 1 && cadence.unit === 'weeks') return 'Semanal';
+  if (cadence.every === 1 && cadence.unit === 'months') return 'Mensual';
+  if (cadence.every === 3 && cadence.unit === 'months') return 'Trimestral';
+  if (cadence.every === 1 && cadence.unit === 'years') return 'Anual';
+  const unit = CADENCE_UNIT_LABEL[cadence.unit];
+  return `Cada ${cadence.every} ${cadence.every === 1 ? unit.singular : unit.plural}`;
+}
 
 export function formatResource(resource: FiniteResource): string {
   return RESOURCE_LABEL[resource];

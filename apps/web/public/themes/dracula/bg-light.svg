@@ -1,0 +1,216 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="dawnSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b9a8c2"/>
+      <stop offset="30%" stop-color="#d9c8d2"/>
+      <stop offset="52%" stop-color="#eeddd9"/>
+      <stop offset="68%" stop-color="#e2ccd0"/>
+      <stop offset="100%" stop-color="#cdbac6"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fffaf0" stop-opacity="0.9"/>
+      <stop offset="45%" stop-color="#f6e2cf" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#f6e2cf" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunDisc" cx="40%" cy="36%" r="72%">
+      <stop offset="0%" stop-color="#fffdf6"/>
+      <stop offset="60%" stop-color="#f9efe2"/>
+      <stop offset="100%" stop-color="#ecd6cf"/>
+    </radialGradient>
+    <linearGradient id="castleDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#4a3a5c"/>
+      <stop offset="100%" stop-color="#352a48"/>
+    </linearGradient>
+    <linearGradient id="fogBand" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbf6f4" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#fbf6f4" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#fbf6f4" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="calmDay" cx="50%" cy="47%" r="54%">
+      <stop offset="0%" stop-color="#f4eeea" stop-opacity="0.5"/>
+      <stop offset="70%" stop-color="#f4eeea" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#f4eeea" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteDay" cx="50%" cy="48%" r="76%">
+      <stop offset="50%" stop-color="#5a4452" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#5a4452" stop-opacity="0.38"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.1"/></feComponentTransfer>
+    </filter>
+    <filter id="softBlur"><feGaussianBlur stdDeviation="14"/></filter>
+
+    <g id="ravenShape">
+      <path d="M0 0 C -0.8 -3 -2 -4.6 -3.4 -4.8 L -3.4 -2.6 C -7 -7.4 -13 -8.4 -18 -5 C -14.4 -4.6 -13.2 -1 -14.4 3 C -10.8 -0.8 -7.2 0.4 -6 4.2 L -1.6 1.8 L 0 5.4 L 1.6 1.8 L 6 4.2 C 7.2 0.4 10.8 -0.8 14.4 3 C 13.2 -1 14.4 -4.6 18 -5 C 13 -8.4 7 -7.4 3.4 -2.6 L 3.4 -4.8 C 2 -4.6 0.8 -3 0 0 Z"/>
+    </g>
+
+    <pattern id="batBorderDay" width="84" height="84" patternUnits="userSpaceOnUse">
+      <use href="#ravenShape" transform="translate(42 44) scale(0.8)" fill="#8f1f3a" opacity="0.45"/>
+      <circle cx="14" cy="14" r="1.8" fill="#96601a" opacity="0.6"/>
+      <circle cx="70" cy="70" r="1.8" fill="#96601a" opacity="0.6"/>
+      <path d="M0 84 h84 M84 0 v84" stroke="#8f1f3a" stroke-width="0.7" opacity="0.28"/>
+    </pattern>
+
+    <g id="pineDay">
+      <path d="M0 -40 L11 -16 H5 L15 6 H7 L18 30 H-18 L-7 6 H-15 L-5 -16 H-11 Z" fill="#4a3d5e"/>
+      <rect x="-2.5" y="30" width="5" height="10" fill="#4a3d5e"/>
+    </g>
+
+    <g id="crossDay">
+      <path d="M0 -34 V0 M-9 -24 H9" stroke="#3a2f4c" stroke-width="6" stroke-linecap="round"/>
+    </g>
+  </defs>
+
+  <!-- Dawn sky -->
+  <rect width="1600" height="900" fill="url(#dawnSky)"/>
+
+  <!-- Soft dawn clouds -->
+  <g fill="#fbf4ee" opacity="0.55" filter="url(#softBlur)">
+    <ellipse cx="330" cy="150" rx="220" ry="34"/>
+    <ellipse cx="700" cy="84" rx="180" ry="26"/>
+    <ellipse cx="1420" cy="120" rx="200" ry="30"/>
+    <ellipse cx="120" cy="300" rx="170" ry="24"/>
+  </g>
+
+  <!-- ===== Veiled moon at dawn (960 210) r 130 ===== -->
+  <g transform="translate(960 210)">
+    <circle r="300" fill="url(#sunGlow)"/>
+    <circle r="130" fill="url(#sunDisc)" opacity="0.92"/>
+    <g fill="#e9d3cc" opacity="0.55">
+      <circle cx="-52" cy="-38" r="18"/>
+      <circle cx="24" cy="40" r="12"/>
+      <circle cx="-14" cy="64" r="8"/>
+      <circle cx="58" cy="-22" r="11"/>
+      <circle cx="-80" cy="28" r="9"/>
+    </g>
+    <circle r="118" fill="none" stroke="#c99a8c" stroke-width="1.6" opacity="0.45"/>
+  </g>
+
+  <!-- Static distant ravens (right side) -->
+  <use href="#ravenShape" transform="translate(1380 110) scale(0.75)" fill="#3a2f4c" opacity="0.85"/>
+  <use href="#ravenShape" transform="translate(1452 168) scale(0.5)" fill="#3a2f4c" opacity="0.8"/>
+  <use href="#ravenShape" transform="translate(1330 178) scale(0.42)" fill="#3a2f4c" opacity="0.75"/>
+
+  <!-- Distant mountain ranges -->
+  <path d="M0 520 C 90 468, 160 430, 230 448 C 292 408, 336 378, 400 420 C 462 452, 520 492, 610 480 C 730 466, 800 500, 910 494 C 1020 488, 1110 470, 1200 478 C 1310 488, 1420 438, 1500 456 C 1552 468, 1582 486, 1600 496 V900 H0 Z" fill="#b8a7bb"/>
+  <path d="M0 600 C 140 550, 262 566, 402 610 C 562 656, 702 618, 862 648 C 1022 676, 1200 626, 1380 656 C 1480 674, 1552 656, 1600 646 V900 H0 Z" fill="#9784a1"/>
+  <path d="M0 730 C 120 688, 280 698, 420 748 C 580 802, 760 766, 940 798 C 1120 828, 1300 776, 1460 806 C 1522 818, 1572 806, 1600 796 V900 H0 Z" fill="#6f5e82"/>
+
+  <!-- Pines on the distant hills (left) -->
+  <g opacity="0.9">
+    <use href="#pineDay" transform="translate(110 736) scale(0.6)"/>
+    <use href="#pineDay" transform="translate(148 722) scale(0.7)"/>
+    <use href="#pineDay" transform="translate(190 740) scale(0.55)"/>
+    <use href="#pineDay" transform="translate(240 760) scale(0.75)"/>
+    <use href="#pineDay" transform="translate(292 748) scale(0.6)"/>
+    <use href="#pineDay" transform="translate(340 774) scale(0.8)"/>
+    <use href="#pineDay" transform="translate(398 786) scale(0.65)"/>
+    <use href="#pineDay" transform="translate(450 802) scale(0.85)"/>
+    <use href="#pineDay" transform="translate(520 812) scale(0.7)"/>
+  </g>
+
+  <!-- ===== Crag under the castle ===== -->
+  <path d="M780 840 C 860 770, 950 660, 1040 580 L 1040 548 H 1320 L 1320 580 C 1400 600, 1500 648, 1580 706 C 1594 718, 1600 734, 1600 760 V 900 H 740 Z" fill="#54456a"/>
+
+  <!-- Winding path from the castle gate -->
+  <path d="M1180 578 C 1150 606, 1120 614, 1128 646 C 1138 686, 1200 690, 1196 730 C 1192 770, 1120 786, 1128 824 C 1132 844, 1150 858, 1170 870 L 1236 870 C 1206 854, 1176 838, 1174 814 C 1172 780, 1238 760, 1240 722 C 1242 680, 1176 672, 1168 642 C 1162 618, 1196 600, 1218 578 Z" fill="#cdbccb" opacity="0.8"/>
+
+  <!-- ===== Castle silhouette (shared anchor with bg-dark) ===== -->
+  <g transform="translate(1180 450) scale(0.82)">
+    <g fill="url(#castleDay)" stroke="#2c2138" stroke-width="2.4" stroke-linejoin="round">
+      <rect x="-128" y="-112" width="256" height="232"/>
+      <rect x="-78" y="-128" width="12" height="16"/>
+      <rect x="-58" y="-128" width="12" height="16"/>
+      <rect x="46" y="-128" width="12" height="16"/>
+      <rect x="66" y="-128" width="12" height="16"/>
+      <rect x="-168" y="-206" width="40" height="326"/>
+      <rect x="-168" y="-222" width="12" height="16"/>
+      <rect x="-150" y="-222" width="12" height="16"/>
+      <rect x="-132" y="-222" width="12" height="16"/>
+      <rect x="-118" y="-286" width="38" height="406"/>
+      <path d="M-122 -286 L-62 -286 L-92 -356 Z"/>
+      <rect x="-38" y="-328" width="76" height="448"/>
+      <path d="M-46 -328 L46 -328 L0 -436 Z"/>
+      <rect x="80" y="-252" width="38" height="372"/>
+      <path d="M76 -252 L122 -252 L99 -322 Z"/>
+      <rect x="128" y="-280" width="40" height="400"/>
+      <path d="M124 -280 L172 -280 L148 -348 Z"/>
+      <path d="M-24 120 V48 A24 24 0 0 1 24 48 V120 Z" fill="#241b30"/>
+    </g>
+    <!-- Windows: dark glass with a faint warm ember -->
+    <g fill="#241b30">
+      <rect x="-7" y="-273" width="14" height="34" rx="7"/>
+      <rect x="-105" y="-246" width="12" height="28" rx="6"/>
+      <rect x="-153" y="-172" width="10" height="24" rx="5"/>
+      <rect x="93" y="-206" width="12" height="28" rx="6"/>
+      <rect x="143" y="-222" width="10" height="24" rx="5"/>
+      <rect x="-65" y="-84" width="14" height="30" rx="7"/>
+      <rect x="-7" y="-84" width="14" height="30" rx="7"/>
+      <rect x="51" y="-84" width="14" height="30" rx="7"/>
+      <rect x="-97" y="6" width="10" height="24" rx="5"/>
+      <rect x="87" y="6" width="10" height="24" rx="5"/>
+    </g>
+    <g fill="#c9732a" opacity="0.85">
+      <rect x="-5" y="-269" width="10" height="12" rx="5"/>
+      <rect x="-64" y="-80" width="12" height="10" rx="5"/>
+      <rect x="53" y="-80" width="10" height="10" rx="5"/>
+    </g>
+  </g>
+
+  <!-- Pines on the crag (right) -->
+  <g>
+    <use href="#pineDay" transform="translate(1400 742) scale(0.9)"/>
+    <use href="#pineDay" transform="translate(1450 760) scale(0.7)"/>
+    <use href="#pineDay" transform="translate(1510 796) scale(1.0)"/>
+    <use href="#pineDay" transform="translate(1552 820) scale(0.8)"/>
+    <use href="#pineDay" transform="translate(1020 780) scale(0.85)"/>
+    <use href="#pineDay" transform="translate(960 812) scale(1.0)"/>
+    <use href="#pineDay" transform="translate(900 846) scale(0.85)"/>
+    <use href="#pineDay" transform="translate(1350 846) scale(1.1)"/>
+    <use href="#pineDay" transform="translate(1430 866) scale(0.9)"/>
+  </g>
+
+  <!-- Dead tree (bottom-left) -->
+  <g transform="translate(150 770) scale(1.25)" fill="#3f3452">
+    <path d="M-6 68 C -4 30, -3 6, -4 -22 C -12 -38, -26 -48, -40 -52 C -26 -54, -14 -46, -5 -34 C -8 -52, -4 -66, 6 -82 C 4 -64, 4 -48, 5 -34 C 12 -46, 22 -54, 36 -56 C 24 -46, 14 -34, 8 -18 C 6 10, 5 40, 7 68 Z"/>
+    <path d="M-20 -46 C -28 -62, -40 -68, -52 -72 C -38 -74, -26 -66, -16 -52 Z"/>
+    <path d="M20 -50 C 30 -64, 42 -68, 54 -68 C 40 -72, 28 -64, 18 -54 Z"/>
+  </g>
+
+  <!-- Graveyard crosses (bottom-left) -->
+  <use href="#crossDay" transform="translate(270 846) scale(0.9)"/>
+  <use href="#crossDay" transform="translate(312 858) scale(0.7)"/>
+  <use href="#crossDay" transform="translate(352 850) scale(0.8)"/>
+
+  <!-- Morning fog bands -->
+  <g filter="url(#softBlur)">
+    <ellipse cx="360" cy="640" rx="380" ry="36" fill="url(#fogBand)"/>
+    <ellipse cx="1200" cy="690" rx="420" ry="40" fill="url(#fogBand)"/>
+    <ellipse cx="760" cy="800" rx="520" ry="46" fill="url(#fogBand)"/>
+  </g>
+
+  <!-- Calm central veil -->
+  <rect width="1600" height="900" fill="url(#calmDay)"/>
+
+  <!-- Gothic border -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#3a2f4c" stroke-width="14" opacity="0.9"/>
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#8f1f3a" stroke-width="3"/>
+  <rect x="34" y="34" width="1532" height="36" fill="url(#batBorderDay)" opacity="0.9"/>
+  <rect x="34" y="830" width="1532" height="36" fill="url(#batBorderDay)" opacity="0.9"/>
+  <rect x="34" y="70" width="36" height="760" fill="url(#batBorderDay)" opacity="0.9"/>
+  <rect x="1530" y="70" width="36" height="760" fill="url(#batBorderDay)" opacity="0.9"/>
+  <rect x="80" y="80" width="1440" height="740" fill="none" stroke="#8f1f3a" stroke-width="2" opacity="0.85"/>
+  <rect x="86" y="86" width="1428" height="728" fill="none" stroke="#96601a" stroke-width="1" opacity="0.55"/>
+
+  <g fill="#8f1f3a" stroke="#5a1326" stroke-width="1.6">
+    <path d="M80 68 L92 80 L80 92 L68 80 Z"/>
+    <path d="M1520 68 L1532 80 L1520 92 L1508 80 Z"/>
+    <path d="M80 808 L92 820 L80 832 L68 820 Z"/>
+    <path d="M1520 808 L1532 820 L1520 832 L1508 820 Z"/>
+  </g>
+
+  <rect width="1600" height="900" filter="url(#grain)"/>
+  <rect width="1600" height="900" fill="url(#vignetteDay)"/>
+</svg>

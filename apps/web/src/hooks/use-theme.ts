@@ -1,65 +1,73 @@
 import { useEffect, useState } from 'react';
+import { DEFAULT_THEME_PACK_ID, getThemePack, THEME_PACKS } from '../themes/registry';
+import type { ThemePack } from '../themes/types';
 
-export type ThemeMode = 'light' | 'dark';
-export type ThemePalette = 'salvia' | 'botanica' | 'indigo';
-export type ThemeFont = 'bricolage' | 'nunito' | 'outfit' | 'fraunces';
-
-export interface ThemeSettings {
-  readonly mode: ThemeMode;
-  readonly palette: ThemePalette;
-  readonly font: ThemeFont;
+export interface ThemePreferences {
+  readonly packId: string;
+  readonly animationsEnabled: boolean;
 }
 
-const STORAGE_KEY = 'rumbo-theme-v1';
+const STORAGE_KEY = 'rumbo-theme-pack-v1';
 
-const DEFAULT_THEME: ThemeSettings = {
-  mode: 'light',
-  palette: 'salvia',
-  font: 'bricolage',
-};
+function detectDefaultMotion(): boolean {
+  if (typeof window === 'undefined' || !window.matchMedia) return true;
+  return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
-function loadTheme(): ThemeSettings {
+function loadPreferences(): ThemePreferences {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return DEFAULT_THEME;
-    const parsed = JSON.parse(raw) as Partial<ThemeSettings>;
+    if (!raw) {
+      return {
+        packId: DEFAULT_THEME_PACK_ID,
+        animationsEnabled: detectDefaultMotion(),
+      };
+    }
+    const parsed = JSON.parse(raw) as Partial<ThemePreferences>;
     return {
-      mode: parsed.mode === 'dark' ? 'dark' : 'light',
-      palette:
-        parsed.palette === 'botanica' || parsed.palette === 'indigo'
-          ? parsed.palette
-          : 'salvia',
-      font:
-        parsed.font === 'nunito' || parsed.font === 'outfit' || parsed.font === 'fraunces'
-          ? parsed.font
-          : 'bricolage',
+      packId: typeof parsed.packId === 'string' ? parsed.packId : DEFAULT_THEME_PACK_ID,
+      animationsEnabled:
+        typeof parsed.animationsEnabled === 'boolean'
+          ? parsed.animationsEnabled
+          : detectDefaultMotion(),
     };
   } catch {
-    return DEFAULT_THEME;
+    return {
+      packId: DEFAULT_THEME_PACK_ID,
+      animationsEnabled: true,
+    };
   }
 }
 
 export function useTheme() {
-  const [theme, setTheme] = useState<ThemeSettings>(loadTheme);
+  const [prefs, setPrefs] = useState<ThemePreferences>(loadPreferences);
+  const pack: ThemePack = getThemePack(prefs.packId);
+  const animationsActive = prefs.animationsEnabled && pack.animations.supported;
 
   useEffect(() => {
     const root = document.documentElement;
-    root.setAttribute('data-theme', theme.mode);
-    root.setAttribute('data-palette', theme.palette);
-    root.setAttribute('data-font', theme.font);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(theme));
-    } catch {
-      // Ignore storage failures in restricted contexts
+    root.setAttribute('data-theme-pack', pack.id);
+    root.setAttribute('data-color-scheme', pack.colorScheme);
+    root.setAttribute('data-motion', animationsActive ? 'on' : 'off');
+
+    for (const [token, value] of Object.entries(pack.tokens)) {
+      root.style.setProperty(token, value);
     }
-  }, [theme]);
+
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
+    } catch {
+      // Ignore storage failures
+    }
+  }, [pack, prefs, animationsActive]);
 
   return {
-    theme,
-    setMode: (mode: ThemeMode) => setTheme((prev) => ({ ...prev, mode })),
-    toggleMode: () =>
-      setTheme((prev) => ({ ...prev, mode: prev.mode === 'light' ? 'dark' : 'light' })),
-    setPalette: (palette: ThemePalette) => setTheme((prev) => ({ ...prev, palette })),
-    setFont: (font: ThemeFont) => setTheme((prev) => ({ ...prev, font })),
+    pack,
+    packs: THEME_PACKS,
+    animationsEnabled: prefs.animationsEnabled,
+    animationsActive,
+    selectPack: (packId: string) => setPrefs((prev) => ({ ...prev, packId })),
+    toggleAnimations: () =>
+      setPrefs((prev) => ({ ...prev, animationsEnabled: !prev.animationsEnabled })),
   };
 }

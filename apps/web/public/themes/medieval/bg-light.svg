@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Aged vellum base -->
+    <radialGradient id="vellum" cx="48%" cy="46%" r="80%">
+      <stop offset="0%" stop-color="#f0ddb3" />
+      <stop offset="52%" stop-color="#e0c896" />
+      <stop offset="100%" stop-color="#b08750" />
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="74%">
+      <stop offset="52%" stop-color="#2f1c0c" stop-opacity="0" />
+      <stop offset="100%" stop-color="#2f1c0c" stop-opacity="0.5" />
+    </radialGradient>
+    <linearGradient id="roofRed" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#9c3327" />
+      <stop offset="100%" stop-color="#6d1d17" />
+    </linearGradient>
+    <linearGradient id="goldLeaf" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d9a43a" />
+      <stop offset="55%" stop-color="#a9791c" />
+      <stop offset="100%" stop-color="#7b5210" />
+    </linearGradient>
+    <linearGradient id="riverBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#5d7f86" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#3f6069" stop-opacity="0.7" />
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.18" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="inkSoft">
+      <feGaussianBlur stdDeviation="0.5" />
+    </filter>
+    <radialGradient id="calm" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#f0ddb3" stop-opacity="0.5" />
+      <stop offset="70%" stop-color="#f0ddb3" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#f0ddb3" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Illuminated vine border motif -->
+    <pattern id="vineBorder" width="90" height="90" patternUnits="userSpaceOnUse">
+      <path d="M0 45 C 22 12, 68 12, 90 45" fill="none" stroke="#7c231e" stroke-width="2.2" />
+      <path d="M0 45 C 22 74, 68 74, 90 45" fill="none" stroke="#7c231e" stroke-width="1.4" opacity="0.7" />
+      <path d="M30 30 C 38 18, 54 18, 58 30 C 48 40, 36 40, 30 30 Z" fill="#3f6b35" opacity="0.85" />
+      <path d="M62 58 C 54 70, 38 70, 34 58 C 44 48, 56 48, 62 58 Z" fill="#8a5a0c" opacity="0.85" />
+      <circle cx="45" cy="45" r="4.5" fill="url(#goldLeaf)" />
+    </pattern>
+
+    <!-- Heraldic corner shield -->
+    <g id="cornerShield">
+      <path d="M0 -34 L30 -24 V0 C 30 18, 16 32, 0 40 C -16 32, -30 18, -30 0 V-24 Z" fill="#f3e3c0" stroke="#4a331c" stroke-width="3" />
+      <path d="M0 -34 L30 -24 V0 C 30 18, 16 32, 0 40 C -16 32, -30 18, -30 0 V-24 Z" fill="url(#roofRed)" opacity="0.92" />
+      <path d="M0 -24 V26 M-16 -6 H16" stroke="#d9a43a" stroke-width="5" stroke-linecap="round" />
+      <path d="M-20 -14 L-10 -20 L0 -14 L10 -20 L20 -14" fill="none" stroke="#f3e3c0" stroke-width="2.5" stroke-linejoin="round" />
+    </g>
+
+    <!-- Stylized medieval tree -->
+    <g id="tree">
+      <rect x="-3" y="10" width="6" height="14" fill="#5a3f22" />
+      <path d="M0 -22 C 16 -22, 24 -10, 16 0 C 26 4, 24 18, 8 16 C 4 22, -4 22, -8 16 C -24 18, -26 4, -16 0 C -24 -10, -16 -22, 0 -22 Z" fill="#4b6b3a" stroke="#2f4425" stroke-width="2" />
+      <path d="M-8 -4 C -2 -8, 2 -8, 8 -4 M-6 6 C -2 3, 2 3, 6 6" fill="none" stroke="#2f4425" stroke-width="1.4" opacity="0.6" />
+    </g>
+
+    <!-- Stylized mountain -->
+    <g id="mountain">
+      <path d="M0 -42 L38 22 H-38 Z" fill="#b89462" stroke="#4a331c" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M0 -42 L12 -20 L2 -16 L-10 -22 Z" fill="#efe3c8" opacity="0.9" />
+      <path d="M12 -20 L28 10 M0 0 L12 18" stroke="#4a331c" stroke-width="1.4" opacity="0.45" />
+    </g>
+
+    <!-- Small village house -->
+    <g id="house">
+      <rect x="-14" y="0" width="28" height="20" fill="#e9d6ad" stroke="#4a331c" stroke-width="2.2" />
+      <path d="M-19 2 L0 -14 L19 2 Z" fill="url(#roofRed)" stroke="#4a331c" stroke-width="2.2" stroke-linejoin="round" />
+      <rect x="-4" y="8" width="8" height="12" fill="#5a3f22" />
+      <rect x="-11" y="5" width="5" height="5" fill="#3d2a15" opacity="0.8" />
+    </g>
+  </defs>
+
+  <!-- Parchment with stains -->
+  <rect width="1600" height="900" fill="url(#vellum)" />
+  <g fill="#8b6a3c" opacity="0.1">
+    <ellipse cx="260" cy="770" rx="190" ry="90" />
+    <ellipse cx="1310" cy="140" rx="220" ry="110" />
+    <ellipse cx="800" cy="460" rx="320" ry="180" />
+    <circle cx="1500" cy="700" r="120" />
+    <circle cx="90" cy="180" r="110" />
+  </g>
+
+  <!-- ===== Terrain ===== -->
+  <g filter="url(#inkSoft)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+    <!-- Winding river from top-center to bottom-right -->
+    <path d="M700 -10 C 650 90, 760 150, 720 240 S 640 380, 730 470 S 900 560, 880 660 S 860 800, 940 910 L 1030 910 C 950 800, 1010 690, 960 590 S 760 500, 800 420 S 840 260, 800 170 S 740 80, 790 -10 Z" fill="url(#riverBlue)" opacity="0.55" />
+    <path d="M760 60 C 730 120, 790 180, 765 250 M 742 360 C 760 400, 800 425, 805 470 M 870 610 C 862 660, 900 700, 890 750" stroke="#3f6069" stroke-width="2" opacity="0.45" />
+
+    <!-- Roads (dashed) -->
+    <path d="M400 300 C 520 330, 600 420, 720 450 S 950 470, 1120 560 S 1330 610, 1460 600" stroke="#7a5c32" stroke-width="3" stroke-dasharray="4 10" opacity="0.55" />
+    <path d="M260 560 C 420 620, 560 700, 720 720 S 980 760, 1120 720" stroke="#7a5c32" stroke-width="2" stroke-dasharray="3 9" opacity="0.4" />
+
+    <!-- Mountains along top edge -->
+    <use href="#mountain" transform="translate(520 92) scale(1.05)" />
+    <use href="#mountain" transform="translate(600 110) scale(0.85)" />
+    <use href="#mountain" transform="translate(940 96) scale(1.1)" />
+    <use href="#mountain" transform="translate(1030 116) scale(0.8)" />
+    <use href="#mountain" transform="translate(1100 100) scale(0.95)" />
+    <!-- Mountains along bottom edge -->
+    <use href="#mountain" transform="translate(1180 830) scale(1.0)" />
+    <use href="#mountain" transform="translate(1270 846) scale(0.8)" />
+    <use href="#mountain" transform="translate(210 840) scale(0.9)" />
+    <use href="#mountain" transform="translate(140 856) scale(0.7)" />
+
+    <!-- Hills -->
+    <g stroke="#7a5c32" stroke-width="2" opacity="0.35">
+      <path d="M660 640 q 30 -26 60 0 q 30 -22 60 0" />
+      <path d="M520 250 q 26 -22 52 0 q 26 -20 52 0" />
+      <path d="M1000 260 q 24 -20 48 0 q 24 -18 48 0" />
+    </g>
+  </g>
+
+  <!-- ===== Forests (edges) ===== -->
+  <g>
+    <use href="#tree" transform="translate(90 640) scale(1.15)" />
+    <use href="#tree" transform="translate(150 690) scale(0.95)" />
+    <use href="#tree" transform="translate(420 700) scale(1.05)" />
+    <use href="#tree" transform="translate(480 745) scale(0.85)" />
+    <use href="#tree" transform="translate(360 760) scale(0.8)" />
+    <use href="#tree" transform="translate(1040 640) scale(1.05)" />
+    <use href="#tree" transform="translate(1100 700) scale(0.9)" />
+    <use href="#tree" transform="translate(1490 380) scale(1.0)" />
+    <use href="#tree" transform="translate(1530 440) scale(0.8)" />
+    <use href="#tree" transform="translate(60 420) scale(0.9)" />
+    <use href="#tree" transform="translate(105 470) scale(0.75)" />
+    <use href="#tree" transform="translate(1350 330) scale(0.85)" />
+  </g>
+
+  <!-- ===== Castle (top-left) ===== -->
+  <g transform="translate(320 300) scale(1.18)" stroke="#332211" stroke-width="3.6" stroke-linejoin="round">
+    <!-- Outer curtain wall -->
+    <path d="M-120 60 V-20 H-96 V-38 H-78 V-20 H-44 V-38 H-26 V-20 H-6 V-38 H12 V-20 H46 V-38 H64 V-20 H100 V-38 H118 V-20 H150 V60 Z" fill="#e6d2a8" />
+    <!-- Gatehouse -->
+    <path d="M-16 60 V18 A16 16 0 0 1 16 18 V60 Z" fill="#4a331c" />
+    <path d="M-16 60 V18 A16 16 0 0 1 16 18 V60" fill="none" />
+    <path d="M0 60 V34 M-16 20 H16" stroke-width="2.2" opacity="0.8" />
+    <!-- Left tower -->
+    <path d="M-150 60 V-86 H-136 V-104 H-118 V-86 H-102 V-104 H-84 V-86 H-70 V60 Z" fill="#efdcb6" />
+    <path d="M-150 -86 L-110 -120 L-70 -86 Z" fill="url(#roofRed)" />
+    <!-- Right tower -->
+    <path d="M70 60 V-86 H84 V-104 H102 V-86 H118 V-104 H136 V-86 H150 V60 Z" fill="#efdcb6" />
+    <path d="M70 -86 L110 -120 L150 -86 Z" fill="url(#roofRed)" />
+    <!-- Keep in the middle -->
+    <path d="M-52 60 V-150 H-36 V-168 H-18 V-150 H-4 V-168 H14 V-150 H30 V-168 H46 V-150 H62 V60 Z" fill="#f1dfbb" />
+    <path d="M-52 -150 L-30 -184 L-6 -150 L20 -190 L46 -150 L72 -166 L62 -150 Z" fill="url(#roofRed)" />
+    <!-- Windows -->
+    <g fill="#3d2a15" stroke="none">
+      <rect x="-38" y="-120" width="9" height="16" rx="4" />
+      <rect x="-2" y="-122" width="9" height="16" rx="4" />
+      <rect x="36" y="-120" width="9" height="16" rx="4" />
+      <rect x="-128" y="-56" width="9" height="15" rx="4" />
+      <rect x="104" y="-56" width="9" height="15" rx="4" />
+      <rect x="-12" y="-40" width="9" height="14" rx="4" />
+      <rect x="30" y="-40" width="9" height="14" rx="4" />
+      <rect x="-108" y="10" width="8" height="12" rx="3" />
+      <rect x="86" y="10" width="8" height="12" rx="3" />
+    </g>
+    <!-- Flags -->
+    <line x1="-30" y1="-184" x2="-30" y2="-222" stroke="#3d2a15" stroke-width="2.6" />
+    <path d="M-30 -222 L0 -214 L-30 -206 Z" fill="#7c231e" />
+    <line x1="20" y1="-190" x2="20" y2="-230" stroke="#3d2a15" stroke-width="2.6" />
+    <path d="M20 -230 L48 -222 L20 -214 Z" fill="#8a5a0c" />
+  </g>
+
+  <!-- ===== Village (right) ===== -->
+  <g transform="translate(1230 610) scale(1.12)">
+    <use href="#house" transform="translate(-72 0)" />
+    <use href="#house" transform="translate(-18 -18) scale(1.05)" />
+    <use href="#house" transform="translate(42 4)" />
+    <use href="#house" transform="translate(96 -10) scale(0.92)" />
+    <!-- Church -->
+    <g transform="translate(8 -78)">
+      <rect x="-28" y="0" width="56" height="34" fill="#f1dfbb" stroke="#3d2a15" stroke-width="2.6" />
+      <path d="M-34 2 L0 -20 L34 2 Z" fill="url(#roofRed)" stroke="#3d2a15" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M10 -18 L10 -74 L34 -18 Z" fill="#e6d2a8" stroke="#3d2a15" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M10 -74 L2 -58 L18 -58 Z" fill="url(#roofRed)" stroke="#3d2a15" stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M10 -74 V-88 M3 -82 H17" stroke="#3d2a15" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M16 -44 v 10 a 4 4 0 0 1 -8 0 v -10 a 4 4 0 0 1 8 0 z" fill="#3d2a15" />
+      <path d="M-18 12 v 12 a 6 6 0 0 1 12 0 v -12 z" fill="#4a331c" />
+    </g>
+  </g>
+
+  <!-- ===== Compass rose (top-right) with fleur-de-lis north ===== -->
+  <g transform="translate(1370 210) scale(1.12)">
+    <circle r="98" fill="#f0e0bf" fill-opacity="0.55" stroke="#7c231e" stroke-width="2.6" />
+    <circle r="84" fill="none" stroke="#8a5a0c" stroke-width="1.4" stroke-dasharray="3 7" />
+    <g fill="url(#goldLeaf)" stroke="#4a331c" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 -76 L12 -12 L76 0 L12 12 L0 76 L-12 12 L-76 0 L-12 -12 Z" fill="#e6d2a8" />
+      <path d="M0 -76 L12 -12 L0 0 Z" fill="#7c231e" />
+      <path d="M76 0 L12 12 L0 0 Z" fill="#7c231e" />
+      <path d="M0 76 L-12 12 L0 0 Z" fill="#7c231e" />
+      <path d="M-76 0 L-12 -12 L0 0 Z" fill="#7c231e" />
+      <path d="M52 -52 L10 -10 L0 0 Z" fill="#8a5a0c" />
+      <path d="M-52 52 L-10 10 L0 0 Z" fill="#8a5a0c" />
+    </g>
+    <circle r="9" fill="#8a5a0c" stroke="#4a331c" stroke-width="1.6" />
+    <!-- Fleur-de-lis north -->
+    <g transform="translate(0 -108)" fill="#7c231e" stroke="#4a331c" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M0 -16 C 6 -8, 8 -2, 4 4 L -4 4 C -8 -2, -6 -8, 0 -16 Z" />
+      <path d="M-4 2 C -12 -6, -16 2, -10 7 C -7 9, -4 7, -2 4 Z" />
+      <path d="M4 2 C 12 -6, 16 2, 10 7 C 7 9, 4 7, 2 4 Z" />
+      <rect x="-8" y="5" width="16" height="4" rx="2" />
+    </g>
+    <g font-family="Georgia, serif" font-size="15" font-weight="700" fill="#4a331c">
+      <text x="-4" y="-86">N</text>
+      <text x="86" y="5">E</text>
+      <text x="-4" y="96">S</text>
+      <text x="-92" y="5">O</text>
+    </g>
+  </g>
+
+  <!-- ===== Decorative medieval touches ===== -->
+  <!-- Small dragon / wyvern silhouette near bottom-right hills, subtle -->
+  <g transform="translate(1110 800) scale(0.8)" fill="#5a3f22" opacity="0.35">
+    <path d="M0 0 C 20 -14, 46 -10, 60 6 L 74 2 L 68 14 L 50 12 L 46 28 L 34 16 C 22 20, 10 16, 0 0 Z" />
+    <path d="M50 -2 L 62 -22 L 66 -4 Z" />
+  </g>
+
+  <!-- Banner ribbon with motto marks (no text) in bottom-center-left -->
+  <g transform="translate(560 830)" opacity="0.5">
+    <path d="M-90 0 C -30 -18, 30 -18, 90 0 L 76 14 C 30 0, -30 0, -76 14 Z" fill="#7c231e" stroke="#4a331c" stroke-width="2" />
+    <circle cx="0" cy="4" r="5" fill="url(#goldLeaf)" />
+  </g>
+
+  <!-- ===== Illuminated manuscript border ===== -->
+  <!-- Outer dark frame -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#3d2a15" stroke-width="14" opacity="0.9" />
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#8a5a0c" stroke-width="3" />
+  <!-- Vine strips inside the border -->
+  <rect x="34" y="34" width="1532" height="42" fill="url(#vineBorder)" opacity="0.85" />
+  <rect x="34" y="824" width="1532" height="42" fill="url(#vineBorder)" opacity="0.85" />
+  <rect x="34" y="76" width="42" height="748" fill="url(#vineBorder)" opacity="0.85" />
+  <rect x="1524" y="76" width="42" height="748" fill="url(#vineBorder)" opacity="0.85" />
+  <!-- Inner gold line -->
+  <rect x="80" y="80" width="1440" height="740" fill="none" stroke="#8a5a0c" stroke-width="2" opacity="0.8" />
+  <rect x="86" y="86" width="1428" height="728" fill="none" stroke="#7c231e" stroke-width="1" opacity="0.55" />
+
+  <!-- Corner heraldic shields -->
+  <use href="#cornerShield" transform="translate(80 100) rotate(-45) scale(0.85)" />
+  <use href="#cornerShield" transform="translate(1520 100) rotate(45) scale(0.85)" />
+  <use href="#cornerShield" transform="translate(80 800) rotate(45) scale(0.85)" />
+  <use href="#cornerShield" transform="translate(1520 800) rotate(-45) scale(0.85)" />
+
+  <!-- Corner rosettes -->
+  <g fill="url(#goldLeaf)" stroke="#4a331c" stroke-width="2">
+    <circle cx="80" cy="100" r="12" />
+    <circle cx="1520" cy="100" r="12" />
+    <circle cx="80" cy="800" r="12" />
+    <circle cx="1520" cy="800" r="12" />
+  </g>
+
+  <!-- Calm central veil -->
+  <rect width="1600" height="900" fill="url(#calm)" />
+
+  <!-- Paper grain and aged vignette -->
+  <rect width="1600" height="900" filter="url(#grain)" />
+  <rect width="1600" height="900" fill="url(#vignette)" />
+</svg>

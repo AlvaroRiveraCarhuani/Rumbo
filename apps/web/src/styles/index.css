@@ -1,14 +1,20 @@
 @import "tailwindcss";
 @import "@xyflow/react/dist/style.css";
-@import "./tokens.css";
 
 @layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+    width: 100%;
+    overflow: hidden;
+  }
+
   body {
     font-family: var(--font-body);
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     -webkit-font-smoothing: antialiased;
-    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
   h1, h2, h3, h4 {
@@ -16,21 +22,19 @@
   }
 }
 
-.rumbo-card {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-card);
-  box-shadow: var(--shadow-card);
+/* HUD & Panels */
+.hud-pill {
+  background-color: color-mix(in srgb, var(--bg-surface) 90%, transparent);
+  backdrop-filter: blur(12px);
+  border: 1.5px solid var(--border-default);
+  box-shadow: var(--shadow-hud);
 }
 
-.rumbo-hero {
+.rumbo-panel {
   background-color: var(--bg-surface);
-  background-image:
-    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%),
-    radial-gradient(circle at 8% 92%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 50%);
-  border: 1px solid var(--border-default);
-  border-radius: calc(var(--radius-card) + 4px);
-  box-shadow: var(--shadow-card);
+  border: 1.5px solid var(--border-default);
+  border-radius: 18px;
+  box-shadow: var(--shadow-hud);
 }
 
 .rumbo-input {
@@ -38,20 +42,186 @@
   background-color: var(--bg-canvas);
   color: var(--text-primary);
   border: 1.5px solid var(--border-default);
-  border-radius: var(--radius-control);
-  padding: 0.625rem 0.875rem;
-  font-size: 0.9375rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  border-radius: 11px;
+  padding: 0.55rem 0.8rem;
+  font-size: 0.875rem;
 }
 
 .rumbo-input:focus {
   outline: none;
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+
+/* Theme-specific Tile Skins */
+.tile-cartografia {
+  background-image: linear-gradient(
+    180deg,
+    rgba(255, 252, 244, 0.96) 0%,
+    rgba(244, 234, 211, 0.96) 100%
+  );
+  outline: 1px solid rgba(166, 139, 91, 0.35);
+  outline-offset: -5px;
+}
+
+.tile-atelier {
+  background-color: var(--bg-surface);
+}
+
+.tile-medieval {
+  background-image: linear-gradient(
+    180deg,
+    rgba(250, 242, 224, 0.97) 0%,
+    rgba(232, 214, 180, 0.97) 100%
+  );
+  outline: 1px solid rgba(120, 90, 50, 0.4);
+  outline-offset: -5px;
+}
+
+.tier-cartografia {
+  background-image: linear-gradient(
+    180deg,
+    rgba(251, 246, 234, 0.95),
+    rgba(239, 228, 203, 0.95)
+  );
+}
+
+.tier-atelier {
+  background-color: var(--bg-surface);
+}
+
+.tier-medieval {
+  background-image: linear-gradient(
+    180deg,
+    rgba(248, 239, 220, 0.95),
+    rgba(220, 201, 164, 0.95)
+  );
+}
+
+/* Separable Motion Layer: disabled cleanly when data-motion="off" */
+[data-motion="on"] .tech-tile {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease, border-color 0.18s ease;
+}
+
+[data-motion="on"] .tech-tile:hover {
+  transform: translateY(-3px) scale(1.025);
+}
+
+[data-motion="off"] .tech-tile,
+[data-motion="off"] .risk-pulse {
+  transition: none !important;
+  animation: none !important;
+}
+
+@keyframes pulse-risk {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--status-risk) 45%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--status-risk) 0%, transparent);
+  }
+}
+
+.risk-pulse {
+  animation: pulse-risk 2.2s infinite;
+}
+
+/* Ambient Animations (only mounted when animationsActive = true) */
+@keyframes spin-slow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes float-mote {
+  0%, 100% { transform: translateY(0) translateX(0); opacity: 0.2; }
+  50% { transform: translateY(-22px) translateX(12px); opacity: 0.65; }
+}
+
+@keyframes breathe-glow {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+.ambient-compass {
+  animation: spin-slow 90s linear infinite;
+}
+
+.ambient-glow {
+  animation: breathe-glow 9s ease-in-out infinite;
+}
+
+.ambient-glow-slow {
+  animation: breathe-glow 13s ease-in-out infinite reverse;
+}
+
+.ambient-mote {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--mote-color, rgba(181, 134, 48, 0.4));
+  filter: blur(1px);
+  animation: float-mote 8s ease-in-out infinite;
+}
+
+@keyframes ember-rise {
+  0% { transform: translateY(10vh) translateX(0) scale(0.8); opacity: 0; }
+  12% { opacity: 0.85; }
+  100% { transform: translateY(-110vh) translateX(36px) scale(1.1); opacity: 0; }
+}
+
+.ambient-ember {
+  position: absolute;
+  bottom: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background: radial-gradient(circle, #ffd27a 0%, var(--accent) 60%, transparent 72%);
+  filter: blur(0.4px);
+  animation: ember-rise 12s linear infinite;
+}
+
+.ember-1 { left: 10%; animation-delay: 0s; animation-duration: 12s; }
+.ember-2 { left: 24%; animation-delay: 2.4s; animation-duration: 15s; }
+.ember-3 { left: 39%; animation-delay: 5.1s; animation-duration: 13s; }
+.ember-4 { left: 55%; animation-delay: 1.3s; animation-duration: 16s; }
+.ember-5 { left: 68%; animation-delay: 3.8s; animation-duration: 12.5s; }
+.ember-6 { left: 81%; animation-delay: 6.5s; animation-duration: 14s; }
+.ember-7 { left: 92%; animation-delay: 0.9s; animation-duration: 11s; }
+
+.mote-1 { top: 18%; left: 14%; animation-delay: 0s; animation-duration: 9s; }
+.mote-2 { top: 32%; left: 78%; animation-delay: 1.8s; animation-duration: 11s; }
+.mote-3 { top: 68%; left: 22%; animation-delay: 3.1s; animation-duration: 10s; }
+.mote-4 { top: 74%; left: 64%; animation-delay: 0.9s; animation-duration: 12s; }
+.mote-5 { top: 48%; left: 46%; animation-delay: 2.4s; animation-duration: 8.5s; }
+
+/* React Flow polish */
+.react-flow__controls {
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border-default);
+  box-shadow: var(--shadow-hud);
 }
 
 .react-flow__controls button {
   background-color: var(--bg-surface);
   color: var(--text-primary);
   border-bottom-color: var(--border-default);
+}
+
+.react-flow__controls button:hover {
+  background-color: var(--bg-subtle);
+}
+
+.react-flow__edge-textbg {
+  fill: var(--bg-surface);
+  stroke: var(--border-default);
+  stroke-width: 1px;
+}
+
+.react-flow__edge-text {
+  fill: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 700;
 }

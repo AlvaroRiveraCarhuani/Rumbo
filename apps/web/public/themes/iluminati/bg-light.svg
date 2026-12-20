@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Banknote paper: light engraved green -->
+    <radialGradient id="paper" cx="48%" cy="46%" r="82%">
+      <stop offset="0%" stop-color="#eef3e4" />
+      <stop offset="50%" stop-color="#e1ead6" />
+      <stop offset="100%" stop-color="#bccfb1" />
+    </radialGradient>
+    <radialGradient id="calm" cx="50%" cy="47%" r="52%">
+      <stop offset="0%" stop-color="#f1f5e8" stop-opacity="0.62" />
+      <stop offset="70%" stop-color="#f1f5e8" stop-opacity="0.26" />
+      <stop offset="100%" stop-color="#f1f5e8" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="vignetteDay" cx="50%" cy="48%" r="76%">
+      <stop offset="55%" stop-color="#183324" stop-opacity="0" />
+      <stop offset="100%" stop-color="#183324" stop-opacity="0.4" />
+    </radialGradient>
+    <linearGradient id="inkGreen" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#2a6645" />
+      <stop offset="100%" stop-color="#123a26" />
+    </linearGradient>
+    <radialGradient id="rayGlow" cx="50%" cy="100%" r="80%">
+      <stop offset="0%" stop-color="#2a6645" stop-opacity="0.35" />
+      <stop offset="100%" stop-color="#2a6645" stop-opacity="0" />
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.14" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="0.4" /></filter>
+
+    <!-- Engraving guilloche wave pattern -->
+    <pattern id="guilloche" width="80" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 20 C 10 4, 30 4, 40 20 S 70 36, 80 20" fill="none" stroke="#2a6645" stroke-width="1.3" opacity="0.55" />
+      <path d="M0 20 C 10 36, 30 36, 40 20 S 70 4, 80 20" fill="none" stroke="#2a6645" stroke-width="1.3" opacity="0.55" />
+      <path d="M0 0 C 10 16, 30 16, 40 0 S 70 -16, 80 0" fill="none" stroke="#2a6645" stroke-width="1" opacity="0.3" />
+      <path d="M0 40 C 10 24, 30 24, 40 40 S 70 56, 80 40" fill="none" stroke="#2a6645" stroke-width="1" opacity="0.3" />
+    </pattern>
+
+    <!-- Engraving hatch lines for pyramid -->
+    <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V6" stroke="#1b4d33" stroke-width="1.4" opacity="0.55" />
+    </pattern>
+
+    <!-- Corner seal medallion -->
+    <g id="seal">
+      <circle r="104" fill="none" stroke="url(#inkGreen)" stroke-width="4" />
+      <circle r="94" fill="none" stroke="#2a6645" stroke-width="1.6" stroke-dasharray="3 6" />
+      <circle r="82" fill="none" stroke="#2a6645" stroke-width="2" />
+      <g stroke="#2a6645" stroke-width="1.2" opacity="0.6">
+        <!-- fine radial engraving ticks -->
+        <path d="M0 -94V-82M46 -82L40 -71M82 -46L71 -40M94 0H82M82 46L71 40M46 82L40 71M0 94V82M-46 82L-40 71M-82 46L-71 40M-94 0H-82M-82 -46L-71 -40M-46 -82L-40 -71" />
+      </g>
+      <path d="M0 -48L38 26H-38Z" fill="#e7efe0" stroke="url(#inkGreen)" stroke-width="3" stroke-linejoin="round" />
+      <path d="M0 -48L38 26H-38Z" fill="url(#hatch)" opacity="0.5" />
+      <path d="M-14 -8c4.5-4.6 9-6.9 14-6.9s9.5 2.3 14 6.9c-4.5 4.6-9 6.9-14 6.9s-9.5-2.3-14-6.9z" fill="#e7efe0" stroke="#123a26" stroke-width="2.2" />
+      <circle cx="0" cy="-8" r="4" fill="#123a26" />
+      <path d="M0 -62v-8M-22 -52l-5-6M22 -52l5-6" stroke="#2a6645" stroke-width="2.2" stroke-linecap="round" />
+    </g>
+
+    <!-- Corner rosette -->
+    <g id="rosette">
+      <circle r="58" fill="none" stroke="#2a6645" stroke-width="3" />
+      <g fill="none" stroke="#2a6645" stroke-width="1.6" opacity="0.75">
+        <ellipse cx="0" cy="0" rx="52" ry="18" />
+        <ellipse cx="0" cy="0" rx="52" ry="18" transform="rotate(60)" />
+        <ellipse cx="0" cy="0" rx="52" ry="18" transform="rotate(120)" />
+        <ellipse cx="0" cy="0" rx="30" ry="10" transform="rotate(30)" />
+        <ellipse cx="0" cy="0" rx="30" ry="10" transform="rotate(90)" />
+        <ellipse cx="0" cy="0" rx="30" ry="10" transform="rotate(150)" />
+      </g>
+      <circle r="10" fill="#e7efe0" stroke="#123a26" stroke-width="2.4" />
+      <circle r="4" fill="#123a26" />
+    </g>
+  </defs>
+
+  <!-- Banknote paper -->
+  <rect width="1600" height="900" fill="url(#paper)" />
+
+  <!-- Faint horizontal engraving lines over the paper -->
+  <g stroke="#2a6645" stroke-width="1" opacity="0.08">
+    <path d="M0 60H1600M0 120H1600M0 180H1600M0 240H1600M0 300H1600M0 360H1600M0 420H1600M0 480H1600M0 540H1600M0 600H1600M0 660H1600M0 720H1600M0 780H1600M0 840H1600" />
+  </g>
+
+  <!-- Soft paper stains -->
+  <g fill="#2a6645" opacity="0.07">
+    <ellipse cx="260" cy="740" rx="260" ry="130" />
+    <ellipse cx="1340" cy="180" rx="280" ry="140" />
+    <ellipse cx="800" cy="470" rx="360" ry="220" />
+  </g>
+
+  <!-- ===== Pyramid with eye (bottom-center-left, partially on the border) ===== -->
+  <g transform="translate(560 860)" filter="url(#soft)">
+    <path d="M0 -270L210 0H-210Z" fill="#e7efe0" stroke="url(#inkGreen)" stroke-width="5" stroke-linejoin="round" />
+    <path d="M0 -270L210 0H-210Z" fill="url(#hatch)" opacity="0.55" />
+    <!-- capstone with eye -->
+    <path d="M0 -270L58 -196H-58Z" fill="#f2f6e9" stroke="#123a26" stroke-width="3.4" stroke-linejoin="round" />
+    <path d="M-23 -228c7.5-7 15-10.5 23-10.5s15.5 3.5 23 10.5c-7.5 7-15 10.5-23 10.5s-15.5-3.5-23-10.5z" fill="#f6f9f0" stroke="#123a26" stroke-width="2.8" />
+    <circle cx="0" cy="-228" r="7" fill="#123a26" />
+    <!-- rays -->
+    <g stroke="#2a6645" stroke-width="2.4" stroke-linecap="round" opacity="0.75">
+      <path d="M0 -304V-330M-58 -286l-18 -20M58 -286l18 -20M-98 -238l-28 -8M98 -238l28 -8" />
+    </g>
+    <!-- stone courses -->
+    <g stroke="#1b4d33" stroke-width="1.8" opacity="0.5">
+      <path d="M-33 -186H33M-62 -140H62M-96 -90H96M-132 -36H132" />
+      <path d="M-20 -164v-22M18 -164v-22M-46 -116v-24M44 -116v-24M-78 -64v-26M76 -64v-26M-116 -14v-18M114 -14v-18" />
+    </g>
+  </g>
+  <ellipse cx="560" cy="640" rx="520" ry="300" fill="url(#rayGlow)" />
+
+  <!-- ===== Eye of Providence medallion (top-left) ===== -->
+  <g transform="translate(250 200)">
+    <circle r="190" fill="#e7efe0" fill-opacity="0.5" />
+    <circle r="176" fill="none" stroke="#2a6645" stroke-width="5" />
+    <circle r="160" fill="none" stroke="#2a6645" stroke-width="1.8" stroke-dasharray="3 7" />
+    <circle r="140" fill="none" stroke="#123a26" stroke-width="2.4" />
+    <!-- rays burst -->
+    <g stroke="#2a6645" stroke-width="2" stroke-linecap="round" opacity="0.6">
+      <path d="M0 -140V-166M40 -134L48 -159M75 -120L90 -141M104 -100L125 -116M120 -75L141 -90M134 -40L159 -48M140 0H166M134 40L159 48M120 75L141 90M104 100L125 116M75 120L90 141M40 134L48 159M0 140V166M-40 134L-48 159M-75 120L-90 141M-104 100L-125 116M-120 75L-141 90M-134 40L-159 48M-140 0H-166M-134 -40L-159 -48M-120 -75L-141 -90M-104 -100L-125 -116M-75 -120L-90 -141M-40 -134L-48 -159" />
+    </g>
+    <ellipse cx="0" cy="0" rx="96" ry="54" fill="#f2f6e9" stroke="url(#inkGreen)" stroke-width="4.5" />
+    <circle cx="0" cy="0" r="34" fill="none" stroke="#123a26" stroke-width="3.4" />
+    <circle cx="0" cy="0" r="15" fill="#123a26" />
+    <circle cx="-9" cy="-9" r="4.5" fill="#f2f6e9" opacity="0.85" />
+    <!-- "ANNUIT" arc line -->
+    <path d="M-118 -118A167 167 0 0 1 0 -167A167 167 0 0 1 118 -118" fill="none" stroke="#123a26" stroke-width="2" stroke-dasharray="2 8" />
+  </g>
+
+  <!-- ===== Corner seals and rosettes ===== -->
+  <use href="#seal" transform="translate(1370 210)" />
+  <use href="#rosette" transform="translate(120 760) scale(1.15)" />
+  <use href="#rosette" transform="translate(1480 770) scale(1.1)" />
+
+  <!-- ===== Smaller pyramids along the lower edge ===== -->
+  <g transform="translate(960 850) scale(0.55)" opacity="0.8">
+    <path d="M0 -200L160 0H-160Z" fill="#e7efe0" stroke="url(#inkGreen)" stroke-width="6" stroke-linejoin="round" />
+    <path d="M0 -200L160 0H-160Z" fill="url(#hatch)" opacity="0.5" />
+    <path d="M-16 -150c5.5-5 11-7.5 16-7.5s10.5 2.5 16 7.5c-5.5 5-10.5 7.5-16 7.5s-10.5-2.5-16-7.5z" fill="#f2f6e9" stroke="#123a26" stroke-width="3" />
+    <circle cx="0" cy="-150" r="5" fill="#123a26" />
+  </g>
+
+  <!-- ===== Divider ornament: waves and stars ===== -->
+  <g stroke="#2a6645" stroke-width="2" fill="none" opacity="0.55">
+    <path d="M80 470c20-14 40-14 60 0s40 14 60 0 40-14 60 0" />
+    <path d="M1240 620c18-12 36-12 54 0s36 12 54 0 36-12 54 0" />
+  </g>
+  <g fill="#2a6645" opacity="0.7">
+    <circle cx="690" cy="120" r="4" />
+    <circle cx="840" cy="240" r="3" />
+    <circle cx="660" cy="330" r="2.6" />
+    <circle cx="1100" cy="410" r="3.4" />
+    <circle cx="300" cy="520" r="3" />
+    <circle cx="1220" cy="470" r="2.6" />
+    <circle cx="880" cy="690" r="3" />
+  </g>
+
+  <!-- Guilloche border frame -->
+  <rect x="12" y="12" width="1576" height="876" fill="none" stroke="#123a26" stroke-width="14" opacity="0.9" />
+  <rect x="28" y="28" width="1544" height="844" fill="none" stroke="#2a6645" stroke-width="3" />
+  <rect x="36" y="36" width="1528" height="32" fill="url(#guilloche)" />
+  <rect x="36" y="832" width="1528" height="32" fill="url(#guilloche)" />
+  <rect x="36" y="68" width="32" height="764" fill="url(#guilloche)" />
+  <rect x="1532" y="68" width="32" height="764" fill="url(#guilloche)" />
+  <rect x="80" y="80" width="1440" height="740" fill="none" stroke="#2a6645" stroke-width="2" opacity="0.85" />
+  <rect x="86" y="86" width="1428" height="728" fill="none" stroke="#123a26" stroke-width="1" opacity="0.55" />
+
+  <!-- Corner ornaments -->
+  <g fill="#2a6645" stroke="#123a26" stroke-width="1.4">
+    <circle cx="80" cy="80" r="10" />
+    <circle cx="1520" cy="80" r="10" />
+    <circle cx="80" cy="820" r="10" />
+    <circle cx="1520" cy="820" r="10" />
+    <circle cx="80" cy="80" r="3.4" fill="#f2f6e9" />
+    <circle cx="1520" cy="80" r="3.4" fill="#f2f6e9" />
+    <circle cx="80" cy="820" r="3.4" fill="#f2f6e9" />
+    <circle cx="1520" cy="820" r="3.4" fill="#f2f6e9" />
+  </g>
+
+  <!-- Calm central veil -->
+  <rect width="1600" height="900" fill="url(#calm)" />
+
+  <!-- Paper grain and vignette -->
+  <rect width="1600" height="900" filter="url(#grain)" />
+  <rect width="1600" height="900" fill="url(#vignetteDay)" />
+</svg>

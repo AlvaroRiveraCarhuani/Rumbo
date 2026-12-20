@@ -1,5 +1,6 @@
 import type {
-  Cadence,
+  CadenceInput,
+  CreateSubGoalInput,
   CycleLog,
   CycleOutcome,
   DerivedGoalSignals,
@@ -24,9 +25,10 @@ export interface CreateGoalPayload {
   readonly kind: 'finite' | 'recurring';
   readonly title: string;
   readonly status?: GoalStatus;
-  readonly cadence?: Cadence;
+  readonly cadence?: CadenceInput;
   readonly targetCount?: number;
   readonly tagIds?: readonly string[];
+  readonly subGoals?: readonly CreateSubGoalInput[];
   readonly clarity?: string;
   readonly commitmentWhy?: string;
   readonly ifThenPlan?: string;
@@ -90,6 +92,53 @@ export const rumboApi = {
       method: 'PATCH',
       body: JSON.stringify({ status }),
     });
+  },
+
+  addSubGoal(
+    goalId: string,
+    title: string,
+    parentIds?: readonly string[],
+  ): Promise<{ readonly goal: Goal }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/subgoals`, {
+      method: 'POST',
+      body: JSON.stringify({ title, parentIds }),
+    });
+  },
+
+  connectSubGoals(
+    goalId: string,
+    fromId: string,
+    toId: string,
+  ): Promise<{ readonly goal: Goal }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/subgoals/connect`, {
+      method: 'POST',
+      body: JSON.stringify({ fromId, toId }),
+    });
+  },
+
+  disconnectSubGoals(
+    goalId: string,
+    fromId: string,
+    toId: string,
+  ): Promise<{ readonly goal: Goal }> {
+    const query = `fromId=${encodeURIComponent(fromId)}&toId=${encodeURIComponent(toId)}`;
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/subgoals/connect?${query}`, {
+      method: 'DELETE',
+    });
+  },
+
+  toggleSubGoal(goalId: string, subGoalId: string): Promise<{ readonly goal: Goal }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/subgoals/${encodeURIComponent(subGoalId)}/toggle`,
+      { method: 'PATCH' },
+    );
+  },
+
+  removeSubGoal(goalId: string, subGoalId: string): Promise<{ readonly goal: Goal }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/subgoals/${encodeURIComponent(subGoalId)}`,
+      { method: 'DELETE' },
+    );
   },
 
   createRelation(body: CreateRelationPayload): Promise<{ readonly relation: Relation }> {

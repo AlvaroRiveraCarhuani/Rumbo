@@ -1,0 +1,325 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0a1128" />
+      <stop offset="45%" stop-color="#182444" />
+      <stop offset="100%" stop-color="#0b1226" />
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#f3e7c4" stop-opacity="0.5" />
+      <stop offset="45%" stop-color="#f3e7c4" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#f3e7c4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="torchGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffb44c" stop-opacity="0.85" />
+      <stop offset="50%" stop-color="#ff8a2a" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#ff8a2a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="stoneDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#3a4664" />
+      <stop offset="100%" stop-color="#232d47" />
+    </linearGradient>
+    <linearGradient id="stoneDeep" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2c3652" />
+      <stop offset="100%" stop-color="#1a2238" />
+    </linearGradient>
+    <linearGradient id="roofNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7a2f35" />
+      <stop offset="100%" stop-color="#451a22" />
+    </linearGradient>
+    <linearGradient id="moonStone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f4ecd4" />
+      <stop offset="60%" stop-color="#d9cba6" />
+      <stop offset="100%" stop-color="#b3a480" />
+    </linearGradient>
+    <linearGradient id="goldNight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#efc873" />
+      <stop offset="55%" stop-color="#c79a4b" />
+      <stop offset="100%" stop-color="#8a642a" />
+    </linearGradient>
+    <linearGradient id="riverNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2f5a7a" stop-opacity="0.6" />
+      <stop offset="100%" stop-color="#162d47" stop-opacity="0.8" />
+    </linearGradient>
+    <radialGradient id="vignetteNight" cx="50%" cy="48%" r="74%">
+      <stop offset="48%" stop-color="#040712" stop-opacity="0" />
+      <stop offset="100%" stop-color="#040712" stop-opacity="0.72" />
+    </radialGradient>
+    <radialGradient id="calmNight" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#0f1526" stop-opacity="0.52" />
+      <stop offset="70%" stop-color="#0f1526" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0f1526" stop-opacity="0" />
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.14" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="inkSoft"><feGaussianBlur stdDeviation="0.5" /></filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="3.2" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+
+    <pattern id="vineNight" width="90" height="90" patternUnits="userSpaceOnUse">
+      <path d="M0 45 C 22 12, 68 12, 90 45" fill="none" stroke="#c79a4b" stroke-width="2.2" />
+      <path d="M0 45 C 22 74, 68 74, 90 45" fill="none" stroke="#6a82b0" stroke-width="1.4" opacity="0.8" />
+      <path d="M30 30 C 38 18, 54 18, 58 30 C 48 40, 36 40, 30 30 Z" fill="#4b7a52" opacity="0.9" />
+      <path d="M62 58 C 54 70, 38 70, 34 58 C 44 48, 56 48, 62 58 Z" fill="#c79a4b" opacity="0.9" />
+      <circle cx="45" cy="45" r="4.5" fill="url(#goldNight)" />
+    </pattern>
+
+    <g id="cornerShieldNight">
+      <path d="M0 -34 L30 -24 V0 C 30 18, 16 32, 0 40 C -16 32, -30 18, -30 0 V-24 Z" fill="#1a2238" stroke="#c79a4b" stroke-width="3" />
+      <path d="M0 -34 L30 -24 V0 C 30 18, 16 32, 0 40 C -16 32, -30 18, -30 0 V-24 Z" fill="#8a3238" opacity="0.9" />
+      <path d="M0 -24 V26 M-16 -6 H16" stroke="#efc873" stroke-width="5" stroke-linecap="round" />
+      <path d="M-20 -14 L-10 -20 L0 -14 L10 -20 L20 -14" fill="none" stroke="#e8dcc0" stroke-width="2.5" stroke-linejoin="round" />
+    </g>
+
+    <g id="treeNight">
+      <rect x="-3" y="10" width="6" height="14" fill="#1a1f2e" />
+      <path d="M0 -22 C 16 -22, 24 -10, 16 0 C 26 4, 24 18, 8 16 C 4 22, -4 22, -8 16 C -24 18, -26 4, -16 0 C -24 -10, -16 -22, 0 -22 Z" fill="#1f3a3d" stroke="#0c191c" stroke-width="2" />
+      <path d="M-8 -4 C -2 -8, 2 -8, 8 -4 M-6 6 C -2 3, 2 3, 6 6" fill="none" stroke="#3e6a63" stroke-width="1.4" opacity="0.55" />
+    </g>
+
+    <g id="mountainNight">
+      <path d="M0 -42 L38 22 H-38 Z" fill="#26314d" stroke="#0d1424" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M0 -42 L12 -20 L2 -16 L-10 -22 Z" fill="#b9c4dc" opacity="0.75" />
+      <path d="M12 -20 L28 10 M0 0 L12 18" stroke="#0d1424" stroke-width="1.4" opacity="0.6" />
+    </g>
+
+    <g id="houseNight">
+      <rect x="-14" y="0" width="28" height="20" fill="url(#stoneDeep)" stroke="#0a0f1e" stroke-width="2.2" />
+      <path d="M-19 2 L0 -14 L19 2 Z" fill="url(#roofNight)" stroke="#0a0f1e" stroke-width="2.2" stroke-linejoin="round" />
+      <rect x="-4" y="8" width="8" height="12" fill="#0a0f1e" />
+      <rect x="-11" y="5" width="5" height="5" fill="#ffb44c" opacity="0.95" />
+    </g>
+  </defs>
+
+  <!-- Night sky -->
+  <rect width="1600" height="900" fill="url(#nightSky)" />
+
+  <!-- Stars -->
+  <g fill="#f4ecd4">
+    <circle cx="120" cy="70" r="1.6" opacity="0.9" />
+    <circle cx="230" cy="140" r="1.2" opacity="0.7" />
+    <circle cx="330" cy="60" r="1.8" opacity="0.85" />
+    <circle cx="470" cy="110" r="1.3" opacity="0.7" />
+    <circle cx="560" cy="54" r="1.5" opacity="0.9" />
+    <circle cx="650" cy="160" r="1.1" opacity="0.65" />
+    <circle cx="720" cy="84" r="1.7" opacity="0.85" />
+    <circle cx="960" cy="70" r="1.4" opacity="0.8" />
+    <circle cx="1040" cy="150" r="1.2" opacity="0.65" />
+    <circle cx="1120" cy="90" r="1.8" opacity="0.85" />
+    <circle cx="1180" cy="210" r="1.2" opacity="0.6" />
+    <circle cx="1260" cy="60" r="1.5" opacity="0.85" />
+    <circle cx="1340" cy="140" r="1.2" opacity="0.7" />
+    <circle cx="1450" cy="80" r="1.7" opacity="0.85" />
+    <circle cx="1520" cy="190" r="1.2" opacity="0.65" />
+    <circle cx="860" cy="40" r="1.4" opacity="0.8" />
+    <circle cx="170" cy="250" r="1.1" opacity="0" />
+    <circle cx="90" cy="330" r="1.2" opacity="0.55" />
+    <circle cx="1520" cy="520" r="1.1" opacity="0.5" />
+    <circle cx="1560" cy="640" r="1.3" opacity="0.5" />
+  </g>
+  <g stroke="#f4ecd4" stroke-width="1.2" stroke-linecap="round" opacity="0.8">
+    <path d="M400 180v8M396 184h8" />
+    <path d="M760 230v7M756.5 233.5h7" />
+    <path d="M1150 300v7M1146.5 303.5h7" />
+    <path d="M250 300v6M247 303h6" />
+  </g>
+
+  <!-- Moon with glow -->
+  <g>
+    <circle cx="850" cy="150" r="190" fill="url(#moonGlow)" />
+    <circle cx="850" cy="150" r="62" fill="url(#moonStone)" />
+    <g fill="#b9aa86" opacity="0.55">
+      <circle cx="828" cy="132" r="11" />
+      <circle cx="870" cy="168" r="8" />
+      <circle cx="846" cy="176" r="5" />
+      <circle cx="880" cy="128" r="6" />
+    </g>
+    <!-- Thin cloud wisps -->
+    <g fill="#0a1128" opacity="0.55">
+      <ellipse cx="760" cy="205" rx="150" ry="14" />
+      <ellipse cx="940" cy="128" rx="110" ry="10" />
+    </g>
+  </g>
+
+  <!-- Distant hills silhouette -->
+  <path d="M0 430 C 180 380, 330 420, 480 400 C 650 378, 760 420, 900 405 C 1080 385, 1250 430, 1400 405 C 1480 392, 1550 412, 1600 420 V900 H0 Z" fill="#111b33" opacity="0.75" />
+
+  <!-- River with moonlight reflection -->
+  <g filter="url(#inkSoft)" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M700 -10 C 650 90, 760 150, 720 240 S 640 380, 730 470 S 900 560, 880 660 S 860 800, 940 910 L 1030 910 C 950 800, 1010 690, 960 590 S 760 500, 800 420 S 840 260, 800 170 S 740 80, 790 -10 Z" fill="url(#riverNight)" opacity="0.8" />
+    <path d="M760 60 C 730 120, 790 180, 765 250 M 742 360 C 760 400, 800 425, 805 470 M 870 610 C 862 660, 900 700, 890 750" stroke="#8fb8d6" stroke-width="1.8" opacity="0.4" />
+    <path d="M798 250 q 10 6 20 0 M 792 300 q 8 5 16 0 M 806 520 q 10 6 20 0 M 896 690 q 9 5 18 0" stroke="#d8e6f2" stroke-width="1.4" opacity="0.4" />
+    <!-- Roads -->
+    <path d="M400 300 C 520 330, 600 420, 720 450 S 950 470, 1120 560 S 1330 610, 1460 600" stroke="#4d5878" stroke-width="3" stroke-dasharray="4 10" opacity="0.55" />
+    <path d="M260 560 C 420 620, 560 700, 720 720 S 980 760, 1120 720" stroke="#4d5878" stroke-width="2" stroke-dasharray="3 9" opacity="0.45" />
+    <!-- Mountains -->
+    <use href="#mountainNight" transform="translate(520 92) scale(1.05)" />
+    <use href="#mountainNight" transform="translate(600 110) scale(0.85)" />
+    <use href="#mountainNight" transform="translate(940 96) scale(1.1)" />
+    <use href="#mountainNight" transform="translate(1030 116) scale(0.8)" />
+    <use href="#mountainNight" transform="translate(1100 100) scale(0.95)" />
+    <use href="#mountainNight" transform="translate(1180 830) scale(1.0)" />
+    <use href="#mountainNight" transform="translate(1270 846) scale(0.8)" />
+    <use href="#mountainNight" transform="translate(210 840) scale(0.9)" />
+    <use href="#mountainNight" transform="translate(140 856) scale(0.7)" />
+    <!-- Hills -->
+    <g stroke="#3c4a6e" stroke-width="2" opacity="0.4">
+      <path d="M660 640 q 30 -26 60 0 q 30 -22 60 0" />
+      <path d="M520 250 q 26 -22 52 0 q 26 -20 52 0" />
+      <path d="M1000 260 q 24 -20 48 0 q 24 -18 48 0" />
+    </g>
+  </g>
+
+  <!-- Forest silhouettes -->
+  <g>
+    <use href="#treeNight" transform="translate(90 640) scale(1.15)" />
+    <use href="#treeNight" transform="translate(150 690) scale(0.95)" />
+    <use href="#treeNight" transform="translate(420 700) scale(1.05)" />
+    <use href="#treeNight" transform="translate(480 745) scale(0.85)" />
+    <use href="#treeNight" transform="translate(360 760) scale(0.8)" />
+    <use href="#treeNight" transform="translate(1040 640) scale(1.05)" />
+    <use href="#treeNight" transform="translate(1100 700) scale(0.9)" />
+    <use href="#treeNight" transform="translate(1490 380) scale(1.0)" />
+    <use href="#treeNight" transform="translate(1530 440) scale(0.8)" />
+    <use href="#treeNight" transform="translate(60 420) scale(0.9)" />
+    <use href="#treeNight" transform="translate(105 470) scale(0.75)" />
+    <use href="#treeNight" transform="translate(1350 330) scale(0.85)" />
+  </g>
+
+  <!-- Torch / gate glows -->
+  <circle cx="320" cy="366" r="120" fill="url(#torchGlow)" opacity="0.55" />
+  <circle cx="1230" cy="612" r="130" fill="url(#torchGlow)" opacity="0.45" />
+  <circle cx="850" cy="230" r="150" fill="url(#moonGlow)" opacity="0.5" />
+
+  <!-- ===== Castle (top-left), night stone with lit windows ===== -->
+  <g transform="translate(320 300) scale(1.18)" stroke="#070b16" stroke-width="3.6" stroke-linejoin="round">
+    <path d="M-120 60 V-20 H-96 V-38 H-78 V-20 H-44 V-38 H-26 V-20 H-6 V-38 H12 V-20 H46 V-38 H64 V-20 H100 V-38 H118 V-20 H150 V60 Z" fill="url(#stoneDeep)" />
+    <path d="M-16 60 V18 A16 16 0 0 1 16 18 V60 Z" fill="#070b16" />
+    <path d="M-16 60 V18 A16 16 0 0 1 16 18 V60" fill="none" />
+    <path d="M0 60 V34 M-16 20 H16" stroke-width="2.2" opacity="0.8" />
+    <path d="M-150 60 V-86 H-136 V-104 H-118 V-86 H-102 V-104 H-84 V-86 H-70 V60 Z" fill="url(#stoneDark)" />
+    <path d="M-150 -86 L-110 -120 L-70 -86 Z" fill="url(#roofNight)" />
+    <path d="M70 60 V-86 H84 V-104 H102 V-86 H118 V-104 H136 V-86 H150 V60 Z" fill="url(#stoneDark)" />
+    <path d="M70 -86 L110 -120 L150 -86 Z" fill="url(#roofNight)" />
+    <path d="M-52 60 V-150 H-36 V-168 H-18 V-150 H-4 V-168 H14 V-150 H30 V-168 H46 V-150 H62 V60 Z" fill="url(#stoneDark)" />
+    <path d="M-52 -150 L-30 -184 L-6 -150 L20 -190 L46 -150 L72 -166 L62 -150 Z" fill="url(#roofNight)" />
+    <!-- Lit windows -->
+    <g fill="#ffb44c" stroke="none" filter="url(#softGlow)">
+      <rect x="-38" y="-120" width="9" height="16" rx="4" />
+      <rect x="-2" y="-122" width="9" height="16" rx="4" />
+      <rect x="36" y="-120" width="9" height="16" rx="4" />
+      <rect x="-128" y="-56" width="9" height="15" rx="4" />
+      <rect x="104" y="-56" width="9" height="15" rx="4" />
+      <rect x="-12" y="-40" width="9" height="14" rx="4" />
+      <rect x="30" y="-40" width="9" height="14" rx="4" />
+      <rect x="-108" y="10" width="8" height="12" rx="3" opacity="0.85" />
+      <rect x="86" y="10" width="8" height="12" rx="3" opacity="0.85" />
+    </g>
+    <!-- Gate torches -->
+    <g stroke="#ffb44c" stroke-width="2.4" stroke-linecap="round" filter="url(#softGlow)">
+      <path d="M-26 44v-9M-26 35c2-2 2.4-3.6 2.4-5" />
+      <path d="M26 44v-9M26 35c2-2 2.4-3.6 2.4-5" />
+    </g>
+    <!-- Flags -->
+    <line x1="-30" y1="-184" x2="-30" y2="-222" stroke="#8a642a" stroke-width="2.6" />
+    <path d="M-30 -222 L0 -214 L-30 -206 Z" fill="#a32620" />
+    <line x1="20" y1="-190" x2="20" y2="-230" stroke="#8a642a" stroke-width="2.6" />
+    <path d="M20 -230 L48 -222 L20 -214 Z" fill="#c79a4b" />
+  </g>
+
+  <!-- ===== Village (right) at night ===== -->
+  <g transform="translate(1230 610) scale(1.12)">
+    <use href="#houseNight" transform="translate(-72 0)" />
+    <use href="#houseNight" transform="translate(-18 -18) scale(1.05)" />
+    <use href="#houseNight" transform="translate(42 4)" />
+    <use href="#houseNight" transform="translate(96 -10) scale(0.92)" />
+    <g transform="translate(8 -78)">
+      <rect x="-28" y="0" width="56" height="34" fill="url(#stoneDeep)" stroke="#070b16" stroke-width="2.6" />
+      <path d="M-34 2 L0 -20 L34 2 Z" fill="url(#roofNight)" stroke="#070b16" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M10 -18 L10 -74 L34 -18 Z" fill="url(#stoneDark)" stroke="#070b16" stroke-width="2.6" stroke-linejoin="round" />
+      <path d="M10 -74 L2 -58 L18 -58 Z" fill="url(#roofNight)" stroke="#070b16" stroke-width="2.2" stroke-linejoin="round" />
+      <path d="M10 -74 V-88 M3 -82 H17" stroke="#c79a4b" stroke-width="2.4" stroke-linecap="round" />
+      <path d="M16 -44 v 10 a 4 4 0 0 1 -8 0 v -10 a 4 4 0 0 1 8 0 z" fill="#ffb44c" filter="url(#softGlow)" />
+      <path d="M-18 12 v 12 a 6 6 0 0 1 12 0 v -12 z" fill="#070b16" />
+    </g>
+    <!-- Village bonfire -->
+    <circle cx="-40" cy="48" r="50" fill="url(#torchGlow)" opacity="0.6" />
+    <path d="M-46 54c2-6 3-9 6-12 1 4 3 5 4 8 1 3 0 5-2 6-4 1-8 0-8-2z" fill="#ffb44c" filter="url(#softGlow)" />
+    <path d="M-52 56h14" stroke="#1a1f2e" stroke-width="2.4" stroke-linecap="round" />
+  </g>
+
+  <!-- ===== Compass rose (top-right), night gold ===== -->
+  <g transform="translate(1370 210) scale(1.12)">
+    <circle r="98" fill="#1a2238" fill-opacity="0.7" stroke="#c79a4b" stroke-width="2.6" />
+    <circle r="84" fill="none" stroke="#efc873" stroke-width="1.4" stroke-dasharray="3 7" />
+    <g fill="url(#goldNight)" stroke="#3e2c12" stroke-width="1.6" stroke-linejoin="round">
+      <path d="M0 -76 L12 -12 L76 0 L12 12 L0 76 L-12 12 L-76 0 L-12 -12 Z" fill="#2b3552" />
+      <path d="M0 -76 L12 -12 L0 0 Z" fill="#c79a4b" />
+      <path d="M76 0 L12 12 L0 0 Z" fill="#c79a4b" />
+      <path d="M0 76 L-12 12 L0 0 Z" fill="#c79a4b" />
+      <path d="M-76 0 L-12 -12 L0 0 Z" fill="#c79a4b" />
+      <path d="M52 -52 L10 -10 L0 0 Z" fill="#6a82b0" />
+      <path d="M-52 52 L-10 10 L0 0 Z" fill="#6a82b0" />
+    </g>
+    <circle r="9" fill="#efc873" stroke="#3e2c12" stroke-width="1.6" />
+    <g transform="translate(0 -108)" fill="#efc873" stroke="#3e2c12" stroke-width="1.4" stroke-linejoin="round">
+      <path d="M0 -16 C 6 -8, 8 -2, 4 4 L -4 4 C -8 -2, -6 -8, 0 -16 Z" />
+      <path d="M-4 2 C -12 -6, -16 2, -10 7 C -7 9, -4 7, -2 4 Z" />
+      <path d="M4 2 C 12 -6, 16 2, 10 7 C 7 9, 4 7, 2 4 Z" />
+      <rect x="-8" y="5" width="16" height="4" rx="2" />
+    </g>
+    <g font-family="Georgia, serif" font-size="15" font-weight="700" fill="#e8dcc0">
+      <text x="-4" y="-86">N</text>
+      <text x="86" y="5">E</text>
+      <text x="-4" y="96">S</text>
+      <text x="-92" y="5">O</text>
+    </g>
+  </g>
+
+  <!-- Night wyvern silhouette -->
+  <g transform="translate(1110 800) scale(0.8)" fill="#0a0f1e" opacity="0.6">
+    <path d="M0 0 C 20 -14, 46 -10, 60 6 L 74 2 L 68 14 L 50 12 L 46 28 L 34 16 C 22 20, 10 16, 0 0 Z" />
+    <path d="M50 -2 L 62 -22 L 66 -4 Z" />
+  </g>
+
+  <!-- Banner ribbon -->
+  <g transform="translate(560 830)" opacity="0.6">
+    <path d="M-90 0 C -30 -18, 30 -18, 90 0 L 76 14 C 30 0, -30 0, -76 14 Z" fill="#8a3238" stroke="#c79a4b" stroke-width="2" />
+    <circle cx="0" cy="4" r="5" fill="url(#goldNight)" />
+  </g>
+
+  <!-- Calm central veil -->
+  <rect width="1600" height="900" fill="url(#calmNight)" />
+
+  <!-- Night illuminated border -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#060a14" stroke-width="14" opacity="0.95" />
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#c79a4b" stroke-width="3" />
+  <rect x="34" y="34" width="1532" height="42" fill="url(#vineNight)" opacity="0.9" />
+  <rect x="34" y="824" width="1532" height="42" fill="url(#vineNight)" opacity="0.9" />
+  <rect x="34" y="76" width="42" height="748" fill="url(#vineNight)" opacity="0.9" />
+  <rect x="1524" y="76" width="42" height="748" fill="url(#vineNight)" opacity="0.9" />
+  <rect x="80" y="80" width="1440" height="740" fill="none" stroke="#c79a4b" stroke-width="2" opacity="0.85" />
+  <rect x="86" y="86" width="1428" height="728" fill="none" stroke="#6a82b0" stroke-width="1" opacity="0.7" />
+
+  <use href="#cornerShieldNight" transform="translate(80 100) rotate(-45) scale(0.85)" />
+  <use href="#cornerShieldNight" transform="translate(1520 100) rotate(45) scale(0.85)" />
+  <use href="#cornerShieldNight" transform="translate(80 800) rotate(45) scale(0.85)" />
+  <use href="#cornerShieldNight" transform="translate(1520 800) rotate(-45) scale(0.85)" />
+
+  <g fill="url(#goldNight)" stroke="#3e2c12" stroke-width="2">
+    <circle cx="80" cy="100" r="12" />
+    <circle cx="1520" cy="100" r="12" />
+    <circle cx="80" cy="800" r="12" />
+    <circle cx="1520" cy="800" r="12" />
+  </g>
+
+  <rect width="1600" height="900" filter="url(#grain)" />
+  <rect width="1600" height="900" fill="url(#vignetteNight)" />
+</svg>

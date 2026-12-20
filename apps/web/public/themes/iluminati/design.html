@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Hoja de diseño: Orden Iluminada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=IBM+Plex+Sans:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Playfair Display", Georgia, serif;
+      --font-body: "IBM Plex Sans", -apple-system, sans-serif;
+    }
+
+    :root[data-mode="light"] {
+      --bg-canvas: #e1e9d6;
+      --bg-surface: #f4f8ee;
+      --bg-subtle: #cddabd;
+      --border-default: #a9ba98;
+      --border-strong: #567a52;
+      --text-primary: #10231a;
+      --text-secondary: #324a38;
+      --text-muted: #56705a;
+      --primary: #1c5c3a;
+      --primary-soft: #cfe2d2;
+      --accent: #7c5c12;
+      --accent-soft: #efe3c2;
+      --state-active: #1f6b3f;
+      --state-risk: #8f5c0e;
+      --state-conflict: #a52a2a;
+      --state-paused: #5b6658;
+      --state-locked: #6c6242;
+
+      --bg-image: url("./bg-light.svg");
+      --icon-color: #1c5c3a;
+      --veil: radial-gradient(circle at 50% 45%, rgba(244, 248, 238, 0.22), rgba(28, 92, 58, 0.24) 100%);
+      --halo-a: rgba(124, 92, 18, 0.24);
+      --halo-b: rgba(28, 92, 58, 0.26);
+      --mote-core: #fff8dd;
+      --mote-mid: #e3c36a;
+      --mote-edge: #7c5c12;
+      --mote-glow: rgba(227, 195, 106, 0.55);
+      --panel-shadow: 0 8px 24px rgba(16, 35, 26, 0.14);
+      --node-shadow: 0 4px 12px rgba(16, 35, 26, 0.14);
+    }
+
+    :root[data-mode="dark"] {
+      --bg-canvas: #07130f;
+      --bg-surface: #0f2019;
+      --bg-subtle: #183127;
+      --border-default: #2c4a3c;
+      --border-strong: #5f8a72;
+      --text-primary: #e8f2e6;
+      --text-secondary: #b4c9b8;
+      --text-muted: #82998a;
+      --primary: #5fd394;
+      --primary-soft: #143126;
+      --accent: #e6c35c;
+      --accent-soft: #332c14;
+      --state-active: #5fd394;
+      --state-risk: #e8b85c;
+      --state-conflict: #ef7f72;
+      --state-paused: #98a89c;
+      --state-locked: #b3a071;
+
+      --bg-image: url("./bg-dark.svg");
+      --icon-color: #5fd394;
+      --veil: radial-gradient(circle at 50% 45%, rgba(7, 19, 15, 0.24), rgba(1, 6, 4, 0.6) 100%);
+      --halo-a: rgba(230, 195, 92, 0.18);
+      --halo-b: rgba(95, 211, 148, 0.2);
+      --mote-core: #eafff2;
+      --mote-mid: #5fd394;
+      --mote-edge: #1c5b3b;
+      --mote-glow: rgba(120, 240, 175, 0.55);
+      --panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
+      --node-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.4s ease;
+    }
+
+    .board {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 70px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel {
+      background-color: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+      border: 1.5px solid var(--border-default);
+      border-radius: 6px;
+      padding: 20px 22px;
+      box-shadow: var(--panel-shadow);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-top: 4px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+    }
+
+    .sub { color: var(--text-secondary); font-size: 13.5px; margin-top: 4px; max-width: 760px; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head > span { font-size: 12px; color: var(--text-muted); }
+
+    /* Global mode switch (always accessible) */
+    .mode-toggle {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 60;
+      border: 1.5px solid var(--border-strong);
+      background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+      color: var(--text-primary);
+      border-radius: 4px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--panel-shadow);
+      backdrop-filter: blur(6px);
+    }
+    .mode-toggle:hover { border-color: var(--primary); }
+
+    .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-mark {
+      width: 52px; height: 52px; border-radius: 6px;
+      display: grid; place-items: center;
+      background-color: var(--primary); color: var(--bg-surface);
+      box-shadow: 0 4px 12px rgba(16, 35, 26, 0.2);
+    }
+    .brand-mark .ico { width: 28px; height: 28px; background-color: var(--bg-surface); }
+
+    /* SVG icon rendered with currentColor mask so the same file works in both modes */
+    .ico {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      background-color: var(--icon-color);
+      -webkit-mask-image: var(--ico);
+      mask-image: var(--ico);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+    .bg-preview {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-default);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      transition: background-image 0.4s ease;
+    }
+    .bg-preview::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+    .bg-notes { font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    @media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+    .compare-card { display: flex; flex-direction: column; gap: 6px; }
+    .compare-img {
+      aspect-ratio: 16 / 9;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-default);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .compare-img.day { background-image: url("./bg-light.svg"); }
+    .compare-img.night { background-image: url("./bg-dark.svg"); }
+    .compare-img::after {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.22) 100%);
+    }
+    .compare-card strong { font-size: 12px; }
+    .compare-card code { font-size: 10.5px; color: var(--text-muted); }
+
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--border-default); border-radius: 4px; overflow: hidden; background: var(--bg-canvas); }
+    .swatch-color { height: 46px; border-bottom: 1px solid var(--border-default); }
+    .swatch-meta { padding: 7px 9px; font-size: 11px; line-height: 1.35; }
+    .swatch-meta strong { display: block; font-size: 11.5px; }
+    .swatch-meta code { font-size: 10.5px; color: var(--text-secondary); }
+
+    .icon-group { margin-top: 16px; }
+    .icon-group:first-of-type { margin-top: 0; }
+    .icon-group h3 { margin-bottom: 8px; }
+    .icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .icon-card {
+      border: 1px solid var(--border-default);
+      border-radius: 4px;
+      background: var(--bg-canvas);
+      padding: 12px 8px 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-align: center;
+    }
+    .icon-box {
+      width: 46px; height: 46px; border-radius: 4px;
+      display: grid; place-items: center;
+      background-color: var(--primary-soft);
+      border: 1px solid var(--border-default);
+    }
+    .icon-box .ico { width: 26px; height: 26px; }
+    .icon-card .cat { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .icon-card strong { font-size: 11.5px; line-height: 1.25; }
+    .icon-card code { font-size: 10px; color: var(--text-muted); }
+
+    .table-wrap { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px dashed var(--border-default); vertical-align: top; }
+    th { font-family: var(--font-display); font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--accent); border-bottom: 1.5px solid var(--border-strong); }
+    td code { font-size: 10.5px; color: var(--text-secondary); }
+    tr:nth-child(even) td { background: color-mix(in srgb, var(--bg-canvas) 45%, transparent); }
+
+    /* Live animated background preview */
+    .anim-preview {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 4px;
+      border: 1.5px solid var(--border-default);
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+    }
+    .anim-bg {
+      position: absolute;
+      inset: -4%;
+      background-size: cover;
+      background-position: center;
+      animation: bg-drift 22s ease-in-out infinite alternate;
+      transition: opacity 0.5s ease;
+    }
+    .anim-bg.day { background-image: url("./bg-light.svg"); opacity: 1; }
+    .anim-bg.night { background-image: url("./bg-dark.svg"); opacity: 0; }
+    :root[data-mode="dark"] .anim-bg.day { opacity: 0; }
+    :root[data-mode="dark"] .anim-bg.night { opacity: 1; }
+    .anim-veil { position: absolute; inset: 0; background: var(--veil); }
+    .anim-glow {
+      position: absolute;
+      width: 380px; height: 380px;
+      border-radius: 999px;
+      filter: blur(60px);
+      pointer-events: none;
+    }
+    .anim-glow-top { top: -160px; right: 16%; background: var(--halo-a); animation: breathe-glow 5.5s ease-in-out infinite; }
+    .anim-glow-bottom { bottom: -150px; left: 12%; background: var(--halo-b); animation: breathe-glow 7s ease-in-out infinite reverse; }
+    .anim-particle {
+      position: absolute;
+      bottom: -14px;
+      border-radius: 999px;
+      background: radial-gradient(circle, var(--mote-core) 0%, var(--mote-mid) 45%, var(--mote-edge) 75%, transparent 80%);
+      box-shadow: 0 0 10px 2px var(--mote-glow);
+      animation: particle-rise 6s linear infinite;
+      will-change: transform, opacity;
+    }
+    /* Elementos vivos propios del mundo */
+    .anim-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .anim-scene .ink { fill: none; stroke: var(--primary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .anim-scene .ink-accent { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .anim-scene .gold { fill: var(--accent); stroke: none; }
+    .anim-scene .green { fill: var(--primary); stroke: none; }
+    .anim-scene .soft { opacity: 0.55; }
+    :root[data-mode="dark"] .anim-scene .soft { opacity: 0.85; }
+    .scene-eye { transform-box: fill-box; transform-origin: center; animation: eye-blink 5.6s ease-in-out infinite; }
+    .scene-eye-2 { animation-delay: -1.4s; animation-duration: 6.4s; }
+    .scene-seal { transform-box: fill-box; transform-origin: center; animation: spin-slow 38s linear infinite; }
+    .scene-rays { transform-box: fill-box; transform-origin: 50% 100%; animation: rays-pulse 3.4s ease-in-out infinite; }
+    .anim-preview[data-motion="off"] .anim-bg,
+    .anim-preview[data-motion="off"] .anim-glow,
+    .anim-preview[data-motion="off"] .anim-particle { animation: none !important; }
+    .anim-preview[data-motion="off"] .anim-scene * { animation-play-state: paused !important; }
+    .anim-preview[data-motion="off"] .anim-particle { opacity: 0; }
+    @keyframes eye-blink {
+      0%, 41%, 45%, 100% { transform: scaleY(1); }
+      43% { transform: scaleY(0.08); }
+    }
+    @keyframes rays-pulse {
+      0%, 100% { opacity: 0.35; }
+      50% { opacity: 1; }
+    }
+    @keyframes bg-drift {
+      from { transform: scale(1.04) translateY(0); }
+      to { transform: scale(1.12) translateY(-14px); }
+    }
+    @keyframes particle-rise {
+      0% { transform: translateY(30px) translateX(0) scale(0.7); opacity: 0; }
+      12% { opacity: 1; }
+      100% { transform: translateY(-330px) translateX(var(--drift, 24px)) scale(1.25); opacity: 0; }
+    }
+    @keyframes breathe-glow {
+      0%, 100% { opacity: 0.5; transform: scale(0.96); }
+      50% { opacity: 1; transform: scale(1.12); }
+    }
+    @keyframes spin-slow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .anim-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .motion-toggle {
+      border: 1.5px solid var(--border-default);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border-radius: 4px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .motion-toggle:hover { border-color: var(--primary); }
+    .slider-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .slider-wrap input[type="range"] { width: 150px; accent-color: var(--primary); cursor: pointer; }
+    .slider-wrap output { min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+    /* Node shape proposals */
+    .node-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .variant {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 20px 12px 16px;
+      border: 1px dashed var(--border-default);
+      border-radius: 6px;
+      background: color-mix(in srgb, var(--bg-canvas) 55%, transparent);
+    }
+    .variant-head { text-align: center; }
+    .variant-head span { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+    .variant-head h3 { font-size: 13px; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+    .variant-note { font-size: 11px; color: var(--text-secondary); text-align: center; max-width: 200px; }
+
+    .node { position: relative; width: 206px; color: var(--text-primary); font-family: var(--font-body); }
+    .node .ico { width: 26px; height: 26px; }
+    .node strong { font-family: var(--font-display); font-size: 15px; line-height: 1.2; }
+    .node small { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .pips { display: flex; align-items: center; gap: 4px; }
+    .pips i { width: 14px; height: 4px; border-radius: 1px; background: var(--bg-subtle); border: 1px solid var(--border-default); }
+    .pips i.on { background: var(--primary); border-color: var(--primary); }
+    .pips em { margin-left: 4px; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--text-secondary); }
+
+    /* Variante 1: Billete de banco (recomendada) */
+    .node-bill {
+      padding: 3px;
+      border-radius: 5px;
+      background: linear-gradient(135deg, var(--primary), var(--accent), var(--primary));
+      box-shadow: var(--node-shadow);
+    }
+    .node-bill .face {
+      border-radius: 3px;
+      background-color: var(--bg-surface);
+      background-image:
+        repeating-linear-gradient(0deg, color-mix(in srgb, var(--primary) 8%, transparent) 0 1px, transparent 1px 5px),
+        radial-gradient(circle at 12px 12px, var(--border-strong) 0 2.2px, transparent 3px),
+        radial-gradient(circle at calc(100% - 12px) 12px, var(--border-strong) 0 2.2px, transparent 3px),
+        radial-gradient(circle at 12px calc(100% - 12px), var(--border-strong) 0 2.2px, transparent 3px),
+        radial-gradient(circle at calc(100% - 12px) calc(100% - 12px), var(--border-strong) 0 2.2px, transparent 3px);
+      box-shadow: inset 0 0 0 1.5px var(--border-default), inset 0 0 0 5px var(--bg-surface), inset 0 0 0 6.5px color-mix(in srgb, var(--primary) 45%, transparent);
+      padding: 20px 18px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      text-align: center;
+    }
+
+    /* Variante 2: Triángulo del ojo */
+    .node-triangle {
+      padding: 3px;
+      background: linear-gradient(180deg, var(--primary), var(--accent));
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+    }
+    .node-triangle .face {
+      clip-path: polygon(50% 0, 100% 100%, 0 100%);
+      background: linear-gradient(180deg, var(--bg-surface), var(--bg-subtle));
+      padding: 66px 30px 22px;
+      min-height: 190px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+      text-align: center;
+    }
+    .node-triangle strong { font-size: 14px; }
+
+    /* Variante 3: Sello radiante */
+    .node-seal { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+    .seal-stage {
+      position: relative; width: 176px; height: 176px;
+      border-radius: 50%;
+      padding: 10px;
+      background: repeating-conic-gradient(from 0deg, var(--accent) 0deg 3deg, transparent 3deg 9deg);
+      display: grid; place-items: center;
+    }
+    .seal-disc {
+      width: 150px; height: 150px; border-radius: 50%;
+      padding: 3px;
+      background: conic-gradient(from 30deg, var(--primary), var(--accent), var(--primary));
+      display: grid; place-items: center;
+    }
+    .seal-face {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 36% 28%, var(--bg-surface), var(--bg-subtle));
+      border: 1.5px solid var(--border-strong);
+      box-shadow: inset 0 0 0 4px var(--bg-canvas), inset 0 0 0 5px var(--border-default);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      text-align: center; padding: 14px;
+    }
+    .seal-face strong { font-size: 14px; }
+    .node-seal .pips { justify-content: center; }
+
+    /* Variante 4: Pirámide escalonada */
+    .node-stepped {
+      padding: 3px;
+      background: linear-gradient(180deg, var(--accent), var(--primary));
+      clip-path: polygon(46% 0, 54% 0, 54% 13%, 62% 13%, 62% 26%, 70% 26%, 70% 39%, 78% 39%, 78% 52%, 86% 52%, 86% 65%, 100% 65%, 100% 100%, 0 100%, 0 65%, 14% 65%, 14% 52%, 22% 52%, 22% 39%, 30% 39%, 30% 26%, 38% 26%, 38% 13%, 46% 13%);
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+    }
+    .node-stepped .face {
+      clip-path: polygon(46% 0, 54% 0, 54% 13%, 62% 13%, 62% 26%, 70% 26%, 70% 39%, 78% 39%, 78% 52%, 86% 52%, 86% 65%, 100% 65%, 100% 100%, 0 100%, 0 65%, 14% 65%, 14% 52%, 22% 52%, 22% 39%, 30% 39%, 30% 26%, 38% 26%, 38% 13%, 46% 13%);
+      background: linear-gradient(180deg, var(--bg-surface), var(--bg-subtle));
+      padding: 56px 18px 18px;
+      min-height: 190px;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 4px;
+      text-align: center;
+      position: relative;
+    }
+    .node-stepped strong { font-size: 14px; }
+
+    /* Variante 5: Etiqueta clasificada */
+    .node-tag {
+      position: relative;
+      padding: 3px;
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px);
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.22));
+    }
+    .node-tag .face {
+      clip-path: polygon(26px 0, 100% 0, 100% 100%, 0 100%, 0 26px);
+      background-color: var(--bg-surface);
+      background-image: repeating-linear-gradient(135deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 6px, transparent 6px 12px);
+      padding: 20px 18px 20px 34px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+      text-align: left;
+      position: relative;
+    }
+    .node-tag .face::before {
+      content: "";
+      position: absolute;
+      top: 15px; left: 11px;
+      width: 12px; height: 12px; border-radius: 50%;
+      border: 2px solid var(--border-strong);
+      background: var(--bg-canvas);
+    }
+    .node-tag .pips { margin-top: 2px; }
+
+    /* Goal states on recommended bill variant */
+    .states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+    .state-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-item .state-label { font-size: 11.5px; color: var(--text-secondary); text-align: center; max-width: 200px; }
+    .state-item .state-label strong { display: block; font-family: var(--font-display); font-size: 13px; color: var(--text-primary); }
+    .state-node .emblem {
+      position: absolute;
+      top: 12px; right: 14px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800;
+      background: var(--st);
+      color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      z-index: 2;
+    }
+    .state-activa { --st: var(--state-active); }
+    .state-riesgo { --st: var(--state-risk); }
+    .state-bloqueada { --st: var(--state-locked); }
+    .state-pausada { --st: var(--state-paused); }
+    .state-completada { --st: var(--state-active); }
+    .node-bill.state-activa { background: var(--state-active); }
+    .node-bill.state-riesgo { background: var(--state-risk); }
+    .node-bill.state-bloqueada { background: var(--state-locked); opacity: 0.78; }
+    .node-bill.state-pausada { background: var(--state-paused); opacity: 0.88; }
+    .node-bill.state-completada { background: var(--state-active); }
+    .state-riesgo .ico { background-color: var(--state-risk); }
+    .state-bloqueada .ico { background-color: var(--state-locked); }
+    .state-pausada .ico { background-color: var(--state-paused); }
+    .state-completada .face {
+      background: linear-gradient(180deg, color-mix(in srgb, var(--bg-surface) 82%, var(--state-active)), var(--bg-surface));
+    }
+    .state-completada .ico { background-color: var(--state-active); }
+    .state-bloqueada .face {
+      background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--border-default) 28%, transparent) 7px 9px), linear-gradient(180deg, var(--bg-surface), var(--bg-subtle));
+    }
+    .state-completada strong { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--state-active); }
+
+    .mini-icons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mini-icons span {
+      width: 36px; height: 36px; border-radius: 4px;
+      display: grid; place-items: center;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+    }
+    .mini-icons .ico { width: 20px; height: 20px; }
+
+    .note { font-size: 12.5px; color: var(--text-secondary); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 700;
+      padding: 3px 10px; border-radius: 4px;
+      background: var(--bg-subtle); color: var(--text-secondary);
+    }
+    .recommended { color: var(--state-active); }
+
+    .tokens { display: grid; gap: 12px; }
+    pre {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border-radius: 4px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+    pre b { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Cambiar entre modo claro y oscuro">☾ Modo oscuro</button>
+
+  <main class="board">
+    <!-- 1. CABECERA -->
+    <header class="panel" id="sec-cabecera">
+      <div class="eyebrow">Hoja de diseño · Mundo para Rumbo</div>
+      <h1>Orden Iluminada</h1>
+      <p class="sub">
+        Un mundo con dos momentos: día de billete grabado en verde y tinta fina; noche de sociedad
+        secreta, ojo que brilla en la pirámide y malla esmeralda. Este documento muestra todas las
+        piezas del mundo para validarlas antes de conectarlas a Rumbo.
+      </p>
+      <div class="brand-row" style="margin-top:16px">
+        <div class="brand-mark"><span class="ico" style="--ico:url('./icons/brand.svg')" role="img" aria-label="Marca: pirámide con ojo"></span></div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:800;font-size:20px">Rumbo</div>
+          <div class="note">Marca del mundo: <code>brand.svg</code> (pirámide con ojo)</div>
+        </div>
+        <span class="badge" style="margin-left:auto" id="mode-badge">Modo claro · Día</span>
+      </div>
+    </header>
+
+    <!-- 2. FONDOS -->
+    <section class="panel" id="sec-fondos">
+      <div class="section-head">
+        <h2>Fondos (Día y Noche)</h2>
+        <span id="active-bg-label">Fondo activo: bg-light.svg · billete verde de día</span>
+      </div>
+      <div class="bg-preview" id="bg-preview"></div>
+      <p class="bg-notes">
+        Vista previa del fondo activo con su velo central para calmar la lectura: el ojo, las
+        pirámides, los sellos y la greca de grabado quedan en los bordes y esquinas, y el centro se
+        mantiene despejado para las fichas y flechas de Rumbo.
+      </p>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-img day"></div>
+          <strong>Claro · Día</strong>
+          <code>bg-light.svg · papel de billete, ojo de la providencia, sellos y pirámides en verde</code>
+        </div>
+        <div class="compare-card">
+          <div class="compare-img night"></div>
+          <strong>Oscuro · Noche</strong>
+          <code>bg-dark.svg · noche esmeralda, ojo radiante, pirámide escalonada y sello dorado</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FONDO ANIMADO EN VIVO -->
+    <section class="panel" id="sec-animado">
+      <div class="section-head">
+        <h2>Fondo animado (en vivo)</h2>
+        <div class="anim-controls">
+          <button type="button" class="motion-toggle" id="motion-toggle">Animado: ON</button>
+          <label class="slider-wrap" for="particle-count">
+            Partículas
+            <input type="range" id="particle-count" min="0" max="80" step="1" value="28" />
+            <output id="particle-count-val" for="particle-count">28</output>
+          </label>
+        </div>
+      </div>
+      <div class="anim-preview" id="anim-preview" data-motion="on">
+        <div class="anim-bg day"></div>
+        <div class="anim-bg night"></div>
+        <div class="anim-veil"></div>
+        <div class="anim-glow anim-glow-top"></div>
+        <div class="anim-glow anim-glow-bottom"></div>
+        <svg class="anim-scene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <!-- Sello que gira despacio (arriba a la izquierda) -->
+          <g class="scene-seal soft" transform="translate(86 78)">
+            <circle class="ink-accent" r="34" stroke-dasharray="4 5"/>
+            <circle class="ink" r="25" stroke-dasharray="2 4"/>
+            <path class="gold" d="M0 -15 L4 -4 L15 0 L4 4 L0 15 L-4 4 L-15 0 L-4 -4 Z"/>
+          </g>
+          <!-- Pirámide con ojo que parpadea y rayos que pulsan (abajo a la derecha) -->
+          <g transform="translate(552 298)">
+            <g class="scene-rays">
+              <path class="ink-accent" d="M0 -68 L0 -88 M18 -64 L30 -84 M-18 -64 L-30 -84 M34 -52 L52 -66 M-34 -52 L-52 -66"/>
+            </g>
+            <path class="ink" d="M-58 0 L0 -64 L58 0 Z"/>
+            <path class="ink soft" d="M-28 28 L58 0 M28 28 L-58 0"/>
+            <g transform="translate(0 -26)">
+              <g class="scene-eye">
+                <path class="ink" d="M-17 0 Q0 -12 17 0 Q0 12 -17 0 Z"/>
+                <circle class="gold" r="4.5"/>
+              </g>
+            </g>
+          </g>
+          <!-- Ojos que parpadean a destiempo (abajo a la izquierda) -->
+          <g transform="translate(66 302)">
+            <g class="scene-eye scene-eye-2">
+              <path class="ink" d="M-15 0 Q0 -10 15 0 Q0 10 -15 0 Z"/>
+              <circle class="green" r="3.6"/>
+            </g>
+            <g transform="translate(48 0)">
+              <g class="scene-eye scene-eye-2">
+                <path class="ink" d="M-15 0 Q0 -10 15 0 Q0 10 -15 0 Z"/>
+                <circle class="green" r="3.6"/>
+              </g>
+            </g>
+          </g>
+        </svg>
+        <div id="particle-field"></div>
+      </div>
+      <p class="bg-notes" id="anim-note">
+        Vista en movimiento: los ojos parpadean con pausa natural (5,6–6,4 s), un sello gira despacio
+        (38 s), los rayos de la pirámide pulsan (3,4 s), el fondo se desplaza (22 s) y las partículas
+        ascienden durante 4–8 s. El botón Animado ON/OFF pausa todo y el deslizador controla la
+        cantidad de partículas (de 0 a 80).
+      </p>
+    </section>
+
+    <!-- 4. PALETA Y TIPOGRAFÍA -->
+    <section class="panel" id="sec-paleta">
+      <div class="section-head">
+        <h2>Paleta y tipografía</h2>
+        <span id="palette-mode-label">Modo activo: Claro (día) · 60% papel verde · 30% tinta verde · 10% oro</span>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <div class="note" style="margin-bottom:4px">Títulos</div>
+          <div style="font-family:var(--font-display);font-size:24px;font-weight:800">Playfair Display 700 / 800</div>
+        </div>
+        <div>
+          <div class="note" style="margin-bottom:4px">Cuerpo de texto</div>
+          <div style="font-size:16px;font-weight:500">IBM Plex Sans 400 / 500 / 700</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ICONOS -->
+    <section class="panel" id="sec-iconos">
+      <div class="section-head">
+        <h2>Iconos propios del mundo (25 SVG)</h2>
+        <span>25 archivos · public/themes/iluminati/icons/ · trazo 1.7 · currentColor</span>
+      </div>
+      <div class="icon-group">
+        <h3>A · Marca del mundo</h3>
+        <div class="icons-grid" id="icons-brand"></div>
+      </div>
+      <div class="icon-group">
+        <h3>B · Categorías principales (6 × 2)</h3>
+        <div class="icons-grid" id="icons-main"></div>
+      </div>
+      <div class="icon-group">
+        <h3>C · Categorías extra (6 × 2)</h3>
+        <div class="icons-grid" id="icons-extra"></div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Reglas de asignación de iconos">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Variante 1 (archivo)</th>
+              <th>Cuándo usar la 1</th>
+              <th>Variante 2 (archivo)</th>
+              <th>Cuándo usar la 2</th>
+            </tr>
+          </thead>
+          <tbody id="assign-rules"></tbody>
+        </table>
+      </div>
+      <p class="bg-notes">
+        Tipo de meta: si la meta es un hito único o finito se usa <code>meta-finita.svg</code>; si es
+        recurrente o periódica se usa <code>meta-recurrente.svg</code>. Todos los SVG usan
+        <code>currentColor</code> y se pintan con el color del modo activo (verde billete de día,
+        esmeralda de noche).
+      </p>
+    </section>
+
+    <!-- 6. PROPUESTAS DE FORMA DE NODO -->
+    <section class="panel" id="sec-formas">
+      <div class="section-head">
+        <h2>Propuestas de forma de nodo para el lienzo</h2>
+        <span>5 siluetas distintas inspiradas en el mundo · elige una</span>
+      </div>
+      <div class="node-stage">
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 1 · <em class="recommended" style="font-style:normal">Recomendada</em></span>
+            <h3>Billete de banco</h3>
+          </div>
+          <div class="node node-bill">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/salud-fuerza.svg')" role="img" aria-label="Entrenar fuerza"></span>
+              <strong>Entrenar fuerza</strong>
+              <small>Semanal</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Rectángulo de billete con doble marco, grecas y esquinas marcadas.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 2</span>
+            <h3>Triángulo del ojo</h3>
+          </div>
+          <div class="node node-triangle">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/estudio-libros.svg')" role="img" aria-label="Terminar curso"></span>
+              <strong>Terminar curso</strong>
+              <small>Hito</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Silueta de triángulo de la providencia; lectura en la base.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 3</span>
+            <h3>Sello radiante</h3>
+          </div>
+          <div class="node node-seal">
+            <div class="seal-stage">
+              <div class="seal-disc">
+                <div class="seal-face">
+                  <span class="ico" style="--ico:url('./icons/estudio-idiomas.svg')" role="img" aria-label="Aprobar certificación"></span>
+                  <strong>Aprobar certificación</strong>
+                  <small>Hito</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+          </div>
+          <p class="variant-note">Sello circular con corona de rayos de grabado.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 4</span>
+            <h3>Pirámide escalonada</h3>
+          </div>
+          <div class="node node-stepped">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/viajes-expedicion.svg')" role="img" aria-label="Viajar a Japón"></span>
+              <strong>Viajar a Japón</strong>
+              <small>Anual</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Silueta de pirámide con gradas laterales.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 5</span>
+            <h3>Etiqueta clasificada</h3>
+          </div>
+          <div class="node node-tag">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/trabajo-liderazgo.svg')" role="img" aria-label="Liderar equipo"></span>
+              <strong>Liderar equipo</strong>
+              <small>Trimestral</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Etiqueta de expediente secreto con esquina cortada y ojal.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ESTADOS DE META -->
+    <section class="panel" id="sec-estados">
+      <div class="section-head">
+        <h2>Estados de meta (sobre la variante recomendada)</h2>
+        <span>Billete de banco · Activa, En riesgo, Bloqueada, Pausada, Completada</span>
+      </div>
+      <div class="states-grid">
+        <div class="state-item">
+          <div class="node node-bill state-node state-activa">
+            <div class="face">
+              <span class="emblem" aria-hidden="true">●</span>
+              <span class="ico" style="--ico:url('./icons/salud-fuerza.svg')" role="img" aria-label="Entrenar fuerza"></span>
+              <strong>Entrenar fuerza</strong>
+              <small>Semanal</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Activa</strong>Marco y emblema verdes; contraste completo.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-bill state-node state-riesgo">
+            <div class="face">
+              <span class="emblem" aria-hidden="true">!</span>
+              <span class="ico" style="--ico:url('./icons/finanzas-inversion.svg')" role="img" aria-label="Invertir en IBKR"></span>
+              <strong>Invertir en IBKR</strong>
+              <small>Mensual</small>
+              <div class="pips"><i class="on"></i><i></i><i></i><i></i><em>1/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>En riesgo</strong>Marco y emblema ámbar; avisa sin bloquear.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-bill state-node state-bloqueada">
+            <div class="face">
+              <span class="emblem" aria-hidden="true">×</span>
+              <span class="ico" style="--ico:url('./icons/hogar-gestion.svg')" role="img" aria-label="Renovar pasaporte"></span>
+              <strong>Renovar pasaporte</strong>
+              <small>Hito</small>
+              <div class="pips"><i></i><i></i><i></i><i></i><em>0/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Bloqueada</strong>Opacidad baja, trama y emblema apagado.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-bill state-node state-pausada">
+            <div class="face">
+              <span class="emblem" aria-hidden="true">II</span>
+              <span class="ico" style="--ico:url('./icons/creatividad-musica.svg')" role="img" aria-label="Aprender guitarra"></span>
+              <strong>Aprender guitarra</strong>
+              <small>Semanal</small>
+              <div class="pips"><i class="on"></i><i></i><i></i><i></i><em>1/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Pausada</strong>Gris y atenuada; se retoma cuando el usuario quiera.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-bill state-node state-completada">
+            <div class="face">
+              <span class="emblem" aria-hidden="true">✓</span>
+              <span class="ico" style="--ico:url('./icons/meta-finita.svg')" role="img" aria-label="Terminar tesis"></span>
+              <strong>Terminar tesis</strong>
+              <small>Hito</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><em>4/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Completada</strong>Verde, emblema de check y título tachado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ANIMACIÓN DEL MUNDO -->
+    <section class="panel" id="sec-animacion">
+      <div class="section-head">
+        <h2>Animación del mundo</h2>
+        <span>Ojos que parpadean + sello giratorio + rayos de la pirámide + partículas · control global Animado/Estático</span>
+      </div>
+      <div class="mini-icons">
+        <span><i class="ico" style="--ico:url('./icons/brand.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/salud-fuerza.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/estudio-libros.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/finanzas-presupuesto.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/meta-finita.svg')"></i></span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Modo claro · Día</h3>
+          <p class="bg-notes">
+            Tres ojos parpadean con pausa natural (5,6–6,4 s por ciclo), un sello dorado gira despacio
+            (38 s) y los rayos de la pirámide pulsan (3,4 s). Las motas de tinta dorada ascienden desde
+            el borde inferior (4–8 s por partícula). El deslizador (0–80) controla solo las partículas
+            y el botón Animado ON/OFF pausa ojos, sello, rayos y partículas.
+          </p>
+        </div>
+        <div>
+          <h3>Modo oscuro · Noche</h3>
+          <p class="bg-notes">
+            Los mismos ojos, sello y rayos brillan más sobre la noche esmeralda, y las chispas
+            esmeralda ganan luminosidad. Los tiempos y los controles son iguales en ambos modos: el
+            botón Animado ON/OFF detiene todo y el deslizador (0–80) regula las partículas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. TOKENS CSS -->
+    <section class="panel" id="sec-tokens">
+      <div class="section-head">
+        <h2>Tokens CSS del tema</h2>
+        <span>Se aplican a Rumbo cuando se elige este mundo</span>
+      </div>
+      <div class="tokens">
+        <pre aria-label="Tokens modo claro"><b>:root[data-mode="light"]</b> {
+  --bg-canvas: #e1e9d6;      --bg-surface: #f4f8ee;
+  --bg-subtle: #cddabd;      --border-default: #a9ba98;
+  --border-strong: #567a52;  --text-primary: #10231a;
+  --text-secondary: #324a38; --text-muted: #56705a;
+  --primary: #1c5c3a;        --primary-soft: #cfe2d2;
+  --accent: #7c5c12;         --accent-soft: #efe3c2;
+  --state-active: #1f6b3f;   --state-risk: #8f5c0e;
+  --state-conflict: #a52a2a; --state-paused: #5b6658;
+  --state-locked: #6c6242;
+}</pre>
+        <pre aria-label="Tokens modo oscuro"><b>:root[data-mode="dark"]</b> {
+  --bg-canvas: #07130f;      --bg-surface: #0f2019;
+  --bg-subtle: #183127;      --border-default: #2c4a3c;
+  --border-strong: #5f8a72;  --text-primary: #e8f2e6;
+  --text-secondary: #b4c9b8; --text-muted: #82998a;
+  --primary: #5fd394;        --primary-soft: #143126;
+  --accent: #e6c35c;         --accent-soft: #332c14;
+  --state-active: #5fd394;   --state-risk: #e8b85c;
+  --state-conflict: #ef7f72; --state-paused: #98a89c;
+  --state-locked: #b3a071;
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Palettes ----------
+    const PALETTES = {
+      light: {
+        label: 'Modo activo: Claro (día) · 60% papel verde · 30% tinta verde · 10% oro',
+        bgLabel: 'Fondo activo: bg-light.svg · billete verde de día',
+        badge: 'Modo claro · Día',
+        swatches: [
+          ['Fondo', '--bg-canvas', '#e1e9d6'],
+          ['Superficie', '--bg-surface', '#f4f8ee'],
+          ['Texto', '--text-primary', '#10231a'],
+          ['Primario', '--primary', '#1c5c3a'],
+          ['Acento', '--accent', '#7c5c12'],
+          ['Activa', '--state-active', '#1f6b3f'],
+          ['En riesgo', '--state-risk', '#8f5c0e'],
+          ['Conflicto', '--state-conflict', '#a52a2a'],
+          ['Pausada', '--state-paused', '#5b6658'],
+          ['Bloqueada', '--state-locked', '#6c6242'],
+        ],
+      },
+      dark: {
+        label: 'Modo activo: Oscuro (noche) · 60% noche secreta · 30% esmeralda · 10% oro',
+        bgLabel: 'Fondo activo: bg-dark.svg · noche esmeralda',
+        badge: 'Modo oscuro · Noche',
+        swatches: [
+          ['Fondo', '--bg-canvas', '#07130f'],
+          ['Superficie', '--bg-surface', '#0f2019'],
+          ['Texto', '--text-primary', '#e8f2e6'],
+          ['Primario', '--primary', '#5fd394'],
+          ['Acento', '--accent', '#e6c35c'],
+          ['Activa', '--state-active', '#5fd394'],
+          ['En riesgo', '--state-risk', '#e8b85c'],
+          ['Conflicto', '--state-conflict', '#ef7f72'],
+          ['Pausada', '--state-paused', '#98a89c'],
+          ['Bloqueada', '--state-locked', '#b3a071'],
+        ],
+      },
+    };
+
+    // ---------- Icon catalog (25 SVG) ----------
+    const BRAND = [{ cat: 'Marca', label: 'Pirámide con ojo', file: 'brand.svg' }];
+    const MAIN = [
+      { cat: 'Salud y cuerpo', v1: { label: 'Antorcha / fuerza', file: 'salud-fuerza.svg', when: 'entrenar, deporte, fuerza, correr, gimnasio' }, v2: { label: 'Ojo cerrado / descanso', file: 'salud-descanso.svg', when: 'dormir, descanso, sueño, recuperación' } },
+      { cat: 'Alimentación y bienestar', v1: { label: 'Espiga / nutrición', file: 'alimentacion-cocina.svg', when: 'cocinar, comer, dieta, nutrición' }, v2: { label: 'Gota / hidratación', file: 'alimentacion-hidratacion.svg', when: 'agua, beber, hidratación, piel' } },
+      { cat: 'Finanzas y dinero', v1: { label: 'Billete / presupuesto', file: 'finanzas-presupuesto.svg', when: 'presupuesto, ahorro, gastos, monedero' }, v2: { label: 'Pirámide ascendente / inversión', file: 'finanzas-inversion.svg', when: 'invertir, patrimonio, fondos, jubilación' } },
+      { cat: 'Estudio y aprendizaje', v1: { label: 'Libro con ojo / teoría', file: 'estudio-libros.svg', when: 'leer, libro, curso, estudiar, teoría' }, v2: { label: 'Certificado / idiomas', file: 'estudio-idiomas.svg', when: 'idioma, examen, certificación, práctica' } },
+      { cat: 'Trabajo y carrera', v1: { label: 'Compás y escuadra / proyecto', file: 'trabajo-proyecto.svg', when: 'proyecto, portafolio, oficio, entregar' }, v2: { label: 'Pirámide con ojo / liderazgo', file: 'trabajo-liderazgo.svg', when: 'liderazgo, ascenso, rol, equipo' } },
+      { cat: 'Hábitos y disciplina', v1: { label: 'Reloj de arena / constancia', file: 'habitos-constancia.svg', when: 'rutina, racha, diario, constancia' }, v2: { label: 'Diana / enfoque', file: 'habitos-enfoque.svg', when: 'enfoque, orden, precisión, concentración' } },
+    ];
+    const EXTRA = [
+      { cat: 'Viajes y aventura', v1: { label: 'Brújula / expedición', file: 'viajes-expedicion.svg', when: 'viaje, expedición, destino, mochila' }, v2: { label: 'Mapa plegado / cultura', file: 'viajes-mapa.svg', when: 'mapa, cultura, explorar, ruta' } },
+      { cat: 'Creatividad y arte', v1: { label: 'Plumín / escritura', file: 'creatividad-escritura.svg', when: 'escribir, dibujar, diseñar, novela' }, v2: { label: 'Nota musical / música', file: 'creatividad-musica.svg', when: 'música, instrumento, artesanía, crear' } },
+      { cat: 'Relaciones y comunidad', v1: { label: 'Apretón de manos / vínculo', file: 'relaciones-vinculo.svg', when: 'familia, amigos, pareja, vínculo' }, v2: { label: 'Logia / comunidad', file: 'relaciones-comunidad.svg', when: 'mentoría, ayudar, comunidad, voluntariado' } },
+      { cat: 'Hogar y vida personal', v1: { label: 'Templo / hogar', file: 'hogar-espacio.svg', when: 'casa, hogar, orden, limpieza' }, v2: { label: 'Llave maestra / gestión', file: 'hogar-gestion.svg', when: 'trámites, mantenimiento, papeleo, gestión' } },
+      { cat: 'Mente y calma', v1: { label: 'Ojo radiante / meditación', file: 'mente-meditacion.svg', when: 'meditar, reflexionar, calma, diario' }, v2: { label: 'Antifaz / ocio', file: 'mente-ocio.svg', when: 'ocio, lectura libre, desconectar, juego' } },
+      { cat: 'Fallback (meta genérica)', v1: { label: 'Sello con estrella / meta finita', file: 'meta-finita.svg', when: 'tipo hito o única, evento, entrega' }, v2: { label: 'Ciclo con ojo / meta recurrente', file: 'meta-recurrente.svg', when: 'tipo recurrente, cada semana o mes, continuo' } },
+    ];
+
+    function iconCard(item, catLabel) {
+      return `
+        <div class="icon-card">
+          <div class="icon-box"><span class="ico" style="--ico:url('./icons/${item.file}')" role="img" aria-label="${item.label}"></span></div>
+          ${catLabel ? `<div class="cat">${catLabel}</div>` : ''}
+          <strong>${item.label}</strong>
+          <code>${item.file}</code>
+        </div>`;
+    }
+
+    function renderIcons() {
+      document.getElementById('icons-brand').innerHTML = BRAND.map((i) => iconCard(i)).join('');
+      document.getElementById('icons-main').innerHTML = MAIN.map((c) => iconCard(c.v1, c.cat) + iconCard(c.v2, c.cat)).join('');
+      document.getElementById('icons-extra').innerHTML = EXTRA.map((c) => iconCard(c.v1, c.cat) + iconCard(c.v2, c.cat)).join('');
+      document.getElementById('assign-rules').innerHTML = [...MAIN, ...EXTRA].map((c) => `
+        <tr>
+          <td><strong>${c.cat}</strong></td>
+          <td>${c.v1.label}<br><code>${c.v1.file}</code></td>
+          <td>${c.v1.when}</td>
+          <td>${c.v2.label}<br><code>${c.v2.file}</code></td>
+          <td>${c.v2.when}</td>
+        </tr>`).join('');
+    }
+
+    // ---------- Mode switch ----------
+    const modeToggle = document.getElementById('mode-toggle');
+    const modeBadge = document.getElementById('mode-badge');
+    const activeBgLabel = document.getElementById('active-bg-label');
+    const paletteModeLabel = document.getElementById('palette-mode-label');
+    const swatchesEl = document.getElementById('swatches');
+
+    function applyMode(mode) {
+      document.documentElement.setAttribute('data-mode', mode);
+      const p = PALETTES[mode];
+      modeToggle.textContent = mode === 'light' ? '☾ Modo oscuro' : '☀ Modo claro';
+      modeBadge.textContent = p.badge;
+      activeBgLabel.textContent = p.bgLabel;
+      paletteModeLabel.textContent = p.label;
+      swatchesEl.innerHTML = p.swatches.map(([role, token, hex]) => `
+        <div class="swatch">
+          <div class="swatch-color" style="background:${hex}"></div>
+          <div class="swatch-meta"><strong>${role}</strong><code>${token} · ${hex}</code></div>
+        </div>`).join('');
+    }
+
+    modeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
+      applyMode(next);
+    });
+
+    // ---------- Live animation ----------
+    const motionToggle = document.getElementById('motion-toggle');
+    const animPreview = document.getElementById('anim-preview');
+    const particleCount = document.getElementById('particle-count');
+    const particleCountVal = document.getElementById('particle-count-val');
+    const particleField = document.getElementById('particle-field');
+
+    function renderParticles(count) {
+      particleField.innerHTML = '';
+      for (let i = 0; i < count; i += 1) {
+        const particle = document.createElement('span');
+        particle.className = 'anim-particle';
+        const size = 3 + Math.random() * 5;
+        particle.style.left = (Math.random() * 100).toFixed(2) + '%';
+        particle.style.width = size.toFixed(1) + 'px';
+        particle.style.height = size.toFixed(1) + 'px';
+        particle.style.animationDuration = (4 + Math.random() * 4.5).toFixed(2) + 's';
+        particle.style.animationDelay = (-Math.random() * 8).toFixed(2) + 's';
+        particle.style.setProperty('--drift', (Math.random() * 90 - 45).toFixed(1) + 'px');
+        particleField.appendChild(particle);
+      }
+      particleCountVal.textContent = String(count);
+    }
+
+    particleCount.addEventListener('input', () => renderParticles(Number(particleCount.value)));
+
+    motionToggle.addEventListener('click', () => {
+      const next = animPreview.getAttribute('data-motion') === 'on' ? 'off' : 'on';
+      animPreview.setAttribute('data-motion', next);
+      motionToggle.textContent = 'Animado: ' + (next === 'on' ? 'ON' : 'OFF');
+    });
+
+    renderIcons();
+    applyMode('light');
+    renderParticles(Number(particleCount.value));
+  </script>
+</body>
+</html>

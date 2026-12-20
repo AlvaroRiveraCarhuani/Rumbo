@@ -77,6 +77,36 @@ export function useRumboData() {
     [withMutation],
   );
 
+  const addSubGoal = useCallback(
+    (goalId: string, title: string, parentIds?: readonly string[]) =>
+      withMutation(() => rumboApi.addSubGoal(goalId, title, parentIds)),
+    [withMutation],
+  );
+
+  const connectSubGoals = useCallback(
+    (goalId: string, fromId: string, toId: string) =>
+      withMutation(() => rumboApi.connectSubGoals(goalId, fromId, toId)),
+    [withMutation],
+  );
+
+  const disconnectSubGoals = useCallback(
+    (goalId: string, fromId: string, toId: string) =>
+      withMutation(() => rumboApi.disconnectSubGoals(goalId, fromId, toId)),
+    [withMutation],
+  );
+
+  const toggleSubGoal = useCallback(
+    (goalId: string, subGoalId: string) =>
+      withMutation(() => rumboApi.toggleSubGoal(goalId, subGoalId)),
+    [withMutation],
+  );
+
+  const removeSubGoal = useCallback(
+    (goalId: string, subGoalId: string) =>
+      withMutation(() => rumboApi.removeSubGoal(goalId, subGoalId)),
+    [withMutation],
+  );
+
   const createRelation = useCallback(
     (payload: CreateRelationPayload) => withMutation(() => rumboApi.createRelation(payload)),
     [withMutation],
@@ -196,6 +226,11 @@ export function useRumboData() {
     refresh,
     createGoal,
     updateGoalStatus,
+    addSubGoal,
+    connectSubGoals,
+    disconnectSubGoals,
+    toggleSubGoal,
+    removeSubGoal,
     createRelation,
     deleteRelation,
     recordCycle,

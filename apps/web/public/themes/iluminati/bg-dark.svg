@@ -1,0 +1,187 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="night" cx="50%" cy="46%" r="82%">
+      <stop offset="0%" stop-color="#0c1d16" />
+      <stop offset="55%" stop-color="#081510" />
+      <stop offset="100%" stop-color="#030a07" />
+    </radialGradient>
+    <radialGradient id="eyeGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#52e39a" stop-opacity="0.55" />
+      <stop offset="45%" stop-color="#2f9e68" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#2f9e68" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e6c35c" stop-opacity="0.4" />
+      <stop offset="100%" stop-color="#e6c35c" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="calmNight" cx="50%" cy="47%" r="54%">
+      <stop offset="0%" stop-color="#07130f" stop-opacity="0.56" />
+      <stop offset="70%" stop-color="#07130f" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#07130f" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="vignetteNight" cx="50%" cy="48%" r="74%">
+      <stop offset="48%" stop-color="#010604" stop-opacity="0" />
+      <stop offset="100%" stop-color="#010604" stop-opacity="0.78" />
+    </radialGradient>
+    <linearGradient id="emeraldInk" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7ff0b4" />
+      <stop offset="55%" stop-color="#3ba873" />
+      <stop offset="100%" stop-color="#1c5b3b" />
+    </linearGradient>
+    <linearGradient id="goldNight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f2d88a" />
+      <stop offset="55%" stop-color="#c9a14a" />
+      <stop offset="100%" stop-color="#8a6a26" />
+    </linearGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.1" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="4" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="2" result="b" />
+      <feMerge><feMergeNode in="b" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+
+    <pattern id="fineGrid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#2f6b4f" stroke-width="1" opacity="0.28" />
+      <circle cx="0" cy="0" r="2" fill="#5fd394" opacity="0.4" />
+    </pattern>
+    <pattern id="hatchNight" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path d="M0 0V6" stroke="#1c5b3b" stroke-width="1.4" opacity="0.7" />
+    </pattern>
+
+    <g id="tickRing">
+      <circle r="176" fill="none" stroke="url(#emeraldInk)" stroke-width="4" />
+      <circle r="158" fill="none" stroke="#5fd394" stroke-width="1.6" stroke-dasharray="3 8" opacity="0.8" />
+      <circle r="138" fill="none" stroke="#3ba873" stroke-width="2" opacity="0.7" />
+      <g stroke="#7ff0b4" stroke-width="1.8" opacity="0.6">
+        <path d="M0 -158V-176M44 -152L49 -169M85 -136L95 -152M124 -124L136 -134M152 -85L169 -95M158 -44L176 -49M176 0H158M158 44L176 49M152 85L169 95M124 124L136 134M85 136L95 152M44 152L49 169M0 158V176M-44 152L-49 169M-85 136L-95 152M-124 124L-136 134M-152 85L-169 95M-158 44L-176 49M-176 0H-158M-158 -44L-176 -49M-152 -85L-169 -95M-124 -124L-136 -134M-85 -136L-95 -152M-44 -152L-49 -169" />
+      </g>
+    </g>
+  </defs>
+
+  <!-- Deep secret-society night -->
+  <rect width="1600" height="900" fill="url(#night)" />
+
+  <!-- Faint tech/engraving grid along the edges -->
+  <rect width="1600" height="900" fill="url(#fineGrid)" opacity="0.55" />
+
+  <!-- Green glows -->
+  <ellipse cx="1360" cy="220" rx="420" ry="320" fill="url(#eyeGlow)" />
+  <ellipse cx="260" cy="720" rx="440" ry="300" fill="url(#eyeGlow)" opacity="0.6" />
+  <ellipse cx="820" cy="520" rx="420" ry="260" fill="url(#goldGlow)" opacity="0.35" />
+
+  <!-- ===== Great Eye in pyramid (top-right) ===== -->
+  <g transform="translate(1370 210)">
+    <use href="#tickRing" transform="rotate(15)" />
+    <path d="M0 -96L88 54H-88Z" fill="#0c2018" stroke="url(#emeraldInk)" stroke-width="4.5" stroke-linejoin="round" />
+    <path d="M0 -96L88 54H-88Z" fill="url(#hatchNight)" opacity="0.5" />
+    <!-- capstone -->
+    <path d="M0 -96L26 -54H-26Z" fill="#10291e" stroke="#7ff0b4" stroke-width="3" stroke-linejoin="round" />
+    <path d="M-11 -72c3.6-3.2 7.2-4.8 11-4.8s7.4 1.6 11 4.8c-3.6 3.2-7.4 4.8-11 4.8s-7.4-1.6-11-4.8z" fill="#eafff2" stroke="#0c2018" stroke-width="2" />
+    <circle cx="0" cy="-72" r="3.2" fill="#0c2018" />
+    <!-- radiant eye at center -->
+    <g filter="url(#glow)">
+      <ellipse cx="0" cy="10" rx="86" ry="46" fill="#0c2018" stroke="url(#emeraldInk)" stroke-width="4.5" />
+      <circle cx="0" cy="10" r="30" fill="none" stroke="#7ff0b4" stroke-width="3.2" />
+      <circle cx="0" cy="10" r="13" fill="#7ff0b4" />
+    </g>
+    <circle cx="-8" cy="3" r="3.6" fill="#eafff2" opacity="0.85" />
+    <!-- rays -->
+    <g stroke="#7ff0b4" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+      <path d="M-126 10H-150M126 10H150M-90 -44l-16 -16M90 -44l16 -16M-90 64l-16 16M90 64l16 16M0 -62V-82M0 82V102" />
+      <path d="M-52 -70l-10 -16M52 -70l10 -16M-126 38h-18M126 38h18" opacity="0.6" />
+    </g>
+  </g>
+
+  <!-- ===== Stepped pyramid (bottom-left) ===== -->
+  <g transform="translate(240 740)" filter="url(#softGlow)">
+    <path d="M0 -230L210 60H-210Z" fill="#0a1c14" stroke="url(#emeraldInk)" stroke-width="5" stroke-linejoin="round" />
+    <path d="M0 -230L210 60H-210Z" fill="url(#hatchNight)" opacity="0.6" />
+    <path d="M0 -230L58 -160H-58Z" fill="#10291e" stroke="#7ff0b4" stroke-width="3.4" stroke-linejoin="round" />
+    <path d="M-22 -191c7-6.4 14-9.6 22-9.6s15 3.2 22 9.6c-7 6.4-14 9.6-22 9.6s-15-3.2-22-9.6z" fill="#eafff2" stroke="#0c2018" stroke-width="2.4" />
+    <circle cx="0" cy="-191" r="6.4" fill="#0c2018" />
+    <g stroke="#3ba873" stroke-width="1.8" opacity="0.55">
+      <path d="M-34 -150H34M-64 -100H64M-98 -48H98" />
+      <path d="M-20 -128v-22M18 -128v-22M-46 -78v-24M44 -78v-24M-80 -24v-26M78 -24v-26" />
+    </g>
+    <!-- rays -->
+    <g stroke="#7ff0b4" stroke-width="2.2" stroke-linecap="round" opacity="0.65">
+      <path d="M0 -262V-288M-58 -244l-16 -18M58 -244l16 -18M-96 -200l-26 -8M96 -200l26 -8" />
+    </g>
+  </g>
+
+  <!-- ===== Dollar-style seal / orb (bottom-right) ===== -->
+  <g transform="translate(1400 730)">
+    <circle r="150" fill="none" stroke="url(#emeraldInk)" stroke-width="4" />
+    <circle r="132" fill="none" stroke="#c9a14a" stroke-width="2" stroke-dasharray="3 8" opacity="0.8" />
+    <circle r="112" fill="none" stroke="#3ba873" stroke-width="2.2" />
+    <path d="M0 -78L62 32H-62Z" fill="#0c2018" stroke="url(#emeraldInk)" stroke-width="3.6" stroke-linejoin="round" />
+    <path d="M0 -78L62 32H-62Z" fill="url(#hatchNight)" opacity="0.6" />
+    <path d="M-23 -26c7.4-7 15-10.5 23-10.5s15.6 3.5 23 10.5c-7.4 7-15 10.5-23 10.5s-15.6-3.5-23-10.5z" fill="#10291e" stroke="url(#emeraldInk)" stroke-width="2.6" />
+    <circle cx="0" cy="-26" r="7" fill="#7ff0b4" />
+    <g stroke="#c9a14a" stroke-width="2.4" stroke-linecap="round" opacity="0.8">
+      <path d="M0 -100V-118M-44 -88l-10 -14M44 -88l10 -14" />
+    </g>
+    <!-- laurel ticks -->
+    <g stroke="#3ba873" stroke-width="2" opacity="0.65">
+      <path d="M-128 0a128 128 0 0 0 30 80M128 0a128 128 0 0 1-30 80" />
+    </g>
+  </g>
+
+  <!-- ===== Rays sweeping the middle edges ===== -->
+  <g opacity="0.22" stroke="#5fd394" stroke-width="1.4">
+    <path d="M1370 210L0 0M1370 210L400 900M1370 210L1600 900M1370 210L0 500" fill="none" stroke-dasharray="4 12" />
+  </g>
+
+  <!-- Floating embers / glyph dots -->
+  <g fill="#7ff0b4">
+    <circle cx="640" cy="120" r="2.6" opacity="0.75" />
+    <circle cx="880" cy="180" r="2" opacity="0.6" />
+    <circle cx="1020" cy="80" r="2.4" opacity="0.7" />
+    <circle cx="540" cy="300" r="2" opacity="0.55" />
+    <circle cx="700" cy="640" r="2.4" opacity="0.6" />
+    <circle cx="980" cy="760" r="2.2" opacity="0.6" />
+    <circle cx="1200" cy="480" r="2" opacity="0.55" />
+    <circle cx="420" cy="160" r="2.2" opacity="0.6" />
+    <circle cx="1560" cy="500" r="2" opacity="0.5" />
+    <circle cx="90" cy="360" r="2.2" opacity="0.55" />
+  </g>
+  <g fill="#e6c35c">
+    <circle cx="760" cy="260" r="2.2" opacity="0.7" />
+    <circle cx="1100" cy="620" r="2.4" opacity="0.65" />
+    <circle cx="330" cy="440" r="2" opacity="0.6" />
+    <circle cx="620" cy="820" r="2.2" opacity="0.6" />
+  </g>
+
+  <!-- Engraved border -->
+  <rect x="12" y="12" width="1576" height="876" fill="none" stroke="#030806" stroke-width="14" opacity="0.95" />
+  <rect x="28" y="28" width="1544" height="844" fill="none" stroke="url(#emeraldInk)" stroke-width="3" />
+  <rect x="36" y="36" width="1528" height="30" fill="none" stroke="#3ba873" stroke-width="1.4" stroke-dasharray="2 8" opacity="0.7" />
+  <rect x="36" y="834" width="1528" height="30" fill="none" stroke="#3ba873" stroke-width="1.4" stroke-dasharray="2 8" opacity="0.7" />
+  <rect x="36" y="66" width="30" height="768" fill="none" stroke="#3ba873" stroke-width="1.4" stroke-dasharray="2 8" opacity="0.7" />
+  <rect x="1534" y="66" width="30" height="768" fill="none" stroke="#3ba873" stroke-width="1.4" stroke-dasharray="2 8" opacity="0.7" />
+  <rect x="80" y="80" width="1440" height="740" fill="none" stroke="#3ba873" stroke-width="2" opacity="0.8" />
+  <rect x="86" y="86" width="1428" height="728" fill="none" stroke="#c9a14a" stroke-width="1" opacity="0.45" />
+
+  <!-- Corner diamonds -->
+  <g fill="url(#goldNight)" stroke="#030806" stroke-width="1.4">
+    <path d="M80 66l14 14-14 14-14-14z" />
+    <path d="M1520 66l14 14-14 14-14-14z" />
+    <path d="M80 806l14 14-14 14-14-14z" />
+    <path d="M1520 806l14 14-14 14-14-14z" />
+  </g>
+
+  <!-- Calm central veil -->
+  <rect width="1600" height="900" fill="url(#calmNight)" />
+
+  <rect width="1600" height="900" filter="url(#grain)" />
+  <rect width="1600" height="900" fill="url(#vignetteNight)" />
+</svg>
