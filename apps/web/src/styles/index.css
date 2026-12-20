@@ -1,0 +1,57 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+@import "./tokens.css";
+
+@layer base {
+  body {
+    font-family: var(--font-body);
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+  }
+}
+
+.rumbo-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.rumbo-hero {
+  background-color: var(--bg-surface);
+  background-image:
+    radial-gradient(circle at 90% 12%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 46%),
+    radial-gradient(circle at 8% 92%, color-mix(in srgb, var(--primary) 15%, transparent), transparent 50%);
+  border: 1px solid var(--border-default);
+  border-radius: calc(var(--radius-card) + 4px);
+  box-shadow: var(--shadow-card);
+}
+
+.rumbo-input {
+  width: 100%;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-default);
+  border-radius: var(--radius-control);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.9375rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.rumbo-input:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 18%, transparent);
+}
+
+.react-flow__controls button {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border-bottom-color: var(--border-default);
+}
