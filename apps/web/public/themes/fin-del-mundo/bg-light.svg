@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b3a084"/>
+      <stop offset="28%" stop-color="#d4bd97"/>
+      <stop offset="56%" stop-color="#e8ca94"/>
+      <stop offset="76%" stop-color="#e6ae6c"/>
+      <stop offset="100%" stop-color="#c2915f"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe8b0" stop-opacity="0.85"/>
+      <stop offset="38%" stop-color="#f7c072" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#f7c072" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunDisc" cx="42%" cy="40%" r="68%">
+      <stop offset="0%" stop-color="#fff6d8"/>
+      <stop offset="58%" stop-color="#f8d693"/>
+      <stop offset="100%" stop-color="#eeb463"/>
+    </radialGradient>
+    <linearGradient id="groundDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#b89a74"/>
+      <stop offset="55%" stop-color="#a1835f"/>
+      <stop offset="100%" stop-color="#7c6347"/>
+    </linearGradient>
+    <radialGradient id="calmDay" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#ecdfc6" stop-opacity="0.56"/>
+      <stop offset="66%" stop-color="#ecdfc6" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#ecdfc6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteDay" cx="50%" cy="48%" r="74%">
+      <stop offset="46%" stop-color="#3a2a1c" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#3a2a1c" stop-opacity="0.52"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.1"/></feComponentTransfer>
+    </filter>
+  </defs>
+
+  <!-- Dusty apocalyptic daylight sky -->
+  <rect width="1600" height="900" fill="url(#daySky)"/>
+
+  <!-- Pale sun (anchor for live halo) at (330 240) r 96 -->
+  <g transform="translate(330 240)">
+    <circle r="330" fill="url(#sunGlow)"/>
+    <circle r="96" fill="url(#sunDisc)"/>
+    <circle r="84" fill="none" stroke="#fff3cf" stroke-width="1.6" opacity="0.45"/>
+  </g>
+
+  <!-- Smoke haze bands near the horizon -->
+  <g fill="#c6ab84" opacity="0.42">
+    <ellipse cx="300" cy="470" rx="360" ry="16"/>
+    <ellipse cx="1220" cy="440" rx="420" ry="18"/>
+    <ellipse cx="760" cy="520" rx="460" ry="14"/>
+  </g>
+  <g fill="#8a7257" opacity="0.26">
+    <ellipse cx="240" cy="430" rx="220" ry="10"/>
+    <ellipse cx="1340" cy="400" rx="240" ry="12"/>
+  </g>
+
+  <!-- Far skyline (hazy, distant) -->
+  <g fill="#a98f6d">
+    <path d="M0 650V500h30v-24h22v72h26v-116l20 8v92h24v42h24v-86l22 10v124h26v-58h24v-82l24 8v132h34v-44h30v-58l16 12v90h58v-34h46v30h48v40Z"/>
+    <path d="M1060 650v-52h34v-92l18-24 20 22v64h28v-130l28-14v130h30v42h32v-88l26-10v122h34v-80l22-12v70h28v-122l28-10v164h38v-76l26-12v88h40v-104l28-8v66h44v-70l22-10v76h40v60Z"/>
+  </g>
+  <!-- Mid-distance ruins -->
+  <g fill="#8e7659">
+    <path d="M0 660v-62h26v-38h20v66h28v-78h18v54h30v58h34v-64h22v92h48v-38h42v-46h26v84h50v-44h40v70Z"/>
+    <path d="M1118 660v-50h26v-76l16-14v90h22v40h34v-58h22v-64l18 8v114h32v-56h28v-46l20 10v92h34v-68h26v54h40v-82l22-8v90h36v-52h30v-64l24 12v104h40v-46h44v60Z"/>
+  </g>
+
+  <!-- Smoldering base of the smoke column (right, anchor for live smoke) -->
+  <g>
+    <ellipse cx="1240" cy="642" rx="80" ry="24" fill="#8d765b"/>
+    <path d="M1210 640l34-16 30 10-14 18-42 4Z" fill="#6d5743"/>
+    <ellipse cx="1240" cy="622" rx="36" ry="11" fill="#6c5542" opacity="0.7"/>
+  </g>
+
+  <!-- Collapsed concrete slab leaning (right border, static) -->
+  <g transform="translate(1552 652) rotate(14)">
+    <rect x="-46" y="-150" width="92" height="150" fill="#7d6750"/>
+    <rect x="-30" y="-124" width="14" height="18" fill="#d9c3a0" opacity="0.55"/>
+    <rect x="8" y="-118" width="14" height="18" fill="#d9c3a0" opacity="0.5"/>
+    <rect x="-24" y="-70" width="14" height="18" fill="#d9c3a0" opacity="0.4"/>
+  </g>
+
+  <!-- Ground -->
+  <path d="M0 706C160 690 320 700 480 712c220 16 420 4 620-6 200-10 360-2 500-8V900H0Z" fill="url(#groundDay)"/>
+  <path d="M0 792c220-16 420 10 640 4 220-6 420-22 620-12 140 6 240 10 340 4V900H0Z" fill="#8f7455" opacity="0.55"/>
+  <!-- Cracks -->
+  <g fill="none" stroke="#6c5540" stroke-width="2" stroke-linecap="round" opacity="0.55">
+    <path d="M560 742l34 16-22 18 30 14"/>
+    <path d="M980 728l-30 20 26 12-18 22"/>
+    <path d="M300 712l18 22-14 16"/>
+    <path d="M1260 752l26 14-12 20"/>
+    <path d="M760 836l40-12 36 8"/>
+  </g>
+  <!-- Debris chunks -->
+  <g fill="#6d5743">
+    <path d="M540 700l26-14 22 10-6 16-30 6Z"/>
+    <path d="M1002 704l30-18 20 14-8 14-28 4Z"/>
+    <path d="M688 862l34-14 26 12-10 18-38 4Z"/>
+    <path d="M920 870l30-12 22 10-8 14-34 4Z"/>
+    <path d="M470 760l18-8 14 8-6 10-20 2Z"/>
+  </g>
+
+  <!-- Leaning utility pole (left border) with hanging wires -->
+  <g stroke="#4f3d2f" stroke-linecap="round" fill="none">
+    <path d="M112 834 62 372" stroke-width="7"/>
+    <path d="M30 444 100 430" stroke-width="4"/>
+    <path d="M46 496 108 480" stroke-width="4"/>
+    <path d="M30 444C0 470 6 520-14 548" stroke-width="1.4" opacity="0.8"/>
+    <path d="M100 430c44 42 36 96 70 128" stroke-width="1.4" opacity="0.8"/>
+    <path d="M46 496c-22 22-18 56-40 74" stroke-width="1.2" opacity="0.7"/>
+  </g>
+  <g fill="#3c2e23">
+    <rect x="26" y="440" width="10" height="10" rx="2"/>
+    <rect x="94" y="426" width="10" height="10" rx="2"/>
+  </g>
+
+  <!-- Burn barrel (smoldering, no flame: live flame sits above in the scene) bottom-left anchor -->
+  <g>
+    <path d="M118 760l40-18 34 10-12 20-52 6Z" fill="#6a5542"/>
+    <path d="M170 792l32-12 26 12-20 12-34 2Z" fill="#5a4737"/>
+    <rect x="202" y="700" width="56" height="74" rx="5" fill="#6b4a38"/>
+    <rect x="202" y="716" width="56" height="6" fill="#8a5e45"/>
+    <rect x="202" y="752" width="56" height="6" fill="#8a5e45"/>
+    <rect x="214" y="728" width="8" height="18" rx="3" fill="#4b3327"/>
+    <rect x="238" y="728" width="8" height="18" rx="3" fill="#4b3327"/>
+    <ellipse cx="230" cy="700" rx="28" ry="8" fill="#2f231c"/>
+    <ellipse cx="230" cy="701" rx="18" ry="4.5" fill="#8a3a1c" opacity="0.75"/>
+  </g>
+
+  <!-- Wrecked car (bottom-right corner, static) -->
+  <g>
+    <path d="M1338 852l10-36c6-22 28-34 58-36l42-2c28 4 50 18 68 36l22 6c12 4 16 16 16 32Z" fill="#6c5846"/>
+    <path d="M1408 790l36-2c22 4 40 14 54 28l-96 2Z" fill="#3d3128"/>
+    <path d="M1396 790l6 28-4 26 10 8 6-62Z" fill="#3d3128"/>
+    <path d="M1456 790l-4 28h64c-16-16-34-26-60-28Z" fill="#3d3128"/>
+    <circle cx="1392" cy="852" r="22" fill="#2c241e"/>
+    <circle cx="1392" cy="852" r="9" fill="#6c5846"/>
+    <circle cx="1508" cy="852" r="22" fill="#2c241e"/>
+    <circle cx="1508" cy="852" r="9" fill="#6c5846"/>
+    <rect x="1432" y="828" width="14" height="10" rx="3" fill="#e8d3ae" opacity="0.55"/>
+    <path d="M1560 862l26-12 18 12v22l-44 4Z" fill="#5a4737"/>
+  </g>
+
+  <rect width="1600" height="900" fill="url(#calmDay)"/>
+  <rect width="1600" height="900" fill="url(#vignetteDay)"/>
+  <rect width="1600" height="900" filter="url(#grain)" opacity="0.6"/>
+</svg>

@@ -171,7 +171,7 @@ export function ThemesGallery({ packs, activePackId, onSelect, onClose }: Themes
                           color: 'var(--text-secondary)',
                         }}
                       >
-                        {item.colorScheme === 'dark' ? 'Oscuro' : 'Claro'}
+                        {item.colorScheme === 'dark' ? 'Oscuro' : item.night ? 'Claro · Oscuro' : 'Claro'}
                       </span>
                     </div>
                     <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>

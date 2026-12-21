@@ -1,0 +1,151 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#130809"/>
+      <stop offset="30%" stop-color="#2a0d0a"/>
+      <stop offset="58%" stop-color="#57170e"/>
+      <stop offset="78%" stop-color="#802310"/>
+      <stop offset="100%" stop-color="#280b0a"/>
+    </linearGradient>
+    <radialGradient id="fireGlowLeft" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffa244" stop-opacity="0.7"/>
+      <stop offset="36%" stop-color="#e0551c" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#e0551c" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="fireGlowRight" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8a34" stop-opacity="0.5"/>
+      <stop offset="48%" stop-color="#c43a14" stop-opacity="0.2"/>
+      <stop offset="100%" stop-color="#c43a14" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="groundNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a110d"/>
+      <stop offset="55%" stop-color="#1c0b0a"/>
+      <stop offset="100%" stop-color="#0c0606"/>
+    </linearGradient>
+    <radialGradient id="calmNight" cx="50%" cy="48%" r="54%">
+      <stop offset="0%" stop-color="#120a09" stop-opacity="0.6"/>
+      <stop offset="68%" stop-color="#120a09" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#120a09" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteNight" cx="50%" cy="48%" r="74%">
+      <stop offset="46%" stop-color="#050202" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#050202" stop-opacity="0.78"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.12"/></feComponentTransfer>
+    </filter>
+    <filter id="softGlow">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <!-- Burning night sky -->
+  <rect width="1600" height="900" fill="url(#nightSky)"/>
+
+  <!-- Horizon fire glows (left anchor glows behind the live ring at 132,248 scene) -->
+  <ellipse cx="330" cy="630" rx="430" ry="300" fill="url(#fireGlowLeft)"/>
+  <ellipse cx="1260" cy="620" rx="360" ry="240" fill="url(#fireGlowRight)"/>
+
+  <!-- Heavy smoke clouds -->
+  <g fill="#150808" opacity="0.62">
+    <ellipse cx="300" cy="110" rx="420" ry="72"/>
+    <ellipse cx="1140" cy="86" rx="500" ry="84"/>
+    <ellipse cx="760" cy="196" rx="340" ry="54"/>
+    <ellipse cx="120" cy="270" rx="220" ry="44"/>
+    <ellipse cx="1480" cy="240" rx="260" ry="52"/>
+  </g>
+  <g fill="#6a2114" opacity="0.2">
+    <ellipse cx="900" cy="330" rx="420" ry="30"/>
+    <ellipse cx="360" cy="380" rx="300" ry="24"/>
+  </g>
+
+  <!-- Far skyline (backlit by the fires) -->
+  <g fill="#4a1811">
+    <path d="M0 650V510h38v-40h26v70h30v-110l22 10v96h26v36h26v-70l24 8v108h30v-46h26v-86l24 10v122h36v-40h32v-50l18 10v80h44v-30h40v30h40v44Z"/>
+    <path d="M1060 650v-50h36v-96l20-26 22 24v62h28v-128l30-16v134h30v44h34v-86l26-12v124h34v-80l24-12v72h28v-120l30-12v162h38v-74l28-12v86h42v-108l28-8v68h46v-74l24-10v80h44v64Z"/>
+  </g>
+
+  <!-- Ruined skyline silhouettes -->
+  <g fill="#0c0606">
+    <path d="M1000 700v-96h30v-84l22-18v78h28v-158l18-22v72h14v-142l28-20v112h20v138h40v-90l26-20v90h34v-40h40v40l24-150 22-20V330l22 20v112h46v-70l30-20v130h50v-220l24-20v162h26v-62l28-20v182h52v80Z"/>
+    <path d="M0 700v-98h24v-60l24-20v90h26v-50l22 0v80h34v-20h50v98Z"/>
+    <path d="M300 700v-40h40v-24h36v22h44v42Z"/>
+    <path d="M430 700v-34h46v-18h48v22h42v30Z"/>
+  </g>
+  <!-- Glowing fire-lit windows in the ruins -->
+  <g fill="#ff9a3e" filter="url(#softGlow)">
+    <rect x="1122" y="468" width="7" height="14" rx="2"/>
+    <rect x="1146" y="352" width="7" height="12" rx="2" opacity="0.85"/>
+    <rect x="1330" y="470" width="7" height="16" rx="2"/>
+    <rect x="1398" y="600" width="7" height="12" rx="2" opacity="0.8"/>
+    <rect x="1478" y="430" width="7" height="14" rx="2"/>
+    <rect x="1530" y="480" width="7" height="12" rx="2" opacity="0.8"/>
+    <rect x="1268" y="558" width="7" height="10" rx="2" opacity="0.75"/>
+  </g>
+  <!-- Small distant blazes at horizon -->
+  <g fill="#ffb24a" filter="url(#softGlow)">
+    <path d="M462 668c10-18 14-26 22-34 4 10 12 8 16 22 4 8 0 14-18 14-16 0-24-2-20-2Z" opacity="0.9"/>
+    <path d="M1150 660c8-16 12-22 20-30 4 10 10 8 14 20 4 8 0 12-16 12-14 0-22-2-18-2Z" opacity="0.85"/>
+  </g>
+
+  <!-- Ground -->
+  <path d="M0 706C160 690 320 700 480 712c220 16 420 4 620-6 200-10 360-2 500-8V900H0Z" fill="url(#groundNight)"/>
+  <g fill="none" stroke="#6b2413" stroke-width="2" stroke-linecap="round" opacity="0.55">
+    <path d="M560 742l34 16-22 18 30 14"/>
+    <path d="M980 728l-30 20 26 12-18 22"/>
+    <path d="M300 712l18 22-14 16"/>
+    <path d="M760 836l40-12 36 8"/>
+  </g>
+  <g fill="#160a09">
+    <path d="M540 700l26-14 22 10-6 16-30 6Z"/>
+    <path d="M1002 704l30-18 20 14-8 14-28 4Z"/>
+    <path d="M688 862l34-14 26 12-10 18-38 4Z"/>
+    <path d="M470 760l18-8 14 8-6 10-20 2Z"/>
+  </g>
+
+  <!-- Leaning utility pole silhouette -->
+  <g stroke="#0a0505" stroke-linecap="round" fill="none">
+    <path d="M112 834 62 372" stroke-width="7"/>
+    <path d="M30 444 100 430" stroke-width="4"/>
+    <path d="M46 496 108 480" stroke-width="4"/>
+    <path d="M30 444C0 470 6 520-14 548" stroke-width="1.4" opacity="0.9"/>
+    <path d="M100 430c44 42 36 96 70 128" stroke-width="1.4" opacity="0.9"/>
+  </g>
+
+  <!-- Burn barrel (dark, unlit: live flames sit above it in the scene) bottom-left anchor -->
+  <g>
+    <path d="M118 760l40-18 34 10-12 20-52 6Z" fill="#140a09"/>
+    <path d="M170 792l32-12 26 12-20 12-34 2Z" fill="#100807"/>
+    <rect x="202" y="700" width="56" height="74" rx="5" fill="#1c0e0b"/>
+    <rect x="202" y="716" width="56" height="6" fill="#5a2513"/>
+    <rect x="202" y="752" width="56" height="6" fill="#5a2513"/>
+    <ellipse cx="230" cy="700" rx="28" ry="8" fill="#0c0606"/>
+    <ellipse cx="230" cy="701" rx="18" ry="4.5" fill="#e0641f" opacity="0.85"/>
+  </g>
+
+  <!-- Smoldering base of the smoke column (right, anchor for live smoke) -->
+  <g>
+    <ellipse cx="1240" cy="626" rx="84" ry="28" fill="#0c0606"/>
+    <ellipse cx="1240" cy="612" rx="52" ry="16" fill="#7a2a12" opacity="0.45"/>
+    <path d="M1210 640l34-16 30 10-14 18-42 4Z" fill="#100807"/>
+  </g>
+
+  <!-- Wrecked car silhouette -->
+  <g>
+    <path d="M1338 852l10-36c6-22 28-34 58-36l42-2c28 4 50 18 68 36l22 6c12 4 16 16 16 32Z" fill="#0d0707"/>
+    <path d="M1408 790l36-2c22 4 40 14 54 28l-96 2Z" fill="#2a110d"/>
+    <path d="M1396 790l6 28-4 26 10 8 6-62Z" fill="#1a0b09"/>
+    <circle cx="1392" cy="852" r="22" fill="#070404"/>
+    <circle cx="1392" cy="852" r="9" fill="#1c0e0b"/>
+    <circle cx="1508" cy="852" r="22" fill="#070404"/>
+    <circle cx="1508" cy="852" r="9" fill="#1c0e0b"/>
+    <path d="M1432 828h14v10h-14Z" fill="#ff9a3e" opacity="0.6"/>
+  </g>
+
+  <rect width="1600" height="900" fill="url(#calmNight)"/>
+  <rect width="1600" height="900" fill="url(#vignetteNight)"/>
+  <rect width="1600" height="900" filter="url(#grain)" opacity="0.6"/>
+</svg>

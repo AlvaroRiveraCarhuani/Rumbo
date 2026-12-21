@@ -23,6 +23,16 @@ export interface ThemeIconSet {
   readonly resolveGoalIcon: (goal: Goal) => IconComponent;
 }
 
+export interface ThemeModeVariant {
+  readonly colorScheme: 'light' | 'dark';
+  readonly previewSwatches: readonly [string, string, string];
+  readonly tokens: Readonly<Record<string, string>>;
+  readonly background: ThemeBackgroundConfig;
+  readonly animations: ThemeAnimationConfig;
+  readonly tileClassName: string;
+  readonly tierBadgeClassName: string;
+}
+
 export interface ThemePack {
   readonly id: string;
   readonly name: string;
@@ -36,4 +46,5 @@ export interface ThemePack {
   readonly animations: ThemeAnimationConfig;
   readonly tileClassName: string;
   readonly tierBadgeClassName: string;
+  readonly night?: ThemeModeVariant;
 }
