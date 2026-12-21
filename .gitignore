@@ -9,3 +9,5 @@ coverage/
 .env
 .env.*
 .freebuff/
+docs/observaciones/imagenes/
+apps/api/uploads/
