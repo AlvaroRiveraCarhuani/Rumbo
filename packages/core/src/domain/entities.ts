@@ -3,6 +3,82 @@ export type SubGoalId = string;
 export type RelationId = string;
 export type TagId = string;
 export type CycleLogId = string;
+export type PlanTemplateId = string;
+export type PlanBlockId = string;
+export type GoalResourceId = string;
+
+export type Weekday = 'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun';
+export type PlanSlotDay = Weekday | 'flexible';
+
+export const WEEKDAYS: readonly Weekday[] = [
+  'mon',
+  'tue',
+  'wed',
+  'thu',
+  'fri',
+  'sat',
+  'sun',
+];
+
+export interface PlanBlock {
+  readonly id: PlanBlockId;
+  readonly day: PlanSlotDay;
+  readonly time?: string;
+  readonly title: string;
+  readonly items: readonly string[];
+}
+
+export interface PlanTemplate {
+  readonly id: PlanTemplateId;
+  readonly name: string;
+  readonly activeDays: readonly PlanSlotDay[];
+  readonly blocks: readonly PlanBlock[];
+}
+
+export type PlanRotationMode = 'sequential' | 'manual';
+
+export interface GoalPlanConfig {
+  readonly rotationMode: PlanRotationMode;
+  readonly rotationAnchorPeriod?: string;
+  readonly activeTemplateId?: PlanTemplateId;
+  readonly templates: readonly PlanTemplate[];
+}
+
+export interface CyclePlanState {
+  readonly goalId: GoalId;
+  readonly period: string;
+  readonly templateIdOverride?: PlanTemplateId;
+  readonly customActiveDays?: readonly PlanSlotDay[];
+  readonly customBlocks?: readonly PlanBlock[];
+  readonly completedBlockIds: readonly PlanBlockId[];
+}
+
+export interface ResolvedPeriodPlan {
+  readonly goalId: GoalId;
+  readonly period: string;
+  readonly resolvedTemplateId?: PlanTemplateId;
+  readonly resolvedTemplateName?: string;
+  readonly activeDays: readonly PlanSlotDay[];
+  readonly blocks: readonly PlanBlock[];
+  readonly completedBlockIds: readonly PlanBlockId[];
+  readonly isCustomizedForPeriod: boolean;
+  readonly isTemplateOverridden: boolean;
+}
+
+export type GoalResourceKind = 'note' | 'link' | 'image';
+
+export interface GoalResource {
+  readonly id: GoalResourceId;
+  readonly goalId: GoalId;
+  readonly blockId?: PlanBlockId;
+  readonly kind: GoalResourceKind;
+  readonly title: string;
+  readonly content?: string;
+  readonly url?: string;
+  readonly storagePath?: string;
+  readonly mimeType?: string;
+  readonly createdAt: string;
+}
 
 export type RecurringStatus = 'blocked' | 'active' | 'at_risk' | 'paused';
 export type FiniteStatus = RecurringStatus | 'completed';
@@ -53,6 +129,7 @@ interface GoalBase {
   readonly title: string;
   readonly tagIds: readonly TagId[];
   readonly subGoals: readonly SubGoal[];
+  readonly plan?: GoalPlanConfig;
   readonly clarity?: string;
   readonly commitmentWhy?: string;
   readonly ifThenPlan?: string;

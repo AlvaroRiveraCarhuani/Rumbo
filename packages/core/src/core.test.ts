@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CADENCE_PRESETS,
   InMemoryRumboRepository,
+  addGoalResource,
   addGoalSubGoal,
   addRelation,
   buildGoal,
@@ -11,12 +12,21 @@ import {
   createGoal,
   disconnectGoalSubGoals,
   getFocusGoals,
+  getGoalPeriodPlan,
   getGraphSnapshot,
+  getPeriodSchedule,
   normalizeCadence,
+  parseIsoWeekPeriod,
   recordCycle,
   recordGoalCycle,
+  removeGoalResource,
   removeGoalSubGoal,
+  saveGoalPlan,
+  toggleGoalPeriodBlock,
   toggleGoalSubGoal,
+  updateGoalDetails,
+  updateGoalPeriodPlan,
+  updateGoalResource,
   updateGoalStatus,
   type Goal,
   type Relation,
@@ -404,5 +414,259 @@ describe('Application: Use cases via InMemoryRumboRepository', () => {
     if (removed.ok) {
       expect(removed.value.subGoals.find((s) => s.id === 'sg-protein')?.parentIds).toEqual([]);
     }
+  });
+
+  it('updates goal details, deduplicates tags, clears nullable text fields, and rejects empty title', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'exercise',
+      kind: 'recurring',
+      title: 'Ejercicio',
+      cadence: 'weekly',
+    });
+
+    const updated = await updateGoalDetails(repo, 'exercise', {
+      tagIds: ['tag-health', 'tag-health'],
+      commitmentWhy: '  Más energía diaria  ',
+      ifThenPlan: 'Pasarlo al día siguiente\nHacer media rutina',
+    });
+    expect(updated.ok).toBe(true);
+    if (updated.ok) {
+      expect(updated.value.tagIds).toEqual(['tag-health']);
+      expect(updated.value.commitmentWhy).toBe('Más energía diaria');
+      expect(updated.value.ifThenPlan).toBe('Pasarlo al día siguiente\nHacer media rutina');
+    }
+
+    const cleared = await updateGoalDetails(repo, 'exercise', { ifThenPlan: null });
+    expect(cleared.ok).toBe(true);
+    if (cleared.ok) {
+      expect(cleared.value.ifThenPlan).toBeUndefined();
+    }
+
+    const emptyTitle = await updateGoalDetails(repo, 'exercise', { title: '   ' });
+    expect(emptyTitle.ok).toBe(false);
+  });
+});
+
+describe('Domain & Application: Rotating weekly plans, cycle overrides, and resources', () => {
+  it('rotates templates 1 -> 2 -> 1 -> 2 sequentially across 53-week ISO year boundaries', async () => {
+    // 2026 has 53 ISO weeks: 2026-W52 -> 2026-W53 -> 2027-W01 -> 2027-W02
+    expect(parseIsoWeekPeriod('2026-W53')).toBeDefined();
+    expect(parseIsoWeekPeriod('2025-W53')).toBeUndefined();
+    expect(parseIsoWeekPeriod('2026-W00')).toBeUndefined();
+
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'cook',
+      kind: 'recurring',
+      title: 'Cocinar',
+      cadence: 'weekly',
+    });
+
+    const saved = await saveGoalPlan(repo, 'cook', {
+      rotationMode: 'sequential',
+      rotationAnchorPeriod: '2026-W52',
+      templates: [
+        {
+          id: 'menu-1',
+          name: 'Menú 1',
+          activeDays: ['mon', 'tue', 'wed'],
+          blocks: [
+            {
+              id: 'b-mon-1',
+              day: 'mon',
+              time: '13:00',
+              title: 'Almuerzo',
+              items: ['Pollo al horno', 'Arroz'],
+            },
+          ],
+        },
+        {
+          id: 'menu-2',
+          name: 'Menú 2',
+          activeDays: ['mon', 'wed'],
+          blocks: [
+            {
+              id: 'b-mon-2',
+              day: 'mon',
+              time: '13:00',
+              title: 'Almuerzo',
+              items: ['Lentejas'],
+            },
+          ],
+        },
+      ],
+    });
+    expect(saved.ok).toBe(true);
+
+    const w52 = await getGoalPeriodPlan(repo, 'cook', '2026-W52');
+    const w53 = await getGoalPeriodPlan(repo, 'cook', '2026-W53');
+    const w01 = await getGoalPeriodPlan(repo, 'cook', '2027-W01');
+    const w02 = await getGoalPeriodPlan(repo, 'cook', '2027-W02');
+
+    expect(w52.ok && w52.value.resolvedTemplateId).toBe('menu-1');
+    expect(w53.ok && w53.value.resolvedTemplateId).toBe('menu-2');
+    expect(w01.ok && w01.value.resolvedTemplateId).toBe('menu-1');
+    expect(w02.ok && w02.value.resolvedTemplateId).toBe('menu-2');
+  });
+
+  it('supports manual rotation, per-week overrides, template reset, and non-punitive block toggles', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'cook',
+      kind: 'recurring',
+      title: 'Cocinar',
+      cadence: 'weekly',
+    });
+
+    await saveGoalPlan(repo, 'cook', {
+      rotationMode: 'manual',
+      activeTemplateId: 'menu-1',
+      templates: [
+        {
+          id: 'menu-1',
+          name: 'Menú 1',
+          activeDays: ['mon', 'tue', 'wed'],
+          blocks: [
+            { id: 'b1', day: 'mon', time: '13:00', title: 'Almuerzo', items: ['Pollo'] },
+            { id: 'b2', day: 'wed', time: '13:00', title: 'Almuerzo', items: ['Pescado'] },
+          ],
+        },
+        {
+          id: 'plan-b',
+          name: 'Semana rápida',
+          activeDays: ['flexible'],
+          blocks: [
+            { id: 'bf', day: 'flexible', title: 'Viandas simples', items: ['Ensalada'] },
+          ],
+        },
+      ],
+    });
+
+    // Override template just for 2026-W51
+    const overridden = await updateGoalPeriodPlan(repo, 'cook', '2026-W51', {
+      templateIdOverride: 'plan-b',
+    });
+    expect(overridden.ok).toBe(true);
+    if (overridden.ok) {
+      expect(overridden.value.resolvedTemplateId).toBe('plan-b');
+      expect(overridden.value.isTemplateOverridden).toBe(true);
+    }
+
+    // Next week keeps manual activeTemplateId ('menu-1')
+    const nextWeek = await getGoalPeriodPlan(repo, 'cook', '2026-W52');
+    expect(nextWeek.ok && nextWeek.value.resolvedTemplateId).toBe('menu-1');
+    expect(nextWeek.ok && nextWeek.value.isTemplateOverridden).toBe(false);
+
+    // Customize blocks only for 2026-W52 and toggle completion without affecting goal.status
+    const customized = await updateGoalPeriodPlan(repo, 'cook', '2026-W52', {
+      customActiveDays: ['mon'],
+      customBlocks: [
+        { id: 'b1', day: 'mon', time: '13:30', title: 'Almuerzo', items: ['Pasta'] },
+      ],
+    });
+    expect(customized.ok && customized.value.isCustomizedForPeriod).toBe(true);
+
+    const toggledOn = await toggleGoalPeriodBlock(repo, 'cook', '2026-W52', 'b1');
+    expect(toggledOn.ok && toggledOn.value.completedBlockIds).toEqual(['b1']);
+
+    const toggledOff = await toggleGoalPeriodBlock(repo, 'cook', '2026-W52', 'b1');
+    expect(toggledOff.ok && toggledOff.value.completedBlockIds).toEqual([]);
+
+    const goalAfter = await repo.findGoalById('cook');
+    expect(goalAfter?.status).toBe('active');
+
+    // Reset 2026-W52 back to base template
+    const reset = await updateGoalPeriodPlan(repo, 'cook', '2026-W52', {
+      resetToTemplate: true,
+    });
+    expect(reset.ok && reset.value.isCustomizedForPeriod).toBe(false);
+    expect(reset.ok && reset.value.blocks).toHaveLength(2);
+  });
+
+  it('aggregates daily/weekly schedule only for active and at_risk goals', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'cook',
+      kind: 'recurring',
+      title: 'Cocinar',
+      cadence: 'weekly',
+    });
+    await createGoal(repo, {
+      id: 'paused-goal',
+      kind: 'recurring',
+      title: 'Leer',
+      cadence: 'weekly',
+      status: 'paused',
+    });
+    await saveGoalPlan(repo, 'cook', {
+      rotationMode: 'sequential',
+      templates: [
+        {
+          id: 't1',
+          name: 'Base',
+          activeDays: ['mon'],
+          blocks: [{ id: 'b1', day: 'mon', title: 'Almuerzo', items: ['Pollo'] }],
+        },
+      ],
+    });
+    await addGoalResource(repo, {
+      id: 'res-1',
+      goalId: 'cook',
+      blockId: 'b1',
+      kind: 'note',
+      title: 'Tips de cocción',
+      content: 'Marinar 30 min',
+    });
+
+    const schedule = await getPeriodSchedule(repo, '2026-W52');
+    expect(schedule.ok).toBe(true);
+    if (schedule.ok) {
+      expect(schedule.value.entries.map((e) => e.goal.id)).toEqual(['cook']);
+      expect(schedule.value.entries[0]?.plan.blocks).toHaveLength(1);
+      expect(schedule.value.entries[0]?.resources).toHaveLength(1);
+    }
+  });
+
+  it('validates and manages goal resources (note, link, image)', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'exercise',
+      kind: 'recurring',
+      title: 'Ejercicio',
+      cadence: 'weekly',
+    });
+
+    const badLink = await addGoalResource(repo, {
+      id: 'r-bad',
+      goalId: 'exercise',
+      kind: 'link',
+      title: 'Video',
+      url: 'javascript:alert(1)',
+    });
+    expect(badLink.ok).toBe(false);
+
+    const goodLink = await addGoalResource(repo, {
+      id: 'r-yt',
+      goalId: 'exercise',
+      kind: 'link',
+      title: 'Técnica de sentadilla',
+      url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    });
+    expect(goodLink.ok).toBe(true);
+
+    const updated = await updateGoalResource(repo, 'exercise', 'r-yt', {
+      blockId: 'mon-block',
+      content: 'Revisar postura',
+    });
+    expect(updated.ok && updated.value.blockId).toBe('mon-block');
+
+    const detached = await updateGoalResource(repo, 'exercise', 'r-yt', {
+      blockId: null,
+    });
+    expect(detached.ok && detached.value.blockId).toBeUndefined();
+
+    const removed = await removeGoalResource(repo, 'exercise', 'r-yt');
+    expect(removed.ok && removed.value.id).toBe('r-yt');
   });
 });

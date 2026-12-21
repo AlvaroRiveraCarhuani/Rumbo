@@ -1,7 +1,10 @@
 import type {
   CycleLog,
+  CyclePlanState,
   Goal,
   GoalId,
+  GoalResource,
+  GoalResourceId,
   Relation,
   RelationId,
   Tag,
@@ -25,4 +28,17 @@ export interface RumboRepository {
 
   listTags(): Promise<readonly Tag[]>;
   saveTag(tag: Tag): Promise<void>;
+
+  findCyclePlanState(
+    goalId: GoalId,
+    period: string,
+  ): Promise<CyclePlanState | undefined>;
+  listCyclePlanStates(period: string): Promise<readonly CyclePlanState[]>;
+  saveCyclePlanState(state: CyclePlanState): Promise<void>;
+  deleteCyclePlanState(goalId: GoalId, period: string): Promise<void>;
+
+  listGoalResources(goalId?: GoalId): Promise<readonly GoalResource[]>;
+  findGoalResourceById(id: GoalResourceId): Promise<GoalResource | undefined>;
+  saveGoalResource(resource: GoalResource): Promise<void>;
+  deleteGoalResource(id: GoalResourceId): Promise<void>;
 }
