@@ -98,13 +98,161 @@
   );
 }
 
-/* Separable Motion Layer: disabled cleanly when data-motion="off" */
-[data-motion="on"] .tech-tile {
-  transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.2s ease, border-color 0.18s ease;
+.tile-astral {
+  background-image: linear-gradient(
+    180deg,
+    rgba(250, 247, 239, 0.97) 0%,
+    rgba(233, 227, 212, 0.97) 100%
+  );
+  outline: 1px solid rgba(143, 98, 16, 0.4);
+  outline-offset: -5px;
 }
 
-[data-motion="on"] .tech-tile:hover {
-  transform: translateY(-3px) scale(1.025);
+.tier-astral {
+  background-image: linear-gradient(
+    180deg,
+    rgba(250, 247, 239, 0.95),
+    rgba(220, 213, 194, 0.95)
+  );
+}
+
+.tile-dracula {
+  background-image: linear-gradient(
+    180deg,
+    rgba(250, 246, 244, 0.97) 0%,
+    rgba(236, 229, 226, 0.97) 100%
+  );
+  outline: 1px solid rgba(143, 31, 58, 0.35);
+  outline-offset: -5px;
+}
+
+.tier-dracula {
+  background-image: linear-gradient(
+    180deg,
+    rgba(250, 246, 244, 0.95),
+    rgba(221, 209, 206, 0.95)
+  );
+}
+
+.tile-fin-del-mundo {
+  background-image: linear-gradient(
+    180deg,
+    rgba(248, 243, 233, 0.97) 0%,
+    rgba(230, 220, 203, 0.97) 100%
+  );
+  outline: 1px solid rgba(132, 112, 90, 0.42);
+  outline-offset: -5px;
+}
+
+.tier-fin-del-mundo {
+  background-image: linear-gradient(
+    180deg,
+    rgba(248, 243, 233, 0.95),
+    rgba(214, 201, 180, 0.95)
+  );
+}
+
+.tile-iluminati {
+  background-image: linear-gradient(
+    180deg,
+    rgba(244, 248, 238, 0.97) 0%,
+    rgba(225, 233, 214, 0.97) 100%
+  );
+  outline: 1px solid rgba(28, 92, 58, 0.32);
+  outline-offset: -5px;
+}
+
+.tier-iluminati {
+  background-image: linear-gradient(
+    180deg,
+    rgba(244, 248, 238, 0.95),
+    rgba(205, 218, 189, 0.95)
+  );
+}
+
+/* Night (dark) variants of the worlds */
+.tile-astral-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(21, 27, 54, 0.97) 0%,
+    rgba(35, 43, 77, 0.97) 100%
+  );
+  outline: 1px solid rgba(232, 194, 106, 0.38);
+  outline-offset: -5px;
+}
+
+.tier-astral-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(21, 27, 54, 0.95),
+    rgba(35, 43, 77, 0.95)
+  );
+}
+
+.tile-dracula-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(31, 18, 33, 0.97) 0%,
+    rgba(46, 26, 44, 0.97) 100%
+  );
+  outline: 1px solid rgba(232, 114, 138, 0.4);
+  outline-offset: -5px;
+}
+
+.tier-dracula-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(31, 18, 33, 0.95),
+    rgba(46, 26, 44, 0.95)
+  );
+}
+
+.tile-fin-del-mundo-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(31, 20, 18, 0.97) 0%,
+    rgba(48, 29, 24, 0.97) 100%
+  );
+  outline: 1px solid rgba(240, 115, 58, 0.42);
+  outline-offset: -5px;
+}
+
+.tier-fin-del-mundo-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(31, 20, 18, 0.95),
+    rgba(48, 29, 24, 0.95)
+  );
+}
+
+.tile-iluminati-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(15, 32, 25, 0.97) 0%,
+    rgba(24, 49, 39, 0.97) 100%
+  );
+  outline: 1px solid rgba(95, 211, 148, 0.36);
+  outline-offset: -5px;
+}
+
+.tier-iluminati-night {
+  background-image: linear-gradient(
+    180deg,
+    rgba(15, 32, 25, 0.95),
+    rgba(24, 49, 39, 0.95)
+  );
+}
+
+/* Crisp hover highlight without nested CSS scale() or GPU opacity layer blur */
+.tech-tile {
+  transition: box-shadow 0.14s ease, border-color 0.14s ease;
+}
+
+.tech-tile:hover {
+  box-shadow:
+    0 0 0 2px var(--bg-surface),
+    0 0 0 4px color-mix(in srgb, var(--primary) 55%, transparent),
+    0 10px 24px -8px rgba(0, 0, 0, 0.22) !important;
 }
 
 [data-motion="off"] .tech-tile,
@@ -188,6 +336,233 @@
 .ember-5 { left: 68%; animation-delay: 3.8s; animation-duration: 12.5s; }
 .ember-6 { left: 81%; animation-delay: 6.5s; animation-duration: 14s; }
 .ember-7 { left: 92%; animation-delay: 0.9s; animation-duration: 11s; }
+
+/* Astral ambient scene */
+.astral-wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-slow 52s linear infinite;
+}
+
+.astral-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astral-twinkle 3.6s ease-in-out infinite;
+}
+
+.astral-twinkle-2 { animation-delay: 0.9s; animation-duration: 3.2s; }
+.astral-twinkle-3 { animation-delay: 1.8s; animation-duration: 4.1s; }
+
+@keyframes astral-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.8); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+.astral-shoot {
+  animation: astral-shoot 9s ease-in infinite;
+  opacity: 0;
+}
+
+@keyframes astral-shoot {
+  0%, 70% { opacity: 0; transform: translate(0, 0); }
+  74% { opacity: 0.95; }
+  88% { opacity: 0.85; transform: translate(220px, 110px); }
+  90%, 100% { opacity: 0; transform: translate(250px, 125px); }
+}
+
+.astral-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astral-ring 6s ease-in-out infinite;
+}
+
+@keyframes astral-ring {
+  0%, 100% { transform: rotate(-14deg) scale(0.96); opacity: 0.55; }
+  50% { transform: rotate(14deg) scale(1.06); opacity: 0.9; }
+}
+
+.astral-rise {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astral-rise 6s linear infinite;
+  opacity: 0;
+}
+
+.astral-rise-2 { animation-delay: -1.8s; animation-duration: 7.2s; }
+.astral-rise-3 { animation-delay: -3.3s; animation-duration: 5.6s; }
+.astral-rise-4 { animation-delay: -4.6s; animation-duration: 6.8s; }
+
+.astral-moon-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe-glow 6s ease-in-out infinite;
+}
+
+.astral-ring-night {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: astral-ring-night 6s ease-in-out infinite;
+}
+
+@keyframes astral-ring-night {
+  0%, 100% { transform: rotate(-3deg) scale(0.985); opacity: 0.55; }
+  50% { transform: rotate(3deg) scale(1.01); opacity: 0.9; }
+}
+
+@keyframes astral-rise {
+  0% { transform: translateY(60px) rotate(0deg) scale(0.5); opacity: 0; }
+  12% { opacity: 0.9; }
+  100% { transform: translateY(-960px) rotate(200deg) scale(1.1); opacity: 0; }
+}
+
+/* Dracula ambient scene */
+.dracula-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe-glow 5s ease-in-out infinite;
+}
+
+.dracula-fly { animation: dracula-fly 26s linear infinite; }
+.dracula-fly-2 { animation-duration: 29s; animation-delay: -10s; }
+.dracula-fly-3 { animation-duration: 19s; animation-delay: -4s; }
+.dracula-fly-4 { animation-duration: 16s; animation-delay: -9s; }
+
+@keyframes dracula-fly {
+  0% { transform: translate(-120px, 0); opacity: 0; }
+  8% { opacity: 0.8; }
+  90% { opacity: 0.8; }
+  100% { transform: translate(1760px, 36px); opacity: 0; }
+}
+
+.dracula-mist { animation: dracula-mist 30s ease-in-out infinite alternate; }
+.dracula-mist-2 { animation-duration: 36s; animation-delay: -12s; }
+
+@keyframes dracula-mist {
+  from { transform: translateX(-90px); opacity: 0.5; }
+  to { transform: translateX(90px); opacity: 0.8; }
+}
+
+.dracula-drop {
+  animation: dracula-drop 5.4s linear infinite;
+  opacity: 0;
+}
+
+.dracula-drop-2 { animation-duration: 7.2s; animation-delay: -1.6s; }
+.dracula-drop-3 { animation-duration: 6.1s; animation-delay: -3.2s; }
+.dracula-drop-4 { animation-duration: 8s; animation-delay: -0.8s; }
+
+@keyframes dracula-drop {
+  0% { transform: translateY(-30px); opacity: 0; }
+  10% { opacity: 0.85; }
+  85% { opacity: 0.75; }
+  100% { transform: translateY(940px); opacity: 0; }
+}
+
+.dracula-candle { animation: dracula-candle 2.6s ease-in-out infinite; }
+.dracula-candle-2 { animation-delay: -0.7s; animation-duration: 3.4s; }
+
+@keyframes dracula-candle {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.9; }
+}
+
+/* Fin del mundo ambient scene */
+.findel-halo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: breathe-glow 5s ease-in-out infinite;
+}
+
+.findel-fly { animation: dracula-fly 23s linear infinite; }
+.findel-fly-2 { animation-duration: 26s; animation-delay: -12s; }
+
+.findel-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: findel-flame 1.7s ease-in-out infinite alternate;
+}
+
+.findel-flame-2 { animation-duration: 2.1s; animation-delay: -0.6s; }
+.findel-flame-3 { animation-duration: 1.4s; animation-delay: -1s; }
+
+@keyframes findel-flame {
+  from { transform: scaleY(0.82) scaleX(0.94) skewX(-4deg); }
+  to { transform: scaleY(1.15) scaleX(1.04) skewX(5deg); }
+}
+
+.findel-smoke {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: findel-smoke 11s ease-out infinite;
+  opacity: 0;
+}
+
+.findel-smoke-2 { animation-duration: 13s; animation-delay: -4s; }
+.findel-smoke-3 { animation-duration: 9.5s; animation-delay: -7s; }
+
+@keyframes findel-smoke {
+  0% { transform: translate(0, 20px) scale(0.6); opacity: 0; }
+  15% { opacity: 0.55; }
+  100% { transform: translate(26px, -190px) scale(1.9); opacity: 0; }
+}
+
+.ambient-ash {
+  position: absolute;
+  top: -12px;
+  width: 5px;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--mote-color, rgba(185, 173, 155, 0.55));
+  animation: ash-fall 9s linear infinite;
+}
+
+@keyframes ash-fall {
+  0% { transform: translateY(-8vh) translateX(0); opacity: 0; }
+  10% { opacity: 0.8; }
+  100% { transform: translateY(105vh) translateX(60px); opacity: 0; }
+}
+
+.ash-1 { left: 8%; animation-delay: 0s; animation-duration: 8.6s; }
+.ash-2 { left: 22%; animation-delay: -2.1s; animation-duration: 10.4s; }
+.ash-3 { left: 37%; animation-delay: -4.4s; animation-duration: 7.8s; }
+.ash-4 { left: 53%; animation-delay: -1.2s; animation-duration: 9.8s; }
+.ash-5 { left: 68%; animation-delay: -3.3s; animation-duration: 8.2s; }
+.ash-6 { left: 81%; animation-delay: -5.2s; animation-duration: 10.8s; }
+.ash-7 { left: 93%; animation-delay: -0.7s; animation-duration: 9.1s; }
+
+/* Iluminati ambient scene */
+.ilum-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ilum-blink 6s ease-in-out infinite;
+  opacity: 0;
+}
+
+.ilum-blink-2 { animation-delay: -2.1s; animation-duration: 5.8s; }
+.ilum-blink-3 { animation-delay: -3.6s; animation-duration: 6.4s; }
+
+@keyframes ilum-blink {
+  0%, 86%, 100% { transform: scaleY(0); opacity: 0; }
+  90%, 93% { transform: scaleY(1); opacity: 1; }
+  97% { transform: scaleY(0); opacity: 0; }
+}
+
+.ilum-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin-slow 38s linear infinite;
+}
+
+.ilum-rays {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ilum-rays 3.4s ease-in-out infinite;
+}
+
+@keyframes ilum-rays {
+  0%, 100% { opacity: 0.35; transform: scale(0.95); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
 
 .mote-1 { top: 18%; left: 14%; animation-delay: 0s; animation-duration: 9s; }
 .mote-2 { top: 32%; left: 78%; animation-delay: 1.8s; animation-duration: 11s; }

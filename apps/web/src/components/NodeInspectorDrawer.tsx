@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   AlertTriangle,
+  ArrowUpRight,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Flame,
   GitBranchPlus,
   Link2,
@@ -21,6 +24,7 @@ import type {
   GoalStatus,
   RecalibrationAction,
   Relation,
+  UpdateGoalDetailsPatch,
 } from '@rumbo/core';
 import type { RecordCyclePayload, SnapshotResponse } from '../api/rumbo-client';
 import { getCurrentWeekPeriod } from '../hooks/use-rumbo-data';
@@ -37,6 +41,7 @@ interface NodeInspectorDrawerProps {
   readonly onSelectGoal: (goalId: string) => void;
   readonly onOpenSubGoalGraph: (goalId: string) => void;
   readonly onCreateDependentGoal: (prerequisiteGoalId: string) => void;
+  readonly onUpdateDetails: (goalId: string, patch: UpdateGoalDetailsPatch) => Promise<unknown>;
   readonly onUpdateStatus: (goalId: string, status: GoalStatus) => Promise<unknown>;
   readonly onAddSubGoal: (goalId: string, title: string) => Promise<unknown>;
   readonly onToggleSubGoal: (goalId: string, subGoalId: string) => Promise<unknown>;
@@ -66,6 +71,7 @@ export function NodeInspectorDrawer({
   onSelectGoal,
   onOpenSubGoalGraph,
   onCreateDependentGoal,
+  onUpdateDetails,
   onUpdateStatus,
   onAddSubGoal,
   onToggleSubGoal,
@@ -80,6 +86,58 @@ export function NodeInspectorDrawer({
   const [missingResource, setMissingResource] = useState<FiniteResource>('time');
   const [actionTaken, setActionTaken] = useState<RecalibrationAction>('link_blocker');
   const [note, setNote] = useState('');
+  const [detailsOpen, setDetailsOpen] = useState(
+    Boolean(goal.commitmentWhy || goal.ifThenPlan || goal.clarity),
+  );
+  const [whyDraft, setWhyDraft] = useState(goal.commitmentWhy ?? '');
+  const [notesDraft, setNotesDraft] = useState(goal.clarity ?? '');
+  const [newPlanB, setNewPlanB] = useState('');
+
+  useEffect(() => {
+    setWhyDraft(goal.commitmentWhy ?? '');
+    setNotesDraft(goal.clarity ?? '');
+    setNewPlanB('');
+    setDetailsOpen(Boolean(goal.commitmentWhy || goal.ifThenPlan || goal.clarity));
+  }, [goal.id, goal.commitmentWhy, goal.clarity, goal.ifThenPlan]);
+
+  const backupPlans = (goal.ifThenPlan ?? '')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter(Boolean);
+
+  const handleToggleTag = async (tagId: string) => {
+    const nextTags = goal.tagIds.includes(tagId)
+      ? goal.tagIds.filter((id) => id !== tagId)
+      : [...goal.tagIds, tagId];
+    await onUpdateDetails(goal.id, { tagIds: nextTags });
+  };
+
+  const handleSaveWhy = async () => {
+    const trimmed = whyDraft.trim();
+    if (trimmed === (goal.commitmentWhy ?? '')) return;
+    await onUpdateDetails(goal.id, { commitmentWhy: trimmed || null });
+  };
+
+  const handleSaveNotes = async () => {
+    const trimmed = notesDraft.trim();
+    if (trimmed === (goal.clarity ?? '')) return;
+    await onUpdateDetails(goal.id, { clarity: trimmed || null });
+  };
+
+  const handleAddPlanB = async () => {
+    const trimmed = newPlanB.trim();
+    if (!trimmed) return;
+    setNewPlanB('');
+    const nextPlans = [...backupPlans, trimmed];
+    await onUpdateDetails(goal.id, { ifThenPlan: nextPlans.join('\n') });
+  };
+
+  const handleRemovePlanB = async (indexToRemove: number) => {
+    const nextPlans = backupPlans.filter((_, idx) => idx !== indexToRemove);
+    await onUpdateDetails(goal.id, {
+      ifThenPlan: nextPlans.length > 0 ? nextPlans.join('\n') : null,
+    });
+  };
 
   const Icon = pack.icons.resolveGoalIcon(goal);
   const signals = snapshot.derivedSignals[goal.id];
@@ -144,8 +202,8 @@ export function NodeInspectorDrawer({
               <StatusBadge status={goal.status} />
               <span className="text-[11px] font-semibold" style={{ color: 'var(--text-muted)' }}>
                 {goal.kind === 'recurring'
-                  ? `Recurrente · ${formatCadence(goal.cadence)}`
-                  : 'Hito finito'}
+                  ? `Se repite · ${formatCadence(goal.cadence)}`
+                  : 'Meta única'}
               </span>
             </div>
           </div>
@@ -183,6 +241,21 @@ export function NodeInspectorDrawer({
           </div>
         )}
 
+        {/* Open Level-2 Workspace */}
+        <button
+          type="button"
+          onClick={() => onOpenSubGoalGraph(goal.id)}
+          className="flex w-full items-center justify-between gap-2 rounded-2xl border px-3.5 py-2.5 text-xs font-extrabold transition-opacity hover:opacity-90"
+          style={{
+            backgroundColor: 'var(--primary-soft)',
+            borderColor: 'var(--primary)',
+            color: 'var(--primary)',
+          }}
+        >
+          <span>Abrir espacio de la meta (Plan semanal y Recursos)</span>
+          <ArrowUpRight className="h-4 w-4 shrink-0" />
+        </button>
+
         {/* Management-by-Exception Actions */}
         <div
           className="rounded-2xl border p-3.5"
@@ -204,7 +277,7 @@ export function NodeInspectorDrawer({
                 style={{ backgroundColor: 'var(--status-done)', color: '#1b1404' }}
               >
                 <CheckCircle2 className="h-4 w-4" />
-                Completar hito
+                Marcar como lograda
               </button>
             )}
 
@@ -330,35 +403,155 @@ export function NodeInspectorDrawer({
           )}
         </div>
 
-        {/* Optional Metadata (only when filled) */}
-        {(goal.clarity || goal.commitmentWhy || goal.ifThenPlan) && (
-          <div className="space-y-2 text-xs">
-            {goal.clarity && (
-              <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                <span className="font-bold" style={{ color: 'var(--text-muted)' }}>
-                  Criterio:{' '}
-                </span>
-                {goal.clarity}
+        {/* Human Context, Tags & Multiple Backup Plans */}
+        <div
+          className="rounded-2xl border p-3.5"
+          style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+        >
+          <button
+            type="button"
+            onClick={() => setDetailsOpen((prev) => !prev)}
+            className="flex w-full items-center justify-between text-left text-xs font-bold uppercase tracking-wider"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            <span>
+              Contexto y planes B
+              {backupPlans.length > 0 ? ` (${backupPlans.length})` : ''}
+            </span>
+            {detailsOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+
+          {detailsOpen && (
+            <div className="mt-3 space-y-3">
+              {/* Tags */}
+              {snapshot.tags.length > 0 && (
+                <div className="space-y-1">
+                  <span className="text-[11px] font-bold" style={{ color: 'var(--text-secondary)' }}>
+                    Área
+                  </span>
+                  <div className="flex flex-wrap gap-1.5">
+                    {snapshot.tags.map((tag) => {
+                      const active = goal.tagIds.includes(tag.id);
+                      return (
+                        <button
+                          key={tag.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleToggleTag(tag.id)}
+                          className="rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors"
+                          style={{
+                            backgroundColor: active ? `${tag.color}22` : 'var(--bg-surface)',
+                            borderColor: active ? tag.color : 'var(--border-default)',
+                            color: active ? tag.color : 'var(--text-secondary)',
+                          }}
+                        >
+                          {tag.name}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Why it matters */}
+              <div className="space-y-1">
+                <label
+                  htmlFor="inspector-why"
+                  className="block text-[11px] font-bold"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  ¿Para qué te importa?
+                </label>
+                <textarea
+                  id="inspector-why"
+                  rows={2}
+                  value={whyDraft}
+                  onChange={(e) => setWhyDraft(e.target.value)}
+                  onBlur={() => void handleSaveWhy()}
+                  placeholder="Ej. Mejorar mi salud y tener más energía"
+                  className="rumbo-input w-full resize-none py-1.5 text-xs"
+                />
               </div>
-            )}
-            {goal.commitmentWhy && (
-              <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                <span className="font-bold" style={{ color: 'var(--text-muted)' }}>
-                  Por qué:{' '}
+
+              {/* Multiple Backup Plans */}
+              <div className="space-y-1.5">
+                <span className="block text-[11px] font-bold" style={{ color: 'var(--text-secondary)' }}>
+                  Planes B si se complica
                 </span>
-                {goal.commitmentWhy}
+                {backupPlans.length > 0 && (
+                  <div className="space-y-1.5">
+                    {backupPlans.map((plan, idx) => (
+                      <div
+                        key={`${idx}-${plan}`}
+                        className="flex items-start justify-between gap-2 rounded-xl border px-2.5 py-1.5 text-xs"
+                        style={{
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-default)',
+                        }}
+                      >
+                        <span className="flex-1 leading-snug">{plan}</span>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => void handleRemovePlanB(idx)}
+                          aria-label="Eliminar plan B"
+                          className="rounded-lg p-0.5 opacity-60 hover:opacity-100"
+                          style={{ color: 'var(--status-conflict)' }}
+                        >
+                          <Trash2 className="h-3 w-3" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void handleAddPlanB();
+                  }}
+                  className="flex items-center gap-1.5"
+                >
+                  <input
+                    type="text"
+                    value={newPlanB}
+                    onChange={(e) => setNewPlanB(e.target.value)}
+                    placeholder="Ej. Pasarlo al día siguiente o hacer media rutina"
+                    className="rumbo-input flex-1 py-1.5 text-xs"
+                  />
+                  <button
+                    type="submit"
+                    disabled={busy || !newPlanB.trim()}
+                    aria-label="Agregar alternativa"
+                    className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold disabled:opacity-50"
+                    style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </button>
+                </form>
               </div>
-            )}
-            {goal.ifThenPlan && (
-              <div className="rounded-xl p-2.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                <span className="font-bold" style={{ color: 'var(--text-muted)' }}>
-                  Plan Si-Entonces:{' '}
-                </span>
-                {goal.ifThenPlan}
+
+              {/* Optional free notes */}
+              <div className="space-y-1">
+                <label
+                  htmlFor="inspector-notes"
+                  className="block text-[11px] font-bold"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  Notas (opcional)
+                </label>
+                <textarea
+                  id="inspector-notes"
+                  rows={2}
+                  value={notesDraft}
+                  onChange={(e) => setNotesDraft(e.target.value)}
+                  onBlur={() => void handleSaveNotes()}
+                  placeholder="Cualquier detalle útil para acordarte"
+                  className="rumbo-input w-full resize-none py-1.5 text-xs"
+                />
               </div>
-            )}
-          </div>
-        )}
+            </div>
+          )}
+        </div>
 
         {/* Internal Sub-goals (A -> B steps) */}
         <div
@@ -389,8 +582,8 @@ export function NodeInspectorDrawer({
                   color: 'var(--primary)',
                 }}
               >
-                <GitBranchPlus className="h-3 w-3" />
-                Mini-grafo
+                <ArrowUpRight className="h-3 w-3" />
+                Abrir espacio
               </button>
             </div>
           </div>

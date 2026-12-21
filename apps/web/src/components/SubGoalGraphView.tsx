@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -7,6 +7,7 @@ import {
   MarkerType,
   Position,
   ReactFlow,
+  useNodesState,
   type Connection,
   type Edge,
   type Node,
@@ -16,11 +17,13 @@ import {
   ArrowLeft,
   Check,
   GitBranchPlus,
+  LayoutGrid,
   Plus,
   Trash2,
   X,
 } from 'lucide-react';
 import type { Goal, SubGoal } from '@rumbo/core';
+import { useNodePositions } from '../hooks/use-node-positions';
 import type { ThemePack } from '../themes/types';
 import { StatusBadge } from './GoalBadges';
 
@@ -143,7 +146,7 @@ function SubGoalTileNode({ data }: NodeProps<Node<SubGoalNodeData>>) {
         </span>
       </div>
 
-      <div className="flex items-center justify-end gap-1 pt-0.5 opacity-75 transition-opacity group-hover:opacity-100">
+      <div className="flex items-center justify-end gap-1 pt-0.5">
         <button
           type="button"
           disabled={busy}
@@ -280,6 +283,12 @@ export function SubGoalGraphView({
   const [newTitle, setNewTitle] = useState('');
   const [selectedParentId, setSelectedParentId] = useState<string | null>(null);
   const [selectedEdge, setSelectedEdge] = useState<{ fromId: string; toId: string } | null>(null);
+  const {
+    positions: manualPositions,
+    hasCustomPositions,
+    setPosition: setManualPosition,
+    clearPositions: clearManualPositions,
+  } = useNodePositions(`rumbo:subgoal-positions:v1:${goal.id}`);
 
   const subGoalById = useMemo(
     () => new Map(goal.subGoals.map((s) => [s.id, s])),
@@ -291,11 +300,13 @@ export function SubGoalGraphView({
   const { nodes, edges } = useMemo(() => {
     const positions = computeSubGoalPositions(goal.subGoals);
 
+    const savedRoot = manualPositions[ROOT_NODE_ID];
     const rootNode: Node<GoalRootNodeData> = {
       id: ROOT_NODE_ID,
       type: 'goalRoot',
-      position: { x: -120, y: 20 },
-      draggable: false,
+      position: savedRoot ? { x: savedRoot.x, y: savedRoot.y } : { x: -120, y: 20 },
+      initialWidth: 240,
+      initialHeight: 136,
       selectable: false,
       data: {
         goal,
@@ -306,11 +317,14 @@ export function SubGoalGraphView({
     };
 
     const subNodes: Node<SubGoalNodeData>[] = goal.subGoals.map((sub) => {
-      const pos = positions.get(sub.id) ?? { x: 0, y: 220 };
+      const autoPos = positions.get(sub.id) ?? { x: 0, y: 220 };
+      const saved = manualPositions[sub.id];
       return {
         id: sub.id,
         type: 'subGoalTile',
-        position: pos,
+        position: saved ? { x: saved.x, y: saved.y } : autoPos,
+        initialWidth: 192,
+        initialHeight: 96,
         data: {
           subGoal: sub,
           pack,
@@ -380,6 +394,7 @@ export function SubGoalGraphView({
     pack,
     busy,
     doneCount,
+    manualPositions,
     selectedParentId,
     selectedEdge,
     onToggleSubGoal,
@@ -411,6 +426,18 @@ export function SubGoalGraphView({
     );
   };
 
+  const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<Node>([]);
+
+  useEffect(() => {
+    setFlowNodes((prev) => {
+      const prevById = new Map(prev.map((n) => [n.id, n]));
+      return nodes.map((next) => {
+        const existing = prevById.get(next.id);
+        return existing?.measured ? { ...next, measured: existing.measured } : next;
+      });
+    });
+  }, [nodes, setFlowNodes]);
+
   const selectedParent = selectedParentId ? subGoalById.get(selectedParentId) : null;
 
   return (
@@ -431,12 +458,30 @@ export function SubGoalGraphView({
         <span className="font-bold" style={{ color: 'var(--primary)' }}>
           {doneCount}/{goal.subGoals.length}
         </span>
+        {hasCustomPositions && (
+          <button
+            type="button"
+            onClick={clearManualPositions}
+            title="Reordenar pasos automáticamente"
+            className="ml-1 inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[11px] font-bold transition-colors hover:opacity-85"
+            style={{
+              backgroundColor: 'var(--bg-canvas)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <LayoutGrid className="h-3 w-3" />
+            Ordenar
+          </button>
+        )}
       </div>
 
       <ReactFlow
-        nodes={nodes}
+        nodes={flowNodes}
         edges={edges}
         nodeTypes={SUB_NODE_TYPES}
+        onNodesChange={onNodesChange}
+        onNodeDragStop={(_, node) => setManualPosition(node.id, node.position)}
         onConnect={handleConnect}
         onEdgeClick={(_, edge) => {
           if (edge.source === ROOT_NODE_ID) return;
@@ -444,7 +489,7 @@ export function SubGoalGraphView({
         }}
         onPaneClick={() => setSelectedEdge(null)}
         fitView
-        fitViewOptions={{ padding: 0.25, maxZoom: 1.05 }}
+        fitViewOptions={{ padding: 0.25, maxZoom: 1 }}
         minZoom={0.45}
         maxZoom={1.7}
         proOptions={{ hideAttribution: true }}

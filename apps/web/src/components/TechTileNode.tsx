@@ -94,28 +94,28 @@ export function TechTileNode({ data }: NodeProps<Node<TechTileData>>) {
         id="left-target"
         type="target"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-2 !opacity-0 transition-opacity group-hover:!opacity-100"
+        className="!h-2.5 !w-2.5 !border-2 !opacity-0 group-hover:!opacity-100"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--accent)' }}
       />
       <Handle
         id="right-source"
         type="source"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-2 !opacity-0 transition-opacity group-hover:!opacity-100"
+        className="!h-2.5 !w-2.5 !border-2 !opacity-0 group-hover:!opacity-100"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--accent)' }}
       />
       <Handle
         id="left-source"
         type="source"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-2 !opacity-0 transition-opacity group-hover:!opacity-100"
+        className="!h-2.5 !w-2.5 !border-2 !opacity-0 group-hover:!opacity-100"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--accent)' }}
       />
       <Handle
         id="right-target"
         type="target"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-2 !opacity-0 transition-opacity group-hover:!opacity-100"
+        className="!h-2.5 !w-2.5 !border-2 !opacity-0 group-hover:!opacity-100"
         style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--accent)' }}
       />
 
@@ -217,6 +217,14 @@ export function TechTileNode({ data }: NodeProps<Node<TechTileData>>) {
         {goal.subGoals.length > 0 && (
           <span className="ml-1 opacity-80">
             · {goal.subGoals.filter((s) => s.done).length}/{goal.subGoals.length}
+          </span>
+        )}
+        {goal.plan && goal.plan.templates.length > 0 && (
+          <span className="ml-1 opacity-80">
+            ·{' '}
+            {goal.plan.templates.length > 1
+              ? `${goal.plan.templates.length} plantillas`
+              : `${goal.plan.templates[0]?.blocks.length ?? 0} bloques`}
           </span>
         )}
       </div>

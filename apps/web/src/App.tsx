@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Background,
   BackgroundVariant,
@@ -6,6 +6,8 @@ import {
   MarkerType,
   ReactFlow,
   ReactFlowProvider,
+  useNodesState,
+  useReactFlow,
   type Connection,
   type Edge,
   type Node,
@@ -15,31 +17,37 @@ import {
   Layers,
   LayoutGrid,
   ListChecks,
+  Moon,
   Palette,
   Plus,
   RefreshCw,
+  Settings,
   Sparkles,
+  Sun,
   Trash2,
   Wand2,
   X,
 } from 'lucide-react';
 import type { FiniteResource, RelationKind } from '@rumbo/core';
-import { CreateGoalModal } from './components/CreateGoalModal';
 import { CycleFocusView } from './components/CycleFocusView';
+import { DraftGoalNode, type DraftGoalNodeData } from './components/DraftGoalNode';
 import { formatResource } from './components/GoalBadges';
 import { NodeInspectorDrawer } from './components/NodeInspectorDrawer';
-import { SubGoalGraphView } from './components/SubGoalGraphView';
 import { ThemesGallery } from './components/ThemesGallery';
+import { GoalWorkspaceView } from './components/workspace/GoalWorkspaceView';
 import { computeTopDownTechTreeLayout } from './components/tech-tree-layout';
 import {
   TechTileNode,
   type TechTileData,
 } from './components/TechTileNode';
+import { useNodePositions } from './hooks/use-node-positions';
 import { useRumboData } from './hooks/use-rumbo-data';
 import { useTheme } from './hooks/use-theme';
+import { useUserPreferences } from './hooks/use-user-preferences';
 
 const NODE_TYPES = {
   techTile: TechTileNode,
+  draftGoal: DraftGoalNode,
 };
 
 interface PendingConnection {
@@ -54,15 +62,34 @@ function TechTreeCanvasApp() {
   const [hoveredGoalId, setHoveredGoalId] = useState<string | null>(null);
   const [selectedRelationId, setSelectedRelationId] = useState<string | null>(null);
   const [showCrossEdges, setShowCrossEdges] = useState(false);
-  const [showCreateModal, setShowCreateModal] = useState(false);
-  const [createPrerequisiteId, setCreatePrerequisiteId] = useState<string | undefined>(undefined);
+  const [draftPos, setDraftPos] = useState<{ readonly x: number; readonly y: number } | null>(null);
+  const [draftPrerequisiteId, setDraftPrerequisiteId] = useState<string | undefined>(undefined);
   const [showWorldPanel, setShowWorldPanel] = useState(false);
+  const [showSettingsPanel, setShowSettingsPanel] = useState(false);
   const [showThemesGallery, setShowThemesGallery] = useState(false);
   const [pendingConn, setPendingConn] = useState<PendingConnection | null>(null);
   const [conflictResource, setConflictResource] = useState<FiniteResource>('time');
+  const { fitView, screenToFlowPosition } = useReactFlow();
+  const prevGoalCountRef = useRef(0);
+  const {
+    positions: manualPositions,
+    hasCustomPositions,
+    setPosition: setManualPosition,
+    clearPositions: clearManualPositions,
+  } = useNodePositions('rumbo:graph-positions:v1');
 
-  const { pack, packs, animationsEnabled, animationsActive, selectPack, toggleAnimations } =
-    useTheme();
+  const {
+    pack,
+    packs,
+    animationsEnabled,
+    animationsActive,
+    colorMode,
+    nightAvailable,
+    selectPack,
+    toggleAnimations,
+    toggleColorMode,
+  } = useTheme();
+  const { preferences, toggleShowBlockCheckboxes } = useUserPreferences();
   const {
     snapshot,
     cycles,
@@ -71,15 +98,15 @@ function TechTreeCanvasApp() {
     error,
     refresh,
     createGoal,
+    updateGoalDetails,
     updateGoalStatus,
     addSubGoal,
-    connectSubGoals,
-    disconnectSubGoals,
     toggleSubGoal,
     removeSubGoal,
     createRelation,
     deleteRelation,
     recordCycle,
+    saveGoalPlan,
     seedStarterGraph,
   } = useRumboData();
 
@@ -108,17 +135,25 @@ function TechTreeCanvasApp() {
 
   const activeFocusId = selectedGoalId ?? hoveredGoalId;
 
-  const { nodes, edges } = useMemo(() => {
-    if (!snapshot) return { nodes: [], edges: [] };
+  const layout = useMemo(
+    () =>
+      snapshot
+        ? computeTopDownTechTreeLayout(snapshot.goals, snapshot.relations)
+        : null,
+    [snapshot],
+  );
 
-    const layout = computeTopDownTechTreeLayout(snapshot.goals, snapshot.relations);
-
-    const tileNodes: Node<TechTileData>[] = snapshot.goals.map((goal) => {
+  const nodes = useMemo<Node<TechTileData>[]>(() => {
+    if (!snapshot || !layout) return [];
+    return snapshot.goals.map((goal) => {
       const pos = layout.goalPositions.get(goal.id) ?? { x: 200, y: 100, tier: 0, branchIndex: 0 };
+      const saved = manualPositions[goal.id];
       return {
         id: goal.id,
         type: 'techTile',
-        position: { x: pos.x, y: pos.y },
+        position: saved ? { x: saved.x, y: saved.y } : { x: pos.x, y: pos.y },
+        initialWidth: 176,
+        initialHeight: 112,
         data: {
           goal,
           signals: snapshot.derivedSignals[goal.id],
@@ -128,7 +163,10 @@ function TechTreeCanvasApp() {
         },
       };
     });
+  }, [snapshot, layout, manualPositions, selectedGoalId, pack]);
 
+  const edges = useMemo<Edge[]>(() => {
+    if (!snapshot || !layout) return [];
     const flowEdges: Edge[] = [];
     for (const rel of snapshot.relations) {
       const fromPos = layout.goalPositions.get(rel.fromId);
@@ -232,18 +270,14 @@ function TechTreeCanvasApp() {
       });
     }
 
-    return {
-      nodes: tileNodes as Node[],
-      edges: flowEdges,
-    };
+    return flowEdges;
   }, [
     snapshot,
-    selectedGoalId,
+    layout,
     selectedRelationId,
     activeFocusId,
     showCrossEdges,
     goalById,
-    pack,
     animationsActive,
   ]);
 
@@ -298,9 +332,104 @@ function TechTreeCanvasApp() {
     }
   };
 
-  const openCreateModal = (prerequisiteGoalId?: string) => {
-    setCreatePrerequisiteId(prerequisiteGoalId);
-    setShowCreateModal(true);
+  const openInlineDraft = (prerequisiteGoalId?: string) => {
+    setViewMode('graph');
+    setDrilledGoalId(null);
+    setDraftPrerequisiteId(prerequisiteGoalId);
+    setSelectedRelationId(null);
+    setPendingConn(null);
+    setShowWorldPanel(false);
+    setShowSettingsPanel(false);
+    setSelectedGoalId(null);
+
+    if (prerequisiteGoalId && layout?.goalPositions.has(prerequisiteGoalId)) {
+      const parentPos = layout.goalPositions.get(prerequisiteGoalId)!;
+      setDraftPos({ x: parentPos.x - 36, y: parentPos.y + 185 });
+      return;
+    }
+
+    const center = screenToFlowPosition({
+      x: window.innerWidth / 2,
+      y: window.innerHeight / 2,
+    });
+    setDraftPos({ x: center.x - 124, y: center.y - 68 });
+  };
+
+  const handleDraftCommit = useCallback(
+    async (payload: Parameters<typeof createGoal>[0]) => {
+      const targetPos = draftPos;
+      const created = await createGoal(payload);
+      if (targetPos && created?.goal?.id) {
+        setManualPosition(created.goal.id, {
+          x: targetPos.x + 36,
+          y: targetPos.y,
+        });
+      }
+      setDraftPos(null);
+      setDraftPrerequisiteId(undefined);
+    },
+    [createGoal, draftPos, setManualPosition],
+  );
+
+  const draftPrerequisiteGoal = draftPrerequisiteId
+    ? goalById.get(draftPrerequisiteId)
+    : undefined;
+
+  const canvasNodes = useMemo<Node[]>(() => {
+    if (!draftPos) return nodes;
+    const draftNode: Node<DraftGoalNodeData> = {
+      id: '__draft-goal__',
+      type: 'draftGoal',
+      position: { x: draftPos.x, y: draftPos.y },
+      initialWidth: 248,
+      initialHeight: 146,
+      draggable: false,
+      selectable: false,
+      data: {
+        busy,
+        prerequisiteGoal: draftPrerequisiteGoal,
+        onClearPrerequisite: () => setDraftPrerequisiteId(undefined),
+        onCommit: handleDraftCommit,
+        onCancel: () => {
+          setDraftPos(null);
+          setDraftPrerequisiteId(undefined);
+        },
+      },
+    };
+    return [...nodes, draftNode];
+  }, [nodes, draftPos, busy, draftPrerequisiteGoal, handleDraftCommit]);
+
+  const [flowNodes, setFlowNodes, onNodesChange] = useNodesState<Node>([]);
+
+  useEffect(() => {
+    setFlowNodes((prev) => {
+      const prevById = new Map(prev.map((n) => [n.id, n]));
+      return canvasNodes.map((next) => {
+        const existing = prevById.get(next.id);
+        return existing?.measured ? { ...next, measured: existing.measured } : next;
+      });
+    });
+  }, [canvasNodes, setFlowNodes]);
+
+  // Re-center viewport when goals appear from empty state (0 -> 1+)
+  const goalCount = snapshot?.goals.length ?? 0;
+  useEffect(() => {
+    if (viewMode !== 'graph' || drilledGoal) return;
+    const prevCount = prevGoalCountRef.current;
+    prevGoalCountRef.current = goalCount;
+    if (goalCount > 0 && prevCount === 0) {
+      const frame = requestAnimationFrame(() => {
+        void fitView({ padding: 0.25, maxZoom: 1, duration: 280 });
+      });
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [goalCount, viewMode, drilledGoal, fitView]);
+
+  const handleResetLayout = () => {
+    clearManualPositions();
+    requestAnimationFrame(() => {
+      void fitView({ padding: 0.25, maxZoom: 1, duration: 280 });
+    });
   };
 
   const alertCount = useMemo(() => {
@@ -339,53 +468,93 @@ function TechTreeCanvasApp() {
       {/* Separable Theme Pack Ambient Animation Layer */}
       {AmbientLayer && <AmbientLayer />}
 
-      {/* Main View: Drill-Down Sub-Goal Mini-Graph OR Global Graph OR Cycle Focus */}
-      {drilledGoal ? (
-        <SubGoalGraphView
+      {/* Main View: Focused Level-2 Goal Workspace OR Global Graph OR Cycle Focus */}
+      {drilledGoal && snapshot ? (
+        <GoalWorkspaceView
           goal={drilledGoal}
+          snapshot={snapshot}
+          cycles={cycles}
           pack={pack}
+          showBlockCheckboxes={preferences.showBlockCheckboxes}
           busy={busy}
           onBack={() => setDrilledGoalId(null)}
+          onNavigateGoal={(goalId) => setDrilledGoalId(goalId)}
+          onCreateGoal={createGoal}
+          onCreateRelation={createRelation}
+          onDeleteRelation={deleteRelation}
+          onUpdateDetails={updateGoalDetails}
+          onUpdateStatus={updateGoalStatus}
           onAddSubGoal={addSubGoal}
           onToggleSubGoal={toggleSubGoal}
           onRemoveSubGoal={removeSubGoal}
-          onConnectSubGoals={connectSubGoals}
-          onDisconnectSubGoals={disconnectSubGoals}
+          onRecordCycle={recordCycle}
+          onSaveGoalPlan={saveGoalPlan}
         />
       ) : viewMode === 'graph' ? (
         <div className="relative z-10 h-full w-full">
           <ReactFlow
-            nodes={nodes}
+            nodes={flowNodes}
             edges={edges}
             nodeTypes={NODE_TYPES}
+            onNodesChange={onNodesChange}
+            onNodeDragStop={(_, node) => {
+              if (node.id !== '__draft-goal__') {
+                setManualPosition(node.id, node.position);
+              }
+            }}
+            zoomOnDoubleClick={false}
             onConnect={handleConnect}
             onNodeClick={(_, node) => {
+              if (node.id === '__draft-goal__') return;
+              setDraftPos(null);
               setSelectedGoalId(node.id);
               setSelectedRelationId(null);
               setShowWorldPanel(false);
+              setShowSettingsPanel(false);
             }}
             onNodeDoubleClick={(_, node) => {
+              if (node.id === '__draft-goal__') return;
+              setDraftPos(null);
               setDrilledGoalId(node.id);
               setSelectedGoalId(null);
               setSelectedRelationId(null);
               setPendingConn(null);
               setShowWorldPanel(false);
+              setShowSettingsPanel(false);
             }}
             onEdgeClick={(_, edge) => {
+              setDraftPos(null);
               setSelectedRelationId(edge.id);
               setSelectedGoalId(null);
               setPendingConn(null);
               setShowWorldPanel(false);
+              setShowSettingsPanel(false);
             }}
-            onNodeMouseEnter={(_, node) => setHoveredGoalId(node.id)}
+            onNodeMouseEnter={(_, node) => {
+              if (node.id !== '__draft-goal__') setHoveredGoalId(node.id);
+            }}
             onNodeMouseLeave={() => setHoveredGoalId(null)}
-            onPaneClick={() => {
+            onPaneClick={(event) => {
+              if (event.detail === 2) {
+                const pos = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+                setDraftPos({ x: pos.x - 124, y: pos.y - 54 });
+                setDraftPrerequisiteId(undefined);
+                setSelectedGoalId(null);
+                setSelectedRelationId(null);
+                setPendingConn(null);
+                setShowWorldPanel(false);
+                setShowSettingsPanel(false);
+                return;
+              }
+              setDraftPos(null);
+              setDraftPrerequisiteId(undefined);
               setSelectedGoalId(null);
               setSelectedRelationId(null);
               setShowWorldPanel(false);
+              setShowSettingsPanel(false);
             }}
             fitView
-            fitViewOptions={{ padding: 0.2, maxZoom: 1.05 }}
+            fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
             minZoom={0.4}
             maxZoom={1.7}
             proOptions={{ hideAttribution: true }}
@@ -406,11 +575,17 @@ function TechTreeCanvasApp() {
           <CycleFocusView
             snapshot={snapshot}
             pack={pack}
+            showBlockCheckboxes={preferences.showBlockCheckboxes}
             busy={busy}
+            onToggleCheckboxes={toggleShowBlockCheckboxes}
             onSelectGoal={(goalId) => setSelectedGoalId(goalId)}
+            onOpenWorkspace={(goalId) => {
+              setDrilledGoalId(goalId);
+              setSelectedGoalId(null);
+            }}
             onUpdateStatus={updateGoalStatus}
             onToggleSubGoal={toggleSubGoal}
-            onCreateGoal={() => openCreateModal()}
+            onCreateGoal={() => openInlineDraft()}
           />
         )
       )}
@@ -478,7 +653,7 @@ function TechTreeCanvasApp() {
             }}
           >
             <ListChecks className="h-3.5 w-3.5" />
-            Foco del ciclo
+            Hoy / Semana
           </button>
         </div>
       )}
@@ -501,11 +676,29 @@ function TechTreeCanvasApp() {
           </span>
         </button>
 
+        {nightAvailable && (
+          <button
+            type="button"
+            onClick={toggleColorMode}
+            title={colorMode === 'dark' ? 'Cambiar a modo claro (día)' : 'Cambiar a modo oscuro (noche)'}
+            aria-label={colorMode === 'dark' ? 'Cambiar a modo claro (día)' : 'Cambiar a modo oscuro (noche)'}
+            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
+            style={{
+              backgroundColor: colorMode === 'dark' ? 'var(--primary-soft)' : 'var(--bg-subtle)',
+              color: colorMode === 'dark' ? 'var(--primary)' : 'var(--text-secondary)',
+            }}
+          >
+            {colorMode === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+            <span className="hidden sm:inline">{colorMode === 'dark' ? 'Noche' : 'Día'}</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={() => {
             setShowThemesGallery(true);
             setShowWorldPanel(false);
+            setShowSettingsPanel(false);
           }}
           title="Ver todos los mundos de Rumbo"
           className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
@@ -517,7 +710,10 @@ function TechTreeCanvasApp() {
 
         <button
           type="button"
-          onClick={() => setShowWorldPanel((prev) => !prev)}
+          onClick={() => {
+            setShowWorldPanel((prev) => !prev);
+            setShowSettingsPanel(false);
+          }}
           className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
           style={{
             backgroundColor: showWorldPanel ? 'var(--accent-soft)' : 'var(--bg-subtle)',
@@ -527,7 +723,72 @@ function TechTreeCanvasApp() {
           <Palette className="h-3.5 w-3.5" />
           <span>{pack.name}</span>
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setShowSettingsPanel((prev) => !prev);
+            setShowWorldPanel(false);
+          }}
+          title="Configuración"
+          aria-label="Configuración"
+          className="inline-flex items-center justify-center rounded-xl p-1.5 text-xs font-bold transition-colors"
+          style={{
+            backgroundColor: showSettingsPanel ? 'var(--accent-soft)' : 'var(--bg-subtle)',
+            color: showSettingsPanel ? 'var(--accent)' : 'var(--text-secondary)',
+          }}
+        >
+          <Settings className="h-3.5 w-3.5" />
+        </button>
       </div>
+
+      {/* Settings Popover */}
+      {showSettingsPanel && (
+        <div className="rumbo-panel fixed top-16 right-4 z-40 w-80 space-y-3 p-4">
+          <div className="flex items-center justify-between">
+            <p
+              className="text-[11px] font-bold uppercase tracking-wider"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              Configuración
+            </p>
+            <button
+              type="button"
+              onClick={() => setShowSettingsPanel(false)}
+              aria-label="Cerrar configuración"
+              className="rounded-lg p-1"
+              style={{ color: 'var(--text-muted)' }}
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+
+          <div
+            className="flex items-start justify-between gap-3 rounded-xl border p-3"
+            style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+          >
+            <div>
+              <div className="text-xs font-bold">Casillas opcionales en bloques</div>
+              <div className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                {preferences.showBlockCheckboxes
+                  ? 'Muestra casillas para tildar bloques en Hoy / Semana y en el Plan semanal (sin penalizaciones).'
+                  : 'Modo solo guía visual: oculta las casillas para consultar tu semana sin tildar.'}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={toggleShowBlockCheckboxes}
+              className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold"
+              style={{
+                backgroundColor: preferences.showBlockCheckboxes ? 'var(--primary)' : 'var(--bg-subtle)',
+                color: preferences.showBlockCheckboxes ? 'var(--primary-fg)' : 'var(--text-secondary)',
+              }}
+            >
+              {preferences.showBlockCheckboxes ? 'ON' : 'OFF'}
+            </button>
+          </div>
+        </div>
+      )}
 
       {/* Theme Packs Selector Popover */}
       {showWorldPanel && (
@@ -633,13 +894,29 @@ function TechTreeCanvasApp() {
         <div className="hud-pill fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2">
           <button
             type="button"
-            onClick={() => openCreateModal()}
+            onClick={() => openInlineDraft()}
             className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold"
             style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
           >
             <Plus className="h-4 w-4" />
-            Nuevo nodo
+            Nueva meta
           </button>
+          {hasCustomPositions && (
+            <button
+              type="button"
+              onClick={handleResetLayout}
+              title="Reordenar tarjetas automáticamente"
+              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85"
+              style={{
+                backgroundColor: 'var(--bg-canvas)',
+                borderColor: 'var(--border-default)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              Ordenar
+            </button>
+          )}
           <div
             className="hidden items-center gap-2.5 pr-1 text-[11px] font-semibold md:flex"
             style={{ color: 'var(--text-secondary)' }}
@@ -814,7 +1091,7 @@ function TechTreeCanvasApp() {
       )}
 
       {/* Empty Tree Welcome Overlay */}
-      {!loading && snapshot && snapshot.goals.length === 0 && (
+      {!loading && snapshot && snapshot.goals.length === 0 && !draftPos && (
         <div className="pointer-events-none fixed inset-0 z-20 grid place-items-center p-4">
           <div className="rumbo-panel pointer-events-auto max-w-sm space-y-4 p-6 text-center">
             <div
@@ -826,17 +1103,17 @@ function TechTreeCanvasApp() {
             <div>
               <h1 className="text-xl font-extrabold">Tu árbol tecnológico</h1>
               <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Empieza con un primer nodo o carga un árbol de ejemplo para probar niveles y conexiones.
+                Empieza con tu primera meta o carga un árbol de ejemplo para probar niveles y conexiones.
               </p>
             </div>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => setShowCreateModal(true)}
+                onClick={() => openInlineDraft()}
                 className="rounded-xl px-4 py-2.5 text-xs font-extrabold"
                 style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
               >
-                + Crear primer nodo
+                + Crear primera meta
               </button>
               <button
                 type="button"
@@ -870,28 +1147,14 @@ function TechTreeCanvasApp() {
             setDrilledGoalId(goalId);
             setSelectedGoalId(null);
           }}
-          onCreateDependentGoal={(prereqId) => openCreateModal(prereqId)}
+          onCreateDependentGoal={(prereqId) => openInlineDraft(prereqId)}
+          onUpdateDetails={updateGoalDetails}
           onUpdateStatus={updateGoalStatus}
           onAddSubGoal={addSubGoal}
           onToggleSubGoal={toggleSubGoal}
           onRemoveSubGoal={removeSubGoal}
           onRecordCycle={recordCycle}
           onDeleteRelation={deleteRelation}
-        />
-      )}
-
-      {/* Quick Create Modal */}
-      {showCreateModal && snapshot && (
-        <CreateGoalModal
-          goals={snapshot.goals}
-          tags={snapshot.tags}
-          busy={busy}
-          initialPrerequisiteGoalId={createPrerequisiteId}
-          onClose={() => {
-            setShowCreateModal(false);
-            setCreatePrerequisiteId(undefined);
-          }}
-          onCreateGoal={createGoal}
         />
       )}
     </div>

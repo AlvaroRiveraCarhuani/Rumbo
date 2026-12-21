@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
-import type { CycleLog, GoalStatus } from '@rumbo/core';
+import type {
+  CycleLog,
+  GoalPlanConfig,
+  GoalStatus,
+  UpdateGoalDetailsPatch,
+} from '@rumbo/core';
 import {
   rumboApi,
   type CreateGoalPayload,
@@ -8,12 +13,37 @@ import {
   type SnapshotResponse,
 } from '../api/rumbo-client';
 
-export function getCurrentWeekPeriod(): string {
-  const now = new Date();
-  const start = new Date(now.getFullYear(), 0, 1);
-  const days = Math.floor((now.getTime() - start.getTime()) / 86400000);
-  const week = Math.ceil((days + start.getDay() + 1) / 7);
-  return `${now.getFullYear()}-W${String(week).padStart(2, '0')}`;
+const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
+
+function formatUtcDateAsIsoWeek(utcDate: Date): string {
+  const utc = new Date(
+    Date.UTC(utcDate.getUTCFullYear(), utcDate.getUTCMonth(), utcDate.getUTCDate()),
+  );
+  utc.setUTCDate(utc.getUTCDate() + 4 - (utc.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((utc.getTime() - yearStart.getTime()) / DAY_MS + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
+export function getCurrentWeekPeriod(date = new Date()): string {
+  const utcMidnight = new Date(
+    Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()),
+  );
+  return formatUtcDateAsIsoWeek(utcMidnight);
+}
+
+export function shiftIsoWeekPeriod(period: string, deltaWeeks: number): string {
+  const match = /^(\d{4})-W(\d{2})$/.exec(period.trim());
+  if (!match) return getCurrentWeekPeriod();
+
+  const year = Number(match[1]);
+  const week = Number(match[2]);
+  const jan4 = new Date(Date.UTC(year, 0, 4));
+  const jan4IsoDay = jan4.getUTCDay() || 7;
+  const week1MondayMs = jan4.getTime() - (jan4IsoDay - 1) * DAY_MS;
+  const targetMonday = new Date(week1MondayMs + (week - 1 + deltaWeeks) * WEEK_MS);
+  return formatUtcDateAsIsoWeek(targetMonday);
 }
 
 export function useRumboData() {
@@ -71,6 +101,12 @@ export function useRumboData() {
     [withMutation],
   );
 
+  const updateGoalDetails = useCallback(
+    (goalId: string, patch: UpdateGoalDetailsPatch) =>
+      withMutation(() => rumboApi.updateGoalDetails(goalId, patch)),
+    [withMutation],
+  );
+
   const updateGoalStatus = useCallback(
     (goalId: string, status: GoalStatus) =>
       withMutation(() => rumboApi.updateGoalStatus(goalId, status)),
@@ -119,6 +155,12 @@ export function useRumboData() {
 
   const recordCycle = useCallback(
     (payload: RecordCyclePayload) => withMutation(() => rumboApi.recordCycle(payload)),
+    [withMutation],
+  );
+
+  const saveGoalPlan = useCallback(
+    (goalId: string, config: GoalPlanConfig) =>
+      withMutation(() => rumboApi.saveGoalPlan(goalId, config)),
     [withMutation],
   );
 
@@ -225,6 +267,7 @@ export function useRumboData() {
     error,
     refresh,
     createGoal,
+    updateGoalDetails,
     updateGoalStatus,
     addSubGoal,
     connectSubGoals,
@@ -234,6 +277,7 @@ export function useRumboData() {
     createRelation,
     deleteRelation,
     recordCycle,
+    saveGoalPlan,
     seedStarterGraph,
   };
 }
