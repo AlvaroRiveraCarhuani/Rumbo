@@ -29,6 +29,7 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       target_count INTEGER,
       tag_ids_json TEXT NOT NULL DEFAULT '[]',
       sub_goals_json TEXT NOT NULL DEFAULT '[]',
+      plan_json TEXT,
       clarity TEXT,
       commitment_why TEXT,
       if_then_plan TEXT,
@@ -52,9 +53,32 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       progress_count INTEGER,
       diagnosis_json TEXT
     );
+
+    CREATE TABLE IF NOT EXISTS cycle_plan_states (
+      goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      period TEXT NOT NULL,
+      template_id_override TEXT,
+      custom_active_days_json TEXT,
+      custom_blocks_json TEXT,
+      completed_block_ids_json TEXT NOT NULL DEFAULT '[]',
+      PRIMARY KEY (goal_id, period)
+    );
+
+    CREATE TABLE IF NOT EXISTS goal_resources (
+      id TEXT PRIMARY KEY,
+      goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      block_id TEXT,
+      kind TEXT NOT NULL,
+      title TEXT NOT NULL,
+      content TEXT,
+      url TEXT,
+      storage_path TEXT,
+      mime_type TEXT,
+      created_at TEXT NOT NULL
+    );
   `);
 
-  // Safe additive migration for existing SQLite databases created before sub_goals_json
+  // Safe additive migrations for existing SQLite databases
   const goalColumns = sqlite.prepare('PRAGMA table_info(goals)').all() as Array<{
     name: string;
   }>;
@@ -62,6 +86,9 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
     sqlite.exec(
       "ALTER TABLE goals ADD COLUMN sub_goals_json TEXT NOT NULL DEFAULT '[]';",
     );
+  }
+  if (!goalColumns.some((col) => col.name === 'plan_json')) {
+    sqlite.exec('ALTER TABLE goals ADD COLUMN plan_json TEXT;');
   }
 
   const db = drizzle(sqlite, { schema });

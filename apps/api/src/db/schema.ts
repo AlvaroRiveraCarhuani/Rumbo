@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import { integer, primaryKey, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
 export const tagsTable = sqliteTable('tags', {
   id: text('id').primaryKey(),
@@ -17,6 +17,7 @@ export const goalsTable = sqliteTable('goals', {
   targetCount: integer('target_count'),
   tagIdsJson: text('tag_ids_json').notNull().default('[]'),
   subGoalsJson: text('sub_goals_json').notNull().default('[]'),
+  planJson: text('plan_json'),
   clarity: text('clarity'),
   commitmentWhy: text('commitment_why'),
   ifThenPlan: text('if_then_plan'),
@@ -51,4 +52,34 @@ export const cycleLogsTable = sqliteTable('cycle_logs', {
   }).notNull(),
   progressCount: integer('progress_count'),
   diagnosisJson: text('diagnosis_json'),
+});
+
+export const cyclePlanStatesTable = sqliteTable(
+  'cycle_plan_states',
+  {
+    goalId: text('goal_id')
+      .notNull()
+      .references(() => goalsTable.id, { onDelete: 'cascade' }),
+    period: text('period').notNull(),
+    templateIdOverride: text('template_id_override'),
+    customActiveDaysJson: text('custom_active_days_json'),
+    customBlocksJson: text('custom_blocks_json'),
+    completedBlockIdsJson: text('completed_block_ids_json').notNull().default('[]'),
+  },
+  (table) => [primaryKey({ columns: [table.goalId, table.period] })],
+);
+
+export const goalResourcesTable = sqliteTable('goal_resources', {
+  id: text('id').primaryKey(),
+  goalId: text('goal_id')
+    .notNull()
+    .references(() => goalsTable.id, { onDelete: 'cascade' }),
+  blockId: text('block_id'),
+  kind: text('kind', { enum: ['note', 'link', 'image'] }).notNull(),
+  title: text('title').notNull(),
+  content: text('content'),
+  url: text('url'),
+  storagePath: text('storage_path'),
+  mimeType: text('mime_type'),
+  createdAt: text('created_at').notNull(),
 });

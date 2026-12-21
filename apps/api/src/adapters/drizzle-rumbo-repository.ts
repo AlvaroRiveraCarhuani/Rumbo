@@ -1,13 +1,19 @@
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import {
   CADENCE_PRESETS,
   normalizeCadence,
   type Cadence,
   type CadenceInput,
   type CycleLog,
+  type CyclePlanState,
   type Diagnosis,
   type Goal,
   type GoalId,
+  type GoalPlanConfig,
+  type GoalResource,
+  type GoalResourceId,
+  type PlanBlock,
+  type PlanSlotDay,
   type RecurringStatus,
   type Relation,
   type RelationId,
@@ -18,6 +24,8 @@ import {
 import type { RumboDatabase } from '../db/client.js';
 import {
   cycleLogsTable,
+  cyclePlanStatesTable,
+  goalResourcesTable,
   goalsTable,
   relationsTable,
   tagsTable,
@@ -26,6 +34,8 @@ import {
 type GoalRow = typeof goalsTable.$inferSelect;
 type RelationRow = typeof relationsTable.$inferSelect;
 type CycleLogRow = typeof cycleLogsTable.$inferSelect;
+type CyclePlanStateRow = typeof cyclePlanStatesTable.$inferSelect;
+type GoalResourceRow = typeof goalResourcesTable.$inferSelect;
 
 function parseStoredCadence(raw: string | null): Cadence {
   if (!raw) return { ...CADENCE_PRESETS.weekly };
@@ -57,6 +67,9 @@ function toDomainGoal(row: GoalRow): Goal {
     title: row.title,
     tagIds,
     subGoals,
+    plan: row.planJson
+      ? (JSON.parse(row.planJson) as GoalPlanConfig)
+      : undefined,
     clarity: row.clarity ?? undefined,
     commitmentWhy: row.commitmentWhy ?? undefined,
     ifThenPlan: row.ifThenPlan ?? undefined,
@@ -114,6 +127,38 @@ function toDomainCycleLog(row: CycleLogRow): CycleLog {
   };
 }
 
+function toDomainCyclePlanState(row: CyclePlanStateRow): CyclePlanState {
+  return {
+    goalId: row.goalId,
+    period: row.period,
+    templateIdOverride: row.templateIdOverride ?? undefined,
+    customActiveDays: row.customActiveDaysJson
+      ? (JSON.parse(row.customActiveDaysJson) as PlanSlotDay[])
+      : undefined,
+    customBlocks: row.customBlocksJson
+      ? (JSON.parse(row.customBlocksJson) as PlanBlock[])
+      : undefined,
+    completedBlockIds: row.completedBlockIdsJson
+      ? (JSON.parse(row.completedBlockIdsJson) as string[])
+      : [],
+  };
+}
+
+function toDomainGoalResource(row: GoalResourceRow): GoalResource {
+  return {
+    id: row.id,
+    goalId: row.goalId,
+    blockId: row.blockId ?? undefined,
+    kind: row.kind,
+    title: row.title,
+    content: row.content ?? undefined,
+    url: row.url ?? undefined,
+    storagePath: row.storagePath ?? undefined,
+    mimeType: row.mimeType ?? undefined,
+    createdAt: row.createdAt,
+  };
+}
+
 /**
  * SQLite + Drizzle adapter implementing the @rumbo/core RumboRepository port.
  */
@@ -145,6 +190,7 @@ export class DrizzleRumboRepository implements RumboRepository {
         goal.kind === 'recurring' ? (goal.targetCount ?? null) : null,
       tagIdsJson: JSON.stringify(goal.tagIds),
       subGoalsJson: JSON.stringify(goal.subGoals),
+      planJson: goal.plan ? JSON.stringify(goal.plan) : null,
       clarity: goal.clarity ?? null,
       commitmentWhy: goal.commitmentWhy ?? null,
       ifThenPlan: goal.ifThenPlan ?? null,
@@ -234,6 +280,123 @@ export class DrizzleRumboRepository implements RumboRepository {
         target: tagsTable.id,
         set: { name: tag.name, color: tag.color },
       })
+      .run();
+  }
+
+  async findCyclePlanState(
+    goalId: GoalId,
+    period: string,
+  ): Promise<CyclePlanState | undefined> {
+    const row = this.db
+      .select()
+      .from(cyclePlanStatesTable)
+      .where(
+        and(
+          eq(cyclePlanStatesTable.goalId, goalId),
+          eq(cyclePlanStatesTable.period, period),
+        ),
+      )
+      .get();
+    return row ? toDomainCyclePlanState(row) : undefined;
+  }
+
+  async listCyclePlanStates(period: string): Promise<readonly CyclePlanState[]> {
+    const rows = this.db
+      .select()
+      .from(cyclePlanStatesTable)
+      .where(eq(cyclePlanStatesTable.period, period))
+      .all();
+    return rows.map(toDomainCyclePlanState);
+  }
+
+  async saveCyclePlanState(state: CyclePlanState): Promise<void> {
+    const values = {
+      goalId: state.goalId,
+      period: state.period,
+      templateIdOverride: state.templateIdOverride ?? null,
+      customActiveDaysJson:
+        state.customActiveDays !== undefined
+          ? JSON.stringify(state.customActiveDays)
+          : null,
+      customBlocksJson:
+        state.customBlocks !== undefined
+          ? JSON.stringify(state.customBlocks)
+          : null,
+      completedBlockIdsJson: JSON.stringify(state.completedBlockIds),
+    };
+
+    this.db
+      .insert(cyclePlanStatesTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: [cyclePlanStatesTable.goalId, cyclePlanStatesTable.period],
+        set: values,
+      })
+      .run();
+  }
+
+  async deleteCyclePlanState(goalId: GoalId, period: string): Promise<void> {
+    this.db
+      .delete(cyclePlanStatesTable)
+      .where(
+        and(
+          eq(cyclePlanStatesTable.goalId, goalId),
+          eq(cyclePlanStatesTable.period, period),
+        ),
+      )
+      .run();
+  }
+
+  async listGoalResources(goalId?: GoalId): Promise<readonly GoalResource[]> {
+    const rows = goalId
+      ? this.db
+          .select()
+          .from(goalResourcesTable)
+          .where(eq(goalResourcesTable.goalId, goalId))
+          .all()
+      : this.db.select().from(goalResourcesTable).all();
+    return rows.map(toDomainGoalResource);
+  }
+
+  async findGoalResourceById(
+    id: GoalResourceId,
+  ): Promise<GoalResource | undefined> {
+    const row = this.db
+      .select()
+      .from(goalResourcesTable)
+      .where(eq(goalResourcesTable.id, id))
+      .get();
+    return row ? toDomainGoalResource(row) : undefined;
+  }
+
+  async saveGoalResource(resource: GoalResource): Promise<void> {
+    const values = {
+      id: resource.id,
+      goalId: resource.goalId,
+      blockId: resource.blockId ?? null,
+      kind: resource.kind,
+      title: resource.title,
+      content: resource.content ?? null,
+      url: resource.url ?? null,
+      storagePath: resource.storagePath ?? null,
+      mimeType: resource.mimeType ?? null,
+      createdAt: resource.createdAt,
+    };
+
+    this.db
+      .insert(goalResourcesTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: goalResourcesTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async deleteGoalResource(id: GoalResourceId): Promise<void> {
+    this.db
+      .delete(goalResourcesTable)
+      .where(eq(goalResourcesTable.id, id))
       .run();
   }
 }
