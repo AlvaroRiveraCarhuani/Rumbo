@@ -24,6 +24,7 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       id TEXT PRIMARY KEY,
       kind TEXT NOT NULL,
       title TEXT NOT NULL,
+      module TEXT,
       status TEXT NOT NULL,
       cadence TEXT,
       target_count INTEGER,
@@ -64,6 +65,26 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       PRIMARY KEY (goal_id, period)
     );
 
+    CREATE TABLE IF NOT EXISTS progress_entries (
+      id TEXT PRIMARY KEY,
+      goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      date TEXT NOT NULL,
+      weight_kg REAL,
+      note TEXT,
+      photo_url TEXT,
+      photo_storage_path TEXT,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS goal_benchmarks (
+      id TEXT PRIMARY KEY,
+      goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      name TEXT NOT NULL,
+      unit TEXT NOT NULL DEFAULT 'kg',
+      entries_json TEXT NOT NULL DEFAULT '[]',
+      created_at TEXT NOT NULL
+    );
+
     CREATE TABLE IF NOT EXISTS goal_resources (
       id TEXT PRIMARY KEY,
       goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
@@ -75,6 +96,22 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
       storage_path TEXT,
       mime_type TEXT,
       created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS focus_sessions (
+      id TEXT PRIMARY KEY,
+      goal_id TEXT NOT NULL REFERENCES goals(id) ON DELETE CASCADE,
+      sub_goal_id TEXT,
+      task_title TEXT NOT NULL,
+      mode TEXT NOT NULL,
+      planned_duration_sec INTEGER NOT NULL,
+      actual_duration_sec INTEGER NOT NULL,
+      estimated_blocks INTEGER,
+      outcome TEXT NOT NULL,
+      annul_reason TEXT,
+      interruptions_json TEXT NOT NULL DEFAULT '[]',
+      started_at TEXT NOT NULL,
+      ended_at TEXT NOT NULL
     );
   `);
 
@@ -89,6 +126,9 @@ export function createSqliteDatabase(dbPath = 'rumbo.db'): {
   }
   if (!goalColumns.some((col) => col.name === 'plan_json')) {
     sqlite.exec('ALTER TABLE goals ADD COLUMN plan_json TEXT;');
+  }
+  if (!goalColumns.some((col) => col.name === 'module')) {
+    sqlite.exec('ALTER TABLE goals ADD COLUMN module TEXT;');
   }
 
   const db = drizzle(sqlite, { schema });

@@ -451,4 +451,225 @@ describe('API integration with SQLite + Drizzle adapter', () => {
     const listBody = (await listRes.json()) as { resources: Array<{ id: string }> };
     expect(listBody.resources.map((r) => r.id).sort()).toEqual(['res-link', 'res-note']);
   });
+
+  it('creates, updates (including photo replace/remove with disk cleanup), and deletes progress entries', async () => {
+    await app.request('/api/goals', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        id: 'fitness',
+        kind: 'recurring',
+        title: 'Ejercicio',
+        cadence: 'weekly',
+      }),
+    });
+
+    const png1 = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 1]);
+    const createForm = new FormData();
+    createForm.append('date', '2026-12-19');
+    createForm.append('weightKg', '84.4');
+    createForm.append('note', 'Inicial');
+    createForm.append('file', new File([png1], 'p1.png', { type: 'image/png' }));
+
+    const createRes = await app.request('/api/goals/fitness/progress', {
+      method: 'POST',
+      body: createForm,
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as {
+      entry: { id: string; photoStoragePath: string; weightKg?: number; note?: string };
+    };
+    const oldFile = created.entry.photoStoragePath;
+    expect(existsSync(path.join(uploadsDir, oldFile))).toBe(true);
+
+    // Replace photo + edit weight and note
+    const png2 = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10, 2]);
+    const patchForm = new FormData();
+    patchForm.append('date', '2026-12-20');
+    patchForm.append('weightKg', '83.3');
+    patchForm.append('note', 'Actualizada');
+    patchForm.append('file', new File([png2], 'p2.png', { type: 'image/png' }));
+
+    const patchRes = await app.request(`/api/goals/fitness/progress/${created.entry.id}`, {
+      method: 'PATCH',
+      body: patchForm,
+    });
+    expect(patchRes.status).toBe(200);
+    const updated = (await patchRes.json()) as {
+      entry: { id: string; date: string; weightKg?: number; note?: string; photoStoragePath?: string };
+    };
+    expect(updated.entry.date).toBe('2026-12-20');
+    expect(updated.entry.weightKg).toBe(83.3);
+    expect(updated.entry.note).toBe('Actualizada');
+    expect(updated.entry.photoStoragePath).toBeTruthy();
+    expect(updated.entry.photoStoragePath).not.toBe(oldFile);
+    expect(existsSync(path.join(uploadsDir, oldFile))).toBe(false);
+    expect(existsSync(path.join(uploadsDir, updated.entry.photoStoragePath!))).toBe(true);
+
+    // Remove photo while keeping weight
+    const newFile = updated.entry.photoStoragePath!;
+    const removePhotoForm = new FormData();
+    removePhotoForm.append('removePhoto', 'true');
+    const removePhotoRes = await app.request(`/api/goals/fitness/progress/${created.entry.id}`, {
+      method: 'PATCH',
+      body: removePhotoForm,
+    });
+    expect(removePhotoRes.status).toBe(200);
+    const withoutPhoto = (await removePhotoRes.json()) as {
+      entry: { photoUrl?: string; weightKg?: number };
+    };
+    expect(withoutPhoto.entry.photoUrl).toBeUndefined();
+    expect(withoutPhoto.entry.weightKg).toBe(83.3);
+    expect(existsSync(path.join(uploadsDir, newFile))).toBe(false);
+  });
+
+  it('persists goal benchmarks (PRs/marks) and supports adding and removing entries', async () => {
+    await app.request('/api/goals', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        id: 'strength',
+        kind: 'recurring',
+        title: 'Fuerza',
+        cadence: 'weekly',
+      }),
+    });
+
+    const createRes = await app.request('/api/goals/strength/benchmarks', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        name: 'Press banca',
+        unit: 'kg',
+        initialEntry: {
+          date: '2026-11-10',
+          value: 55,
+          reps: 5,
+          note: 'Inicio de bloque',
+        },
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as {
+      benchmark: { id: string; name: string; entries: Array<{ id: string; value: number }> };
+    };
+    expect(created.benchmark.name).toBe('Press banca');
+    expect(created.benchmark.entries).toHaveLength(1);
+
+    const addEntryRes = await app.request(
+      `/api/goals/strength/benchmarks/${created.benchmark.id}/entries`,
+      {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({
+          date: '2026-12-19',
+          value: 62.5,
+          reps: 5,
+        }),
+      },
+    );
+    expect(addEntryRes.status).toBe(201);
+    const withTwo = (await addEntryRes.json()) as {
+      benchmark: { entries: Array<{ id: string; value: number }> };
+    };
+    expect(withTwo.benchmark.entries.map((e) => e.value)).toEqual([62.5, 55]);
+
+    const removeEntryRes = await app.request(
+      `/api/goals/strength/benchmarks/${created.benchmark.id}/entries/${created.benchmark.entries[0]!.id}`,
+      { method: 'DELETE' },
+    );
+    expect(removeEntryRes.status).toBe(200);
+    const afterRemove = (await removeEntryRes.json()) as {
+      benchmark: { entries: Array<{ value: number }> };
+    };
+    expect(afterRemove.benchmark.entries.map((e) => e.value)).toEqual([62.5]);
+
+    const listRes = await app.request('/api/goals/strength/benchmarks');
+    expect(listRes.status).toBe(200);
+    const listBody = (await listRes.json()) as { benchmarks: Array<{ id: string }> };
+    expect(listBody.benchmarks).toHaveLength(1);
+
+    const delRes = await app.request(
+      `/api/goals/strength/benchmarks/${created.benchmark.id}`,
+      { method: 'DELETE' },
+    );
+    expect(delRes.status).toBe(200);
+  });
+
+  it('persists and updates goal module (exercise / generic) in SQLite', async () => {
+    const createRes = await app.request('/api/goals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: 'mod-exercise',
+        kind: 'recurring',
+        title: 'Ejercicio',
+        cadence: 'weekly',
+        module: 'exercise',
+      }),
+    });
+    expect(createRes.status).toBe(201);
+    const created = (await createRes.json()) as { goal: { module?: string } };
+    expect(created.goal.module).toBe('exercise');
+
+    const patchRes = await app.request('/api/goals/mod-exercise', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ module: 'generic' }),
+    });
+    expect(patchRes.status).toBe(200);
+    const patched = (await patchRes.json()) as { goal: { module?: string } };
+    expect(patched.goal.module).toBeUndefined();
+  });
+
+  it('persists focus module goals and Pomodoro/Flowtime focus sessions in SQLite', async () => {
+    const createGoalRes = await app.request('/api/goals', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: 'mod-focus',
+        kind: 'recurring',
+        title: 'Estudio profundo',
+        cadence: 'weekly',
+        module: 'focus',
+      }),
+    });
+    expect(createGoalRes.status).toBe(201);
+    const createdGoal = (await createGoalRes.json()) as { goal: { module?: string } };
+    expect(createdGoal.goal.module).toBe('focus');
+
+    const postRes = await app.request('/api/goals/mod-focus/focus/sessions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        taskTitle: 'Motor de sesiones',
+        mode: '25-5',
+        plannedDurationSec: 1500,
+        actualDurationSec: 1500,
+        estimatedBlocks: 3,
+        outcome: 'completed',
+        interruptions: [
+          { id: 'int-1', kind: 'internal', note: 'Idea de refactor', atSec: 320 },
+        ],
+      }),
+    });
+    expect(postRes.status).toBe(201);
+    const createdSession = (await postRes.json()) as { session: { id: string } };
+
+    const listRes = await app.request('/api/goals/mod-focus/focus/sessions');
+    expect(listRes.status).toBe(200);
+    const listBody = (await listRes.json()) as {
+      sessions: Array<{ id: string }>;
+      summary: { totalValidBlocks: number; internalInterruptions: number };
+    };
+    expect(listBody.sessions).toHaveLength(1);
+    expect(listBody.summary.totalValidBlocks).toBe(1);
+    expect(listBody.summary.internalInterruptions).toBe(1);
+
+    const delRes = await app.request(
+      `/api/goals/mod-focus/focus/sessions/${createdSession.session.id}`,
+      { method: 'DELETE' },
+    );
+    expect(delRes.status).toBe(200);
+  });
 });

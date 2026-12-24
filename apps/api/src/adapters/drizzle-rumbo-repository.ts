@@ -7,13 +7,24 @@ import {
   type CycleLog,
   type CyclePlanState,
   type Diagnosis,
+  type FocusInterruption,
+  type FocusModeId,
+  type FocusSession,
+  type FocusSessionId,
+  type FocusSessionOutcome,
   type Goal,
+  type GoalBenchmark,
+  type GoalBenchmarkEntry,
+  type GoalBenchmarkId,
   type GoalId,
+  type GoalModuleId,
   type GoalPlanConfig,
   type GoalResource,
   type GoalResourceId,
   type PlanBlock,
   type PlanSlotDay,
+  type ProgressEntry,
+  type ProgressEntryId,
   type RecurringStatus,
   type Relation,
   type RelationId,
@@ -25,8 +36,11 @@ import type { RumboDatabase } from '../db/client.js';
 import {
   cycleLogsTable,
   cyclePlanStatesTable,
+  focusSessionsTable,
+  goalBenchmarksTable,
   goalResourcesTable,
   goalsTable,
+  progressEntriesTable,
   relationsTable,
   tagsTable,
 } from '../db/schema.js';
@@ -36,6 +50,33 @@ type RelationRow = typeof relationsTable.$inferSelect;
 type CycleLogRow = typeof cycleLogsTable.$inferSelect;
 type CyclePlanStateRow = typeof cyclePlanStatesTable.$inferSelect;
 type GoalResourceRow = typeof goalResourcesTable.$inferSelect;
+type ProgressEntryRow = typeof progressEntriesTable.$inferSelect;
+type GoalBenchmarkRow = typeof goalBenchmarksTable.$inferSelect;
+type FocusSessionRow = typeof focusSessionsTable.$inferSelect;
+
+function toDomainFocusSession(row: FocusSessionRow): FocusSession {
+  let interruptions: FocusInterruption[] = [];
+  try {
+    interruptions = JSON.parse(row.interruptionsJson) as FocusInterruption[];
+  } catch {
+    interruptions = [];
+  }
+  return {
+    id: row.id,
+    goalId: row.goalId,
+    subGoalId: row.subGoalId ?? undefined,
+    taskTitle: row.taskTitle,
+    mode: row.mode as FocusModeId,
+    plannedDurationSec: row.plannedDurationSec,
+    actualDurationSec: row.actualDurationSec,
+    estimatedBlocks: row.estimatedBlocks ?? undefined,
+    outcome: row.outcome as FocusSessionOutcome,
+    annulReason: row.annulReason ?? undefined,
+    interruptions,
+    startedAt: row.startedAt,
+    endedAt: row.endedAt,
+  };
+}
 
 function parseStoredCadence(raw: string | null): Cadence {
   if (!raw) return { ...CADENCE_PRESETS.weekly };
@@ -65,6 +106,7 @@ function toDomainGoal(row: GoalRow): Goal {
   const base = {
     id: row.id,
     title: row.title,
+    module: (row.module as GoalModuleId | null) ?? undefined,
     tagIds,
     subGoals,
     plan: row.planJson
@@ -159,6 +201,42 @@ function toDomainGoalResource(row: GoalResourceRow): GoalResource {
   };
 }
 
+function toDomainProgressEntry(row: ProgressEntryRow): ProgressEntry {
+  return {
+    id: row.id,
+    goalId: row.goalId,
+    date: row.date,
+    weightKg:
+      row.weightKg !== null && row.weightKg !== undefined
+        ? Number(row.weightKg)
+        : undefined,
+    note: row.note ?? undefined,
+    photoUrl: row.photoUrl ?? undefined,
+    photoStoragePath: row.photoStoragePath ?? undefined,
+    createdAt: row.createdAt,
+  };
+}
+
+function toDomainGoalBenchmark(row: GoalBenchmarkRow): GoalBenchmark {
+  let entries: GoalBenchmarkEntry[] = [];
+  if (row.entriesJson) {
+    try {
+      const parsed = JSON.parse(row.entriesJson) as GoalBenchmarkEntry[];
+      if (Array.isArray(parsed)) entries = parsed;
+    } catch {
+      entries = [];
+    }
+  }
+  return {
+    id: row.id,
+    goalId: row.goalId,
+    name: row.name,
+    unit: row.unit,
+    entries,
+    createdAt: row.createdAt,
+  };
+}
+
 /**
  * SQLite + Drizzle adapter implementing the @rumbo/core RumboRepository port.
  */
@@ -184,6 +262,7 @@ export class DrizzleRumboRepository implements RumboRepository {
       id: goal.id,
       kind: goal.kind,
       title: goal.title,
+      module: goal.module ?? null,
       status: goal.status,
       cadence: goal.kind === 'recurring' ? JSON.stringify(goal.cadence) : null,
       targetCount:
@@ -397,6 +476,150 @@ export class DrizzleRumboRepository implements RumboRepository {
     this.db
       .delete(goalResourcesTable)
       .where(eq(goalResourcesTable.id, id))
+      .run();
+  }
+
+  async listProgressEntries(
+    goalId?: GoalId,
+  ): Promise<readonly ProgressEntry[]> {
+    const rows = goalId
+      ? this.db
+          .select()
+          .from(progressEntriesTable)
+          .where(eq(progressEntriesTable.goalId, goalId))
+          .all()
+      : this.db.select().from(progressEntriesTable).all();
+    return rows.map(toDomainProgressEntry);
+  }
+
+  async findProgressEntryById(
+    id: ProgressEntryId,
+  ): Promise<ProgressEntry | undefined> {
+    const row = this.db
+      .select()
+      .from(progressEntriesTable)
+      .where(eq(progressEntriesTable.id, id))
+      .get();
+    return row ? toDomainProgressEntry(row) : undefined;
+  }
+
+  async saveProgressEntry(entry: ProgressEntry): Promise<void> {
+    const values = {
+      id: entry.id,
+      goalId: entry.goalId,
+      date: entry.date,
+      weightKg: entry.weightKg ?? null,
+      note: entry.note ?? null,
+      photoUrl: entry.photoUrl ?? null,
+      photoStoragePath: entry.photoStoragePath ?? null,
+      createdAt: entry.createdAt,
+    };
+    this.db
+      .insert(progressEntriesTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: progressEntriesTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async deleteProgressEntry(id: ProgressEntryId): Promise<void> {
+    this.db
+      .delete(progressEntriesTable)
+      .where(eq(progressEntriesTable.id, id))
+      .run();
+  }
+
+  async listGoalBenchmarks(goalId?: GoalId): Promise<readonly GoalBenchmark[]> {
+    const rows = goalId
+      ? this.db
+          .select()
+          .from(goalBenchmarksTable)
+          .where(eq(goalBenchmarksTable.goalId, goalId))
+          .all()
+      : this.db.select().from(goalBenchmarksTable).all();
+    return rows.map(toDomainGoalBenchmark);
+  }
+
+  async findGoalBenchmarkById(
+    id: GoalBenchmarkId,
+  ): Promise<GoalBenchmark | undefined> {
+    const row = this.db
+      .select()
+      .from(goalBenchmarksTable)
+      .where(eq(goalBenchmarksTable.id, id))
+      .get();
+    return row ? toDomainGoalBenchmark(row) : undefined;
+  }
+
+  async saveGoalBenchmark(benchmark: GoalBenchmark): Promise<void> {
+    const values = {
+      id: benchmark.id,
+      goalId: benchmark.goalId,
+      name: benchmark.name,
+      unit: benchmark.unit,
+      entriesJson: JSON.stringify(benchmark.entries),
+      createdAt: benchmark.createdAt,
+    };
+    this.db
+      .insert(goalBenchmarksTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: goalBenchmarksTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async deleteGoalBenchmark(id: GoalBenchmarkId): Promise<void> {
+    this.db
+      .delete(goalBenchmarksTable)
+      .where(eq(goalBenchmarksTable.id, id))
+      .run();
+  }
+
+  async listFocusSessions(goalId?: GoalId): Promise<readonly FocusSession[]> {
+    const rows = goalId
+      ? this.db
+          .select()
+          .from(focusSessionsTable)
+          .where(eq(focusSessionsTable.goalId, goalId))
+          .all()
+      : this.db.select().from(focusSessionsTable).all();
+    return rows.map(toDomainFocusSession);
+  }
+
+  async saveFocusSession(session: FocusSession): Promise<void> {
+    const values = {
+      id: session.id,
+      goalId: session.goalId,
+      subGoalId: session.subGoalId ?? null,
+      taskTitle: session.taskTitle,
+      mode: session.mode,
+      plannedDurationSec: session.plannedDurationSec,
+      actualDurationSec: session.actualDurationSec,
+      estimatedBlocks: session.estimatedBlocks ?? null,
+      outcome: session.outcome,
+      annulReason: session.annulReason ?? null,
+      interruptionsJson: JSON.stringify(session.interruptions),
+      startedAt: session.startedAt,
+      endedAt: session.endedAt,
+    };
+    this.db
+      .insert(focusSessionsTable)
+      .values(values)
+      .onConflictDoUpdate({
+        target: focusSessionsTable.id,
+        set: values,
+      })
+      .run();
+  }
+
+  async deleteFocusSession(id: FocusSessionId): Promise<void> {
+    this.db
+      .delete(focusSessionsTable)
+      .where(eq(focusSessionsTable.id, id))
       .run();
   }
 }

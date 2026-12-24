@@ -3,32 +3,49 @@ import path from 'node:path';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import {
+  addGoalBenchmarkEntry,
+  addGoalProgressEntry,
   addGoalResource,
   addGoalSubGoal,
   connectGoalSubGoals,
   connectGoals,
   createGoal,
+  createGoalBenchmark,
+  deleteGoalBenchmark,
+  deleteGoalFocusSession,
   disconnectGoalSubGoals,
   getGoalPeriodPlan,
   getGraphSnapshot,
   getPeriodSchedule,
+  listGoalBenchmarks,
+  listGoalFocusSessions,
+  listGoalProgress,
   listGoalResourcesForGoal,
   recordGoalCycle,
+  recordGoalFocusSession,
+  removeGoalBenchmarkEntry,
+  removeGoalProgressEntry,
   removeGoalResource,
   removeGoalSubGoal,
+  renameGoalSubGoal,
   saveGoalPlan,
   toggleGoalPeriodBlock,
   toggleGoalSubGoal,
   updateGoalDetails,
   updateGoalPeriodPlan,
+  updateGoalProgressEntry,
   updateGoalResource,
   updateGoalStatus,
   type CadenceInput,
   type CreateGoalCommand,
   type CreateSubGoalInput,
+  type FocusModeId,
+  type FocusSessionOutcome,
+  type GoalModuleId,
   type GoalPlanConfig,
   type GoalResourceKind,
   type GoalStatus,
+  type RecordFocusInterruptionInput,
   type RecordGoalCycleCommand,
   type Relation,
   type RumboRepository,
@@ -76,6 +93,7 @@ interface CreateGoalRequestBody {
   readonly id?: string;
   readonly kind?: 'finite' | 'recurring';
   readonly title?: string;
+  readonly module?: GoalModuleId;
   readonly status?: GoalStatus;
   readonly cadence?: CadenceInput;
   readonly targetCount?: number;
@@ -140,6 +158,7 @@ export function createApiApp(
     const shared = {
       id,
       title: body.title,
+      module: body.module,
       tagIds: body.tagIds,
       subGoals: body.subGoals,
       clarity: body.clarity,
@@ -244,6 +263,20 @@ export function createApiApp(
     if (!result.ok) {
       const statusCode = result.error.includes('not found') ? 404 : 400;
       return c.json({ error: result.error }, statusCode);
+    }
+    return c.json({ goal: result.value });
+  });
+
+  app.patch('/api/goals/:id/subgoals/:subGoalId', async (c) => {
+    const goalId = c.req.param('id');
+    const subGoalId = c.req.param('subGoalId');
+    const body = await c.req.json<{ title?: string }>();
+    if (!body.title || !body.title.trim()) {
+      return c.json({ error: 'title is required.' }, 400);
+    }
+    const result = await renameGoalSubGoal(repo, goalId, subGoalId, body.title);
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
     }
     return c.json({ goal: result.value });
   });
@@ -574,6 +607,371 @@ export function createApiApp(
     }
 
     return c.json({ ok: true, resource: result.value });
+  });
+
+  // --- Goal Progress (weight, notes, progress photos) ---
+
+  app.get('/api/goals/:id/progress', async (c) => {
+    const result = await listGoalProgress(repo, c.req.param('id'));
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ entries: result.value });
+  });
+
+  app.post('/api/goals/:id/progress', async (c) => {
+    const goalId = c.req.param('id');
+    const goal = await repo.findGoalById(goalId);
+    if (!goal) {
+      return c.json({ error: `Goal "${goalId}" not found.` }, 404);
+    }
+
+    const formData = await c.req.formData();
+    const rawDate = formData.get('date');
+    const rawWeight = formData.get('weightKg');
+    const rawNote = formData.get('note');
+    const fileEntry = formData.get('file');
+
+    const date = typeof rawDate === 'string' ? rawDate : '';
+    const weightText = typeof rawWeight === 'string' ? rawWeight.trim() : '';
+    const weightKg = weightText === '' ? undefined : Number(weightText);
+    const note = typeof rawNote === 'string' ? rawNote : undefined;
+
+    let photoUrl: string | undefined;
+    let photoStoragePath: string | undefined;
+    let diskPath: string | undefined;
+
+    if (
+      fileEntry &&
+      typeof fileEntry !== 'string' &&
+      typeof fileEntry.arrayBuffer === 'function' &&
+      (fileEntry.type !== '' || (fileEntry.name ?? '') !== '')
+    ) {
+      const ext = ALLOWED_IMAGE_MIMES[fileEntry.type];
+      if (!ext) {
+        return c.json(
+          {
+            error: `Unsupported image type "${fileEntry.type || 'unknown'}". Allowed: png, jpeg, webp, gif.`,
+          },
+          400,
+        );
+      }
+      const bytes = new Uint8Array(await fileEntry.arrayBuffer());
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_IMAGE_BYTES) {
+        return c.json(
+          { error: 'Image size must be between 1 byte and 10 MB.' },
+          400,
+        );
+      }
+      const filename = `${crypto.randomUUID()}.${ext}`;
+      diskPath = path.join(uploadsDir, filename);
+      await mkdir(uploadsDir, { recursive: true });
+      await writeFile(diskPath, bytes);
+      photoStoragePath = filename;
+      photoUrl = `/api/uploads/${filename}`;
+    }
+
+    const result = await addGoalProgressEntry(repo, {
+      id: crypto.randomUUID(),
+      goalId,
+      date,
+      weightKg,
+      note,
+      photoUrl,
+      photoStoragePath,
+    });
+
+    if (!result.ok) {
+      if (diskPath) await unlink(diskPath).catch(() => undefined);
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ entry: result.value }, 201);
+  });
+
+  app.patch('/api/goals/:id/progress/:entryId', async (c) => {
+    const goalId = c.req.param('id');
+    const entryId = c.req.param('entryId');
+    const existing = await repo.findProgressEntryById(entryId);
+    if (!existing || existing.goalId !== goalId) {
+      return c.json(
+        { error: `Progress entry "${entryId}" not found for goal "${goalId}".` },
+        404,
+      );
+    }
+
+    const formData = await c.req.formData();
+    const hasDate = formData.has('date');
+    const rawDate = formData.get('date');
+    const hasWeight = formData.has('weightKg');
+    const rawWeight = formData.get('weightKg');
+    const hasNote = formData.has('note');
+    const rawNote = formData.get('note');
+    const rawRemovePhoto = formData.get('removePhoto');
+    const removePhoto = rawRemovePhoto === 'true' || rawRemovePhoto === '1';
+    const fileEntry = formData.get('file');
+
+    const date = hasDate && typeof rawDate === 'string' ? rawDate : undefined;
+    let weightKg: number | null | undefined;
+    if (hasWeight) {
+      const weightText = typeof rawWeight === 'string' ? rawWeight.trim() : '';
+      weightKg = weightText === '' ? null : Number(weightText);
+    }
+    let note: string | null | undefined;
+    if (hasNote) {
+      note = typeof rawNote === 'string' ? (rawNote.trim() === '' ? null : rawNote) : null;
+    }
+
+    let photoUrl: string | null | undefined;
+    let photoStoragePath: string | null | undefined;
+    let diskPath: string | undefined;
+
+    if (
+      fileEntry &&
+      typeof fileEntry !== 'string' &&
+      typeof fileEntry.arrayBuffer === 'function' &&
+      (fileEntry.type !== '' || (fileEntry.name ?? '') !== '')
+    ) {
+      const ext = ALLOWED_IMAGE_MIMES[fileEntry.type];
+      if (!ext) {
+        return c.json(
+          {
+            error: `Unsupported image type "${fileEntry.type || 'unknown'}". Allowed: png, jpeg, webp, gif.`,
+          },
+          400,
+        );
+      }
+      const bytes = new Uint8Array(await fileEntry.arrayBuffer());
+      if (bytes.byteLength === 0 || bytes.byteLength > MAX_IMAGE_BYTES) {
+        return c.json(
+          { error: 'Image size must be between 1 byte and 10 MB.' },
+          400,
+        );
+      }
+      const filename = `${crypto.randomUUID()}.${ext}`;
+      diskPath = path.join(uploadsDir, filename);
+      await mkdir(uploadsDir, { recursive: true });
+      await writeFile(diskPath, bytes);
+      photoStoragePath = filename;
+      photoUrl = `/api/uploads/${filename}`;
+    } else if (removePhoto) {
+      photoUrl = null;
+      photoStoragePath = null;
+    }
+
+    const result = await updateGoalProgressEntry(repo, {
+      entryId,
+      goalId,
+      date,
+      weightKg,
+      note,
+      photoUrl,
+      photoStoragePath,
+    });
+
+    if (!result.ok) {
+      if (diskPath) await unlink(diskPath).catch(() => undefined);
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+
+    if (
+      existing.photoStoragePath &&
+      existing.photoStoragePath !== result.value.photoStoragePath &&
+      SAFE_UPLOAD_FILENAME_RE.test(existing.photoStoragePath)
+    ) {
+      await unlink(path.join(uploadsDir, existing.photoStoragePath)).catch(
+        (err: NodeJS.ErrnoException) => {
+          if (err.code !== 'ENOENT') throw err;
+        },
+      );
+    }
+
+    return c.json({ entry: result.value });
+  });
+
+  app.delete('/api/goals/:id/progress/:entryId', async (c) => {
+    const goalId = c.req.param('id');
+    const entryId = c.req.param('entryId');
+    const result = await removeGoalProgressEntry(repo, goalId, entryId);
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+
+    if (
+      result.value.photoStoragePath &&
+      SAFE_UPLOAD_FILENAME_RE.test(result.value.photoStoragePath)
+    ) {
+      await unlink(path.join(uploadsDir, result.value.photoStoragePath)).catch(
+        (err: NodeJS.ErrnoException) => {
+          if (err.code !== 'ENOENT') throw err;
+        },
+      );
+    }
+
+    return c.json({ ok: true, entry: result.value });
+  });
+
+  // --- Goal Benchmarks (PRs / key performance marks) ---
+
+  app.get('/api/goals/:id/benchmarks', async (c) => {
+    const result = await listGoalBenchmarks(repo, c.req.param('id'));
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ benchmarks: result.value });
+  });
+
+  app.post('/api/goals/:id/benchmarks', async (c) => {
+    const goalId = c.req.param('id');
+    const body = (await c.req.json()) as {
+      id?: string;
+      name?: string;
+      unit?: string;
+      initialEntry?: {
+        id?: string;
+        date?: string;
+        value?: number;
+        reps?: number;
+        note?: string;
+      };
+    };
+
+    const result = await createGoalBenchmark(repo, {
+      id: body.id ?? crypto.randomUUID(),
+      goalId,
+      name: body.name ?? '',
+      unit: body.unit,
+      initialEntry: body.initialEntry
+        ? {
+            id: body.initialEntry.id ?? crypto.randomUUID(),
+            date: body.initialEntry.date ?? '',
+            value: Number(body.initialEntry.value),
+            reps:
+              body.initialEntry.reps !== undefined
+                ? Number(body.initialEntry.reps)
+                : undefined,
+            note: body.initialEntry.note,
+          }
+        : undefined,
+    });
+
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ benchmark: result.value }, 201);
+  });
+
+  app.post('/api/goals/:id/benchmarks/:benchmarkId/entries', async (c) => {
+    const goalId = c.req.param('id');
+    const benchmarkId = c.req.param('benchmarkId');
+    const body = (await c.req.json()) as {
+      id?: string;
+      date?: string;
+      value?: number;
+      reps?: number;
+      note?: string;
+    };
+
+    const result = await addGoalBenchmarkEntry(repo, {
+      id: body.id ?? crypto.randomUUID(),
+      goalId,
+      benchmarkId,
+      date: body.date ?? '',
+      value: Number(body.value),
+      reps: body.reps !== undefined ? Number(body.reps) : undefined,
+      note: body.note,
+    });
+
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ benchmark: result.value }, 201);
+  });
+
+  app.delete('/api/goals/:id/benchmarks/:benchmarkId/entries/:entryId', async (c) => {
+    const result = await removeGoalBenchmarkEntry(
+      repo,
+      c.req.param('id'),
+      c.req.param('benchmarkId'),
+      c.req.param('entryId'),
+    );
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ benchmark: result.value });
+  });
+
+  app.delete('/api/goals/:id/benchmarks/:benchmarkId', async (c) => {
+    const result = await deleteGoalBenchmark(
+      repo,
+      c.req.param('id'),
+      c.req.param('benchmarkId'),
+    );
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ ok: true, benchmark: result.value });
+  });
+
+  // --- Focus Sessions (Pomodoro & Flowtime) ---
+
+  app.get('/api/goals/:id/focus/sessions', async (c) => {
+    const result = await listGoalFocusSessions(repo, c.req.param('id'));
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json(result.value);
+  });
+
+  app.post('/api/goals/:id/focus/sessions', async (c) => {
+    const goalId = c.req.param('id');
+    const body = (await c.req.json()) as {
+      id?: string;
+      subGoalId?: string;
+      taskTitle?: string;
+      mode?: FocusModeId;
+      plannedDurationSec?: number;
+      actualDurationSec?: number;
+      estimatedBlocks?: number;
+      outcome?: FocusSessionOutcome;
+      annulReason?: string;
+      interruptions?: readonly RecordFocusInterruptionInput[];
+      startedAt?: string;
+      endedAt?: string;
+    };
+
+    const result = await recordGoalFocusSession(repo, {
+      id: body.id ?? crypto.randomUUID(),
+      goalId,
+      subGoalId: body.subGoalId,
+      taskTitle: body.taskTitle ?? '',
+      mode: body.mode ?? '25-5',
+      plannedDurationSec: Number(body.plannedDurationSec ?? 0),
+      actualDurationSec: Number(body.actualDurationSec ?? 0),
+      estimatedBlocks:
+        body.estimatedBlocks !== undefined ? Number(body.estimatedBlocks) : undefined,
+      outcome: body.outcome ?? 'completed',
+      annulReason: body.annulReason,
+      interruptions: body.interruptions,
+      startedAt: body.startedAt,
+      endedAt: body.endedAt,
+    });
+
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ session: result.value }, 201);
+  });
+
+  app.delete('/api/goals/:id/focus/sessions/:sessionId', async (c) => {
+    const result = await deleteGoalFocusSession(
+      repo,
+      c.req.param('id'),
+      c.req.param('sessionId'),
+    );
+    if (!result.ok) {
+      return c.json({ error: result.error }, errorStatusFor(result.error));
+    }
+    return c.json({ ok: true, id: result.value.id });
   });
 
   app.get('/api/uploads/:filename', async (c) => {
