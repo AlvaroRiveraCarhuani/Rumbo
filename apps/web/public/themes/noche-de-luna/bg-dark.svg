@@ -1,0 +1,176 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#010203"/>
+      <stop offset="48%" stop-color="#04060a"/>
+      <stop offset="78%" stop-color="#0b0e14"/>
+      <stop offset="100%" stop-color="#040609"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#e2dccb" stop-opacity="0.4"/>
+      <stop offset="38%" stop-color="#b9b3a2" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#b9b3a2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonDisc" cx="42%" cy="36%" r="72%">
+      <stop offset="0%" stop-color="#f4efe1"/>
+      <stop offset="60%" stop-color="#d9d3c1"/>
+      <stop offset="100%" stop-color="#b3ad9c"/>
+    </radialGradient>
+    <linearGradient id="waterNight" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0c1017"/>
+      <stop offset="42%" stop-color="#070a0f"/>
+      <stop offset="100%" stop-color="#010203"/>
+    </linearGradient>
+    <radialGradient id="calmNight" cx="50%" cy="46%" r="56%">
+      <stop offset="0%" stop-color="#020304" stop-opacity="0.6"/>
+      <stop offset="62%" stop-color="#020304" stop-opacity="0.26"/>
+      <stop offset="100%" stop-color="#020304" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteNight" cx="50%" cy="48%" r="76%">
+      <stop offset="48%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.86"/>
+    </radialGradient>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.1"/></feComponentTransfer>
+    </filter>
+    <filter id="cloudBlur"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="cloudSoft"><feGaussianBlur stdDeviation="7"/></filter>
+
+    <g id="islandSilhouette">
+      <!-- Isla en silueta -->
+      <path d="M180 560 C 260 546, 320 528, 390 522 C 440 518, 480 526, 540 532 C 600 538, 650 552, 700 560 Z" fill="#010203"/>
+      <!-- Árbol solitario -->
+      <g fill="none" stroke="#010203" stroke-linecap="round">
+        <path d="M520 534 C 517 502, 522 482, 516 456" stroke-width="7"/>
+        <path d="M517 500 C 500 486, 486 478, 468 474" stroke-width="4.6"/>
+        <path d="M518 488 C 534 476, 550 468, 570 464" stroke-width="4.6"/>
+        <path d="M515 468 C 502 454, 495 442, 492 428" stroke-width="3.6"/>
+        <path d="M516 460 C 529 446, 541 438, 555 432" stroke-width="3.6"/>
+        <path d="M490 476 C 478 470, 468 466, 456 464" stroke-width="3"/>
+        <path d="M558 468 C 570 462, 580 456, 590 448" stroke-width="3"/>
+        <path d="M530 476 C 536 462, 538 452, 536 442" stroke-width="3"/>
+      </g>
+      <!-- Lobo aullando -->
+      <path d="M412 528 C 408 520, 410 508, 418 504 C 418 498, 420 492, 424 488 L 426 481 L 430 486 C 434 488, 436 492, 434 497 L 440 506 L 432 510 C 432 518, 432 524, 434 528 Z" fill="#010203"/>
+      <path d="M424 488 C 421 486, 419 482, 418 478 C 422 480, 425 483, 428 486 Z" fill="#010203"/>
+      <!-- Cuervo posado -->
+      <path d="M540 464 C 544 460, 550 460, 553 463 L 560 465 L 553 467 C 550 470, 545 470, 542 468 Z" fill="#010203"/>
+    </g>
+  </defs>
+
+  <!-- Cielo negro profundo -->
+  <rect width="1600" height="900" fill="url(#nightSky)"/>
+
+  <!-- Estrellas tenues -->
+  <g fill="#d5d8dd">
+    <circle cx="84" cy="64" r="1.3" opacity="0.7"/>
+    <circle cx="162" cy="126" r="1" opacity="0.5"/>
+    <circle cx="248" cy="52" r="1.2" opacity="0.65"/>
+    <circle cx="346" cy="108" r="0.9" opacity="0.45"/>
+    <circle cx="452" cy="46" r="1.2" opacity="0.6"/>
+    <circle cx="560" cy="118" r="0.9" opacity="0.45"/>
+    <circle cx="672" cy="64" r="1.1" opacity="0.55"/>
+    <circle cx="778" cy="130" r="0.9" opacity="0.4"/>
+    <circle cx="878" cy="48" r="1.1" opacity="0.5"/>
+    <circle cx="1440" cy="60" r="1.2" opacity="0.6"/>
+    <circle cx="1518" cy="124" r="1" opacity="0.5"/>
+    <circle cx="1560" cy="226" r="1.1" opacity="0.45"/>
+    <circle cx="1476" cy="286" r="0.9" opacity="0.4"/>
+    <circle cx="96" cy="252" r="1" opacity="0.45"/>
+    <circle cx="146" cy="370" r="0.9" opacity="0.4"/>
+    <circle cx="1258" cy="82" r="1" opacity="0.45"/>
+    <circle cx="1334" cy="140" r="0.9" opacity="0.4"/>
+  </g>
+  <g stroke="#d5d8dd" stroke-width="1" stroke-linecap="round" opacity="0.5">
+    <path d="M196 214v6M193 217h6"/>
+    <path d="M618 190v6M615 193h6"/>
+    <path d="M1386 176v5M1383.5 178.5h5"/>
+  </g>
+
+  <!-- Luna pálida (centro 1120,300 · radio 118) -->
+  <g transform="translate(1120 300)">
+    <circle r="380" fill="url(#moonGlow)"/>
+    <circle r="118" fill="url(#moonDisc)"/>
+    <g fill="#b6b0a0" opacity="0.5">
+      <circle cx="-40" cy="-24" r="20"/>
+      <circle cx="22" cy="30" r="14"/>
+      <circle cx="-10" cy="48" r="9"/>
+      <circle cx="48" cy="-30" r="10"/>
+      <circle cx="-66" cy="18" r="8"/>
+      <circle cx="8" cy="-52" r="12"/>
+    </g>
+    <circle r="110" fill="none" stroke="#fbf6e8" stroke-width="1.4" opacity="0.28"/>
+  </g>
+
+  <!-- Nubes grises alrededor de la luna -->
+  <g filter="url(#cloudBlur)">
+    <ellipse cx="840" cy="400" rx="170" ry="44" fill="#12151b"/>
+    <ellipse cx="930" cy="366" rx="126" ry="36" fill="#1a1e25"/>
+    <ellipse cx="756" cy="424" rx="118" ry="30" fill="#0d1015"/>
+    <ellipse cx="1380" cy="368" rx="184" ry="46" fill="#11141a"/>
+    <ellipse cx="1264" cy="408" rx="132" ry="34" fill="#181c23"/>
+    <ellipse cx="1486" cy="426" rx="124" ry="30" fill="#0c0f14"/>
+    <ellipse cx="420" cy="512" rx="250" ry="26" fill="#0d1016"/>
+    <ellipse cx="1220" cy="514" rx="230" ry="22" fill="#0b0e13"/>
+  </g>
+  <!-- Nubes que rozan la luna -->
+  <g filter="url(#cloudSoft)">
+    <ellipse cx="1044" cy="374" rx="118" ry="17" fill="#07090d" opacity="0.92"/>
+    <ellipse cx="1200" cy="352" rx="96" ry="13" fill="#07090d" opacity="0.82"/>
+    <ellipse cx="1120" cy="404" rx="140" ry="16" fill="#05070a" opacity="0.88"/>
+    <ellipse cx="880" cy="342" rx="90" ry="12" fill="#6a707a" opacity="0.14"/>
+    <ellipse cx="1350" cy="336" rx="96" ry="11" fill="#6a707a" opacity="0.12"/>
+  </g>
+
+  <!-- Horizonte y agua espejo -->
+  <rect x="0" y="560" width="1600" height="340" fill="url(#waterNight)"/>
+  <path d="M0 560 H1600" stroke="#2b3038" stroke-width="1.2" opacity="0.6"/>
+
+  <!-- Reflejo de las nubes -->
+  <g filter="url(#cloudBlur)" opacity="0.55">
+    <ellipse cx="850" cy="640" rx="180" ry="34" fill="#0c0f14"/>
+    <ellipse cx="1380" cy="636" rx="180" ry="32" fill="#0a0d12"/>
+  </g>
+
+  <!-- Reflejo de la luna en el agua -->
+  <g fill="#ddd7c6">
+    <ellipse cx="1120" cy="592" rx="92" ry="6" opacity="0.26"/>
+    <ellipse cx="1124" cy="616" rx="70" ry="5" opacity="0.2"/>
+    <ellipse cx="1116" cy="646" rx="56" ry="4.4" opacity="0.16"/>
+    <ellipse cx="1122" cy="682" rx="44" ry="4" opacity="0.12"/>
+    <ellipse cx="1118" cy="724" rx="32" ry="3.4" opacity="0.09"/>
+    <ellipse cx="1120" cy="770" rx="22" ry="3" opacity="0.06"/>
+  </g>
+  <g stroke="#020304" stroke-width="2" opacity="0.65">
+    <path d="M1010 602h220M1024 630h196M1040 664h168M1052 702h144M1066 744h116"/>
+  </g>
+
+  <!-- Reflejo de la isla -->
+  <g opacity="0.28" transform="translate(0 1120) scale(1 -1)">
+    <use href="#islandSilhouette"/>
+  </g>
+  <g stroke="#020304" stroke-width="2" opacity="0.55">
+    <path d="M240 580h380M300 604h260M360 632h150"/>
+  </g>
+
+  <!-- Halo de bruma detrás de la isla para que la silueta se lea -->
+  <g filter="url(#cloudBlur)" opacity="0.6">
+    <ellipse cx="400" cy="516" rx="320" ry="26" fill="#343b47"/>
+    <ellipse cx="540" cy="486" rx="190" ry="20" fill="#262c36"/>
+  </g>
+  <!-- Isla en silueta (árbol, lobo, cuervo) -->
+  <use href="#islandSilhouette"/>
+
+  <!-- Velo central oscuro y sereno -->
+  <rect width="1600" height="900" fill="url(#calmNight)"/>
+
+  <!-- Marco discreto -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#010203" stroke-width="14"/>
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#2d333e" stroke-width="2" opacity="0.6"/>
+  <rect x="40" y="40" width="1520" height="820" fill="none" stroke="#4d5563" stroke-width="1" opacity="0.32"/>
+
+  <rect width="1600" height="900" filter="url(#grain)"/>
+  <rect width="1600" height="900" fill="url(#vignetteNight)"/>
+</svg>

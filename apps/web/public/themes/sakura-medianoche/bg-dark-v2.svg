@@ -1,0 +1,730 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- ============ CIELO Y LUZ ============ -->
+    <linearGradient id="nightSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#010105"/>
+      <stop offset="26%" stop-color="#04030d"/>
+      <stop offset="54%" stop-color="#0d0921"/>
+      <stop offset="76%" stop-color="#170d2c"/>
+      <stop offset="100%" stop-color="#05020d"/>
+    </linearGradient>
+    <radialGradient id="washRose" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff5f9e" stop-opacity="0.26"/>
+      <stop offset="55%" stop-color="#a03a9a" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#a03a9a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="washCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#2fa8c8" stop-opacity="0.2"/>
+      <stop offset="60%" stop-color="#2f6a9a" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#2f6a9a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="horizonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#d070a8" stop-opacity="0.3"/>
+      <stop offset="45%" stop-color="#6a3a8a" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#3a1f5a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff9ccb" stop-opacity="0.42"/>
+      <stop offset="22%" stop-color="#ff6aa6" stop-opacity="0.2"/>
+      <stop offset="48%" stop-color="#ff4f92" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#ff4f92" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="moonDisc" cx="38%" cy="32%" r="76%">
+      <stop offset="0%" stop-color="#fff3f8"/>
+      <stop offset="40%" stop-color="#ffc0d8"/>
+      <stop offset="78%" stop-color="#e974a6"/>
+      <stop offset="100%" stop-color="#b8467e"/>
+    </radialGradient>
+    <radialGradient id="moonPool" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff8fc4" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ff8fc4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shaftGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffd0e4" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#ff9cc8" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#ff9cc8" stop-opacity="0"/>
+    </linearGradient>
+
+    <!-- ============ NIEBLA Y NUBES ============ -->
+    <linearGradient id="fogGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c9a0d6" stop-opacity="0"/>
+      <stop offset="46%" stop-color="#e0aacf" stop-opacity="0.6"/>
+      <stop offset="72%" stop-color="#b78ac6" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#7a5a9a" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="fogCool" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#6a5a9a" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#8a7ab8" stop-opacity="0.46"/>
+      <stop offset="100%" stop-color="#3a2f5a" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="fogMoon" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffd0e4" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ffb1d3" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ============ CIUDAD ============ -->
+    <linearGradient id="farHaze" x1="0" y1="620" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2a1e46"/>
+      <stop offset="38%" stop-color="#17112c"/>
+      <stop offset="100%" stop-color="#090614"/>
+    </linearGradient>
+    <linearGradient id="midBldg" x1="0" y1="520" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221838"/>
+      <stop offset="30%" stop-color="#151029"/>
+      <stop offset="70%" stop-color="#0b0818"/>
+      <stop offset="100%" stop-color="#04030a"/>
+    </linearGradient>
+    <linearGradient id="lowBldg" x1="0" y1="770" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#18122c"/>
+      <stop offset="100%" stop-color="#06040e"/>
+    </linearGradient>
+    <pattern id="winGrid" width="16" height="20" patternUnits="userSpaceOnUse">
+      <rect x="4" y="5" width="8" height="11" rx="1" fill="#33294f" opacity="0.5"/>
+    </pattern>
+
+    <!-- ============ PRIMER PLANO ============ -->
+    <linearGradient id="roofGrad" x1="0" y1="700" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0d0a1a"/>
+      <stop offset="30%" stop-color="#070511"/>
+      <stop offset="100%" stop-color="#020108"/>
+    </linearGradient>
+    <linearGradient id="roofEdge" x1="0" y1="0" x2="660" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2c2440" stop-opacity="0.35"/>
+      <stop offset="55%" stop-color="#70426a" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffb1d3" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="toriiGrad" x1="1262" y1="612" x2="1538" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#431328"/>
+      <stop offset="45%" stop-color="#260b18"/>
+      <stop offset="100%" stop-color="#0d0309"/>
+    </linearGradient>
+    <linearGradient id="toriiRim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ffc2de" stop-opacity="0.7"/>
+      <stop offset="100%" stop-color="#ff7eb6" stop-opacity="0.08"/>
+    </linearGradient>
+    <linearGradient id="toriiBackdrop" x1="0" y1="596" x2="0" y2="806" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#04020b" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#04020b" stop-opacity="0.72"/>
+    </linearGradient>
+    <linearGradient id="groundGrad" x1="0" y1="798" x2="0" y2="900" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0b0916"/>
+      <stop offset="100%" stop-color="#020107"/>
+    </linearGradient>
+    <linearGradient id="wetStreak" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ff7eb6" stop-opacity="0.55"/>
+      <stop offset="55%" stop-color="#ff7eb6" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#ff7eb6" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="signSpillPink" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff7eb6" stop-opacity="0.38"/>
+      <stop offset="100%" stop-color="#ff7eb6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="signSpillCyan" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#7de3ff" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#7de3ff" stop-opacity="0"/>
+    </radialGradient>
+
+    <!-- ============ VELO, VIÑETA Y GRANO ============ -->
+    <radialGradient id="calmNight" cx="50%" cy="46%" r="58%">
+      <stop offset="0%" stop-color="#010105" stop-opacity="0.78"/>
+      <stop offset="58%" stop-color="#010105" stop-opacity="0.44"/>
+      <stop offset="100%" stop-color="#010105" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteNight" cx="50%" cy="47%" r="76%">
+      <stop offset="34%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="68%" stop-color="#03010a" stop-opacity="0.34"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.97"/>
+    </radialGradient>
+
+    <!-- ============ FILTROS ============ -->
+    <filter id="grainFine" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+    </filter>
+    <filter id="grainCoarse" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.34" numOctaves="2" stitchTiles="stitch" result="n"/>
+      <feColorMatrix in="n" type="saturate" values="0"/>
+      <feGaussianBlur stdDeviation="0.5"/>
+    </filter>
+    <filter id="cloudWisp" x="-25%" y="-90%" width="150%" height="280%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.008 0.018" numOctaves="4" seed="7" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="150" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="3.2"/>
+    </filter>
+    <filter id="cloudWisp2" x="-30%" y="-120%" width="160%" height="340%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.011 0.024" numOctaves="3" seed="23" result="n"/>
+      <feDisplacementMap in="SourceGraphic" in2="n" scale="105" xChannelSelector="R" yChannelSelector="G" result="d"/>
+      <feGaussianBlur in="d" stdDeviation="2.2"/>
+    </filter>
+    <filter id="fogNoise" x="-5%" y="-40%" width="110%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0032 0.013" numOctaves="5" seed="14" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.7 0 0 0 -0.5" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="f"/>
+      <feGaussianBlur in="f" stdDeviation="3"/>
+    </filter>
+    <filter id="fogNoise2" x="-5%" y="-40%" width="110%" height="180%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.0026 0.017" numOctaves="5" seed="31" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  1.6 0 0 0 -0.48" result="a"/>
+      <feComposite in="SourceGraphic" in2="a" operator="in" result="f"/>
+      <feGaussianBlur in="f" stdDeviation="4"/>
+    </filter>
+    <filter id="blurFar" x="-5%" y="-10%" width="110%" height="120%"><feGaussianBlur stdDeviation="1.7"/></filter>
+    <filter id="blurWin" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.4"/></filter>
+    <filter id="blurSoft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="shaftBlur" x="-30%" y="-20%" width="160%" height="140%"><feGaussianBlur stdDeviation="22"/></filter>
+    <filter id="moonMare" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.6"/></filter>
+    <filter id="neonBlur" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="11"/></filter>
+    <filter id="petalSoft" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="1.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+
+    <!-- ============ PIEZAS REUTILIZABLES ============ -->
+    <g id="blossom">
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.2" fill="currentColor" transform="rotate(288)"/>
+      <circle r="1.7" fill="#fff0f6"/>
+    </g>
+    <g id="sakuraBranch">
+      <g fill="none" stroke-linecap="round">
+        <path d="M-10 96 C 70 112, 150 140, 232 170 C 300 194, 366 216, 446 228" stroke-width="10"/>
+        <path d="M232 170 C 262 150, 300 138, 348 134" stroke-width="5.4"/>
+        <path d="M330 206 C 356 190, 392 182, 432 184" stroke-width="4.2"/>
+        <path d="M150 140 C 170 166, 196 184, 236 194" stroke-width="4.6"/>
+        <path d="M392 220 C 424 238, 458 248, 496 248" stroke-width="3.4"/>
+        <path d="M92 118 C 118 96, 150 84, 188 78" stroke-width="4.2"/>
+        <path d="M188 78 C 206 68, 222 64, 240 62" stroke-width="2.6"/>
+        <path d="M348 134 C 372 122, 394 118, 420 118" stroke-width="2.4"/>
+        <path d="M432 184 C 452 176, 470 174, 488 178" stroke-width="2.2"/>
+        <path d="M496 248 C 512 252, 526 254, 542 252" stroke-width="2.4"/>
+        <path d="M236 194 C 252 202, 264 214, 272 226" stroke-width="2.2"/>
+        <path d="M70 112 C 62 96, 52 86, 40 80" stroke-width="2.4"/>
+      </g>
+    </g>
+
+    <!-- Ventanas encendidas (se reutilizan para el halo y el trazo nítido) -->
+    <g id="winWarm" fill="#ffb6d2">
+      <rect x="112" y="612" width="7" height="10"/><rect x="124" y="612" width="7" height="10"/>
+      <rect x="112" y="636" width="7" height="10"/><rect x="124" y="636" width="7" height="10"/>
+      <rect x="112" y="660" width="7" height="10"/><rect x="124" y="660" width="7" height="10"/>
+      <rect x="76" y="694" width="7" height="10"/><rect x="92" y="694" width="7" height="10"/>
+      <rect x="0" y="664" width="7" height="10"/><rect x="18" y="664" width="7" height="10"/>
+      <rect x="0" y="688" width="7" height="10"/><rect x="34" y="688" width="7" height="10"/>
+      <rect x="150" y="680" width="7" height="10"/><rect x="166" y="680" width="7" height="10"/>
+      <rect x="182" y="680" width="7" height="10"/><rect x="198" y="680" width="7" height="10"/>
+      <rect x="220" y="574" width="7" height="10"/><rect x="236" y="574" width="7" height="10"/>
+      <rect x="268" y="574" width="7" height="10"/><rect x="220" y="598" width="7" height="10"/>
+      <rect x="220" y="622" width="7" height="10"/><rect x="252" y="622" width="7" height="10"/>
+      <rect x="268" y="622" width="7" height="10"/><rect x="220" y="646" width="7" height="10"/>
+      <rect x="236" y="646" width="7" height="10"/><rect x="268" y="646" width="7" height="10"/>
+      <rect x="220" y="670" width="7" height="10"/><rect x="252" y="670" width="7" height="10"/>
+      <rect x="236" y="690" width="7" height="8"/><rect x="268" y="690" width="7" height="8"/>
+      <rect x="292" y="642" width="7" height="10"/><rect x="308" y="642" width="7" height="10"/>
+      <rect x="324" y="642" width="7" height="10"/><rect x="340" y="642" width="7" height="10"/>
+      <rect x="292" y="666" width="7" height="10"/><rect x="324" y="666" width="7" height="10"/>
+      <rect x="308" y="688" width="7" height="8"/><rect x="340" y="688" width="7" height="8"/>
+      <rect x="428" y="684" width="7" height="10"/><rect x="460" y="684" width="7" height="10"/>
+      <rect x="1270" y="764" width="7" height="10"/><rect x="1286" y="764" width="7" height="10"/>
+      <rect x="1254" y="786" width="7" height="10"/><rect x="1286" y="786" width="7" height="10"/>
+      <rect x="1326" y="720" width="7" height="10"/><rect x="1342" y="720" width="7" height="10"/>
+      <rect x="1326" y="742" width="7" height="10"/><rect x="1342" y="764" width="7" height="10"/>
+      <rect x="1368" y="664" width="7" height="10"/><rect x="1400" y="664" width="7" height="10"/>
+      <rect x="1384" y="686" width="7" height="10"/><rect x="1416" y="686" width="7" height="10"/>
+      <rect x="1368" y="708" width="7" height="10"/><rect x="1400" y="708" width="7" height="10"/>
+      <rect x="1384" y="730" width="7" height="10"/><rect x="1416" y="730" width="7" height="10"/>
+      <rect x="1368" y="752" width="7" height="10"/><rect x="1400" y="752" width="7" height="10"/>
+      <rect x="1384" y="772" width="7" height="10"/><rect x="1416" y="772" width="7" height="10"/>
+      <rect x="1438" y="616" width="7" height="10"/><rect x="1470" y="616" width="7" height="10"/>
+      <rect x="1486" y="638" width="7" height="10"/><rect x="1438" y="682" width="7" height="10"/>
+      <rect x="1470" y="682" width="7" height="10"/><rect x="1486" y="704" width="7" height="10"/>
+      <rect x="1508" y="638" width="7" height="10"/><rect x="1524" y="638" width="7" height="10"/>
+      <rect x="1556" y="638" width="7" height="10"/><rect x="1508" y="682" width="7" height="10"/>
+      <rect x="1540" y="682" width="7" height="10"/><rect x="1556" y="682" width="7" height="10"/>
+      <rect x="1508" y="726" width="7" height="10"/><rect x="1524" y="726" width="7" height="10"/>
+      <rect x="1556" y="726" width="7" height="10"/><rect x="1508" y="770" width="7" height="10"/>
+      <rect x="1540" y="748" width="7" height="10"/><rect x="1556" y="770" width="7" height="10"/>
+      <rect x="1580" y="642" width="7" height="10"/><rect x="1596" y="642" width="7" height="10"/>
+      <rect x="1580" y="686" width="7" height="10"/><rect x="1596" y="686" width="7" height="10"/>
+      <rect x="1580" y="730" width="7" height="10"/><rect x="1596" y="752" width="7" height="10"/>
+    </g>
+    <g id="winCyan" fill="#7de3ff">
+      <rect x="252" y="598" width="7" height="10"/><rect x="236" y="622" width="7" height="10"/>
+      <rect x="308" y="666" width="6" height="9"/><rect x="1310" y="742" width="6" height="9"/>
+      <rect x="1416" y="708" width="6" height="9"/><rect x="1540" y="660" width="6" height="9"/>
+      <rect x="1580" y="708" width="6" height="9"/><rect x="1454" y="638" width="6" height="9"/>
+      <rect x="1270" y="786" width="6" height="9"/>
+    </g>
+    <g id="winAmber" fill="#ffd98a">
+      <rect x="292" y="666" width="6" height="9"/><rect x="1438" y="726" width="6" height="9"/>
+      <rect x="1508" y="704" width="6" height="9"/><rect x="1326" y="764" width="6" height="9"/>
+      <rect x="1556" y="704" width="6" height="9"/><rect x="1400" y="730" width="6" height="9"/>
+    </g>
+    <g id="farLights" fill="#ffc4de" opacity="0.5">
+      <rect x="18" y="704" width="4" height="5"/><rect x="38" y="676" width="4" height="5"/>
+      <rect x="80" y="652" width="4" height="5"/><rect x="168" y="632" width="4" height="5"/>
+      <rect x="188" y="690" width="4" height="5"/><rect x="228" y="664" width="4" height="5"/>
+      <rect x="296" y="666" width="4" height="5"/><rect x="320" y="708" width="4" height="5"/>
+      <rect x="366" y="736" width="4" height="5"/><rect x="398" y="692" width="4" height="5"/>
+      <rect x="466" y="684" width="4" height="5"/><rect x="504" y="758" width="4" height="5"/>
+      <rect x="1262" y="770" width="4" height="5"/><rect x="1312" y="732" width="4" height="5"/>
+      <rect x="1372" y="672" width="4" height="5"/><rect x="1392" y="652" width="4" height="5"/>
+      <rect x="1444" y="612" width="4" height="5"/><rect x="1470" y="658" width="4" height="5"/>
+      <rect x="1520" y="592" width="4" height="5"/><rect x="1556" y="612" width="4" height="5"/>
+      <rect x="1586" y="672" width="4" height="5"/><rect x="1516" y="700" width="4" height="5"/>
+      <rect x="620" y="806" width="4" height="5"/><rect x="724" y="794" width="4" height="5"/>
+      <rect x="840" y="796" width="4" height="5"/><rect x="930" y="824" width="4" height="5"/>
+      <rect x="1010" y="802" width="4" height="5"/><rect x="1104" y="806" width="4" height="5"/>
+      <rect x="1190" y="822" width="4" height="5"/>
+    </g>
+  </defs>
+
+  <!-- ===== 1. CIELO ===== -->
+  <rect width="1600" height="900" fill="url(#nightSky)"/>
+  <g style="mix-blend-mode:screen">
+    <ellipse cx="240" cy="140" rx="560" ry="340" fill="url(#washRose)"/>
+    <ellipse cx="1420" cy="560" rx="480" ry="300" fill="url(#washCyan)"/>
+    <ellipse cx="760" cy="330" rx="420" ry="220" fill="url(#washRose)" opacity="0.55"/>
+    <ellipse cx="800" cy="790" rx="900" ry="250" fill="url(#horizonGlow)"/>
+  </g>
+
+  <!-- ===== 2. ESTRELLAS ===== -->
+  <g fill="#f6ecfa">
+    <circle cx="84" cy="64" r="2.4" opacity="0.95"/>
+    <circle cx="345" cy="108" r="2.4" opacity="0.9"/>
+    <circle cx="672" cy="64" r="2.4" opacity="0.9"/>
+    <circle cx="1475" cy="285" r="2.4" opacity="0.85"/>
+    <circle cx="1560" cy="225" r="2.4" opacity="0.9"/>
+    <circle cx="162" cy="126" r="1.1" opacity="0.55"/><circle cx="248" cy="52" r="1.4" opacity="0.7"/>
+    <circle cx="270" cy="196" r="0.9" opacity="0.45"/><circle cx="452" cy="46" r="1.3" opacity="0.6"/>
+    <circle cx="498" cy="118" r="0.9" opacity="0.4"/><circle cx="560" cy="118" r="1" opacity="0.45"/>
+    <circle cx="600" cy="40" r="1.2" opacity="0.6"/><circle cx="716" cy="152" r="0.9" opacity="0.45"/>
+    <circle cx="778" cy="130" r="1.2" opacity="0.55"/><circle cx="878" cy="48" r="1.2" opacity="0.6"/>
+    <circle cx="912" cy="176" r="0.9" opacity="0.4"/><circle cx="960" cy="112" r="1" opacity="0.45"/>
+    <circle cx="1002" cy="42" r="1.3" opacity="0.55"/><circle cx="1040" cy="146" r="0.9" opacity="0.4"/>
+    <circle cx="1226" cy="120" r="1" opacity="0.45"/><circle cx="1258" cy="82" r="1.2" opacity="0.5"/>
+    <circle cx="1296" cy="196" r="0.9" opacity="0.4"/><circle cx="1334" cy="140" r="1" opacity="0.45"/>
+    <circle cx="1180" cy="96" r="1" opacity="0.45"/><circle cx="1396" cy="86" r="1.2" opacity="0.55"/>
+    <circle cx="1400" cy="74" r="1.4" opacity="0.65"/><circle cx="1518" cy="124" r="1.1" opacity="0.55"/>
+    <circle cx="1560" cy="226" r="1.1" opacity="0.45"/><circle cx="1476" cy="286" r="0.9" opacity="0.4"/>
+    <circle cx="96" cy="252" r="1.1" opacity="0.5"/><circle cx="40" cy="176" r="1" opacity="0.5"/>
+    <circle cx="720" cy="210" r="0.8" opacity="0.35"/><circle cx="1320" cy="262" r="0.8" opacity="0.35"/>
+    <circle cx="1540" cy="52" r="0.9" opacity="0.45"/><circle cx="1298" cy="38" r="1" opacity="0.5"/>
+    <circle cx="226" cy="300" r="0.8" opacity="0.35"/><circle cx="610" cy="252" r="0.8" opacity="0.3"/>
+  </g>
+  <g fill="#ffd9ea" opacity="0.22">
+    <circle cx="548" cy="86" r="3"/><circle cx="834" cy="96" r="2.6"/>
+    <circle cx="1262" cy="168" r="2.8"/><circle cx="1432" cy="210" r="2.6"/>
+  </g>
+  <g stroke="#f4e9f7" stroke-width="1" stroke-linecap="round" opacity="0.55">
+    <path d="M196 214v6M193 217h6"/><path d="M618 190v6M615 193h6"/>
+    <path d="M1386 176v5M1383.5 178.5h5"/><path d="M300 64v5M297.5 66.5h5"/>
+    <path d="M1010 96v5M1007.5 98.5h5"/><path d="M1556 150v5M1553.5 152.5h5"/>
+  </g>
+
+  <!-- ===== 3. LUNA CARMESÍ (centro 1120,300 · radio 118) ===== -->
+  <g transform="translate(1120 300)">
+    <circle r="470" fill="url(#moonGlow)"/>
+    <circle r="136" fill="none" stroke="#ff9cc8" stroke-width="8" opacity="0.07"/>
+    <circle r="118" fill="url(#moonDisc)"/>
+    <g filter="url(#moonMare)" fill="#b64780" opacity="0.2">
+      <circle cx="-42" cy="-24" r="20"/><circle cx="26" cy="34" r="13"/>
+      <circle cx="-8" cy="52" r="9"/><circle cx="50" cy="-28" r="10"/>
+      <circle cx="-68" cy="22" r="8"/><circle cx="8" cy="-56" r="11"/>
+      <ellipse cx="58" cy="62" rx="10" ry="6"/>
+    </g>
+    <g fill="#ffd0e2" opacity="0.38">
+      <circle cx="-42" cy="-58" r="3"/><circle cx="76" cy="-4" r="2.2"/><circle cx="-18" cy="88" r="2"/>
+    </g>
+    <circle r="113" fill="none" stroke="#ffe6f0" stroke-width="1.4" opacity="0.38"/>
+    <path d="M1179 198 A118 118 0 0 1 1231 340" transform="translate(-1120 -300)" fill="none" stroke="#fff4f9" stroke-width="2.4" opacity="0.55" stroke-linecap="round"/>
+    <path d="M1056 372 A118 118 0 0 1 1020 262" transform="translate(-1120 -300)" fill="none" stroke="#7a2052" stroke-width="4" opacity="0.35" stroke-linecap="round"/>
+  </g>
+  <ellipse cx="1120" cy="642" rx="340" ry="96" fill="url(#moonPool)" style="mix-blend-mode:screen"/>
+
+  <!-- ===== 4. NUBES ALTAS CON RUIDO ===== -->
+  <g filter="url(#cloudWisp)">
+    <ellipse cx="880" cy="268" rx="210" ry="30" fill="#231737" opacity="0.55"/>
+    <ellipse cx="1352" cy="246" rx="240" ry="34" fill="#1d1432" opacity="0.6"/>
+    <ellipse cx="790" cy="416" rx="190" ry="24" fill="#0d0a1c" opacity="0.6"/>
+    <ellipse cx="1420" cy="402" rx="210" ry="26" fill="#0d0a1c" opacity="0.62"/>
+    <ellipse cx="1096" cy="408" rx="290" ry="16" fill="#0a0716" opacity="0.55"/>
+    <ellipse cx="520" cy="470" rx="200" ry="16" fill="#150f28" opacity="0.7"/>
+    <ellipse cx="180" cy="432" rx="150" ry="14" fill="#100c20" opacity="0.6"/>
+    <ellipse cx="1480" cy="462" rx="140" ry="14" fill="#120d22" opacity="0.6"/>
+  </g>
+  <g filter="url(#cloudWisp2)" style="mix-blend-mode:screen">
+    <ellipse cx="1040" cy="380" rx="150" ry="8" fill="#ff8fc4" opacity="0.24"/>
+    <ellipse cx="1240" cy="362" rx="110" ry="7" fill="#ff9cc8" opacity="0.2"/>
+    <ellipse cx="1330" cy="338" rx="90" ry="6" fill="#ffb1d3" opacity="0.15"/>
+  </g>
+  <g filter="url(#cloudWisp2)">
+    <ellipse cx="1000" cy="352" rx="120" ry="8" fill="#2a1b40" opacity="0.5"/>
+    <ellipse cx="920" cy="332" rx="110" ry="7" fill="#231737" opacity="0.5"/>
+    <ellipse cx="1180" cy="318" rx="100" ry="6" fill="#30204a" opacity="0.4"/>
+  </g>
+
+  <!-- ===== 5. CIUDAD LEJANA (perspectiva atmosférica + desenfoque) ===== -->
+  <g filter="url(#blurFar)" opacity="0.92">
+    <g fill="url(#farHaze)">
+      <rect x="0" y="690" width="60" height="210"/><rect x="54" y="640" width="74" height="260"/>
+      <rect x="122" y="666" width="52" height="234"/><rect x="170" y="612" width="40" height="288"/>
+      <rect x="206" y="676" width="72" height="224"/><rect x="274" y="650" width="58" height="250"/>
+      <rect x="328" y="690" width="52" height="210"/><rect x="376" y="718" width="74" height="182"/>
+      <rect x="446" y="670" width="42" height="230"/><rect x="484" y="740" width="80" height="160"/>
+      <rect x="544" y="788" width="60" height="112"/>
+      <rect x="1240" y="770" width="54" height="130"/><rect x="1286" y="716" width="58" height="184"/>
+      <rect x="1340" y="684" width="66" height="216"/><rect x="1402" y="640" width="72" height="260"/>
+      <rect x="1468" y="668" width="48" height="232"/><rect x="1512" y="606" width="46" height="294"/>
+      <rect x="1554" y="660" width="46" height="240"/>
+      <rect x="560" y="792" width="70" height="108"/><rect x="620" y="812" width="92" height="88"/>
+      <rect x="704" y="776" width="60" height="124"/><rect x="760" y="806" width="84" height="94"/>
+      <rect x="836" y="780" width="64" height="120"/><rect x="894" y="812" width="96" height="88"/>
+      <rect x="986" y="786" width="58" height="114"/><rect x="1038" y="814" width="80" height="86"/>
+      <rect x="1112" y="790" width="62" height="110"/><rect x="1170" y="820" width="72" height="80"/>
+      <rect x="1236" y="798" width="58" height="102"/>
+    </g>
+    <g stroke="#ff9cc8" stroke-width="1" opacity="0.22" fill="none">
+      <path d="M194 612v-36M188 590h12M1498 606v-42M1492 580h12"/>
+    </g>
+    <use href="#farLights"/>
+  </g>
+
+  <!-- ===== 6. NIEBLA 1 (entre ciudad lejana y media) ===== -->
+  <g style="mix-blend-mode:screen" opacity="0.72">
+    <rect x="-20" y="672" width="1640" height="190" fill="url(#fogGrad)" filter="url(#fogNoise)"/>
+    <ellipse cx="1120" cy="740" rx="420" ry="80" fill="url(#fogMoon)" opacity="0.55"/>
+  </g>
+
+  <!-- ===== 7. CIUDAD MEDIA (luz de luna + detalle) ===== -->
+  <g>
+    <!-- Edificios -->
+    <g fill="url(#midBldg)">
+      <rect x="-12" y="642" width="74" height="258"/>
+      <rect x="58" y="590" width="84" height="310"/>
+      <rect x="138" y="666" width="74" height="234"/>
+      <rect x="208" y="556" width="76" height="344"/>
+      <rect x="280" y="622" width="70" height="278"/>
+      <rect x="416" y="668" width="62" height="232"/>
+      <rect x="1298" y="704" width="62" height="196"/>
+      <rect x="1356" y="648" width="72" height="252"/>
+      <rect x="1426" y="600" width="76" height="300"/>
+      <rect x="1496" y="566" width="76" height="334"/>
+      <rect x="1568" y="626" width="48" height="274"/>
+    </g>
+    <!-- Trama de ventanas apagadas en algunos edificios -->
+    <g fill="url(#winGrid)" opacity="0.75">
+      <rect x="208" y="556" width="76" height="144"/>
+      <rect x="1356" y="648" width="72" height="70"/>
+      <rect x="1426" y="600" width="76" height="66"/>
+      <rect x="1496" y="566" width="76" height="70"/>
+    </g>
+    <!-- Halo y trazo de ventanas encendidas -->
+    <g filter="url(#blurWin)" opacity="0.6" style="mix-blend-mode:screen">
+      <use href="#winWarm"/><use href="#winCyan"/><use href="#winAmber"/>
+    </g>
+    <use href="#winWarm" opacity="0.88"/>
+    <use href="#winCyan" opacity="0.8"/>
+    <use href="#winAmber" opacity="0.7"/>
+    <!-- Filo iluminado por la luna (clúster izquierdo: caras derechas y techos) -->
+    <path d="M-12 642H62V900 M58 590H142V900 M138 666H212V900 M208 556H284V900 M280 622H350V900 M416 668H478V900"
+          fill="none" stroke="#ff9cc8" stroke-width="1.3" opacity="0.28"/>
+    <!-- Filo iluminado (clúster derecho: caras izquierdas y techos) -->
+    <path d="M1360 704H1298V900 M1430 648H1356V900 M1502 600H1426V900 M1572 566H1496V900 M1616 626H1568V900"
+          fill="none" stroke="#ff9cc8" stroke-width="1.3" opacity="0.3"/>
+    <!-- Detalles de azotea: depósito, antenas, balizas -->
+    <g fill="#130f26">
+      <rect x="8" y="608" width="30" height="22" rx="2"/>
+      <rect x="12" y="630" width="4" height="12"/><rect x="30" y="630" width="4" height="12"/>
+    </g>
+    <g stroke="#0c0919" stroke-width="2" stroke-linecap="round">
+      <path d="M246 556V498 M238 514H254 M241 528H251"/>
+      <path d="M1534 566V518 M1527 534H1541 M1530 548H1538"/>
+    </g>
+    <g>
+      <circle cx="246" cy="496" r="3" fill="#ff6b7a"/>
+      <circle cx="246" cy="496" r="8" fill="#ff6b7a" opacity="0.3" filter="url(#blurWin)"/>
+      <circle cx="1534" cy="516" r="3" fill="#ff6b7a"/>
+      <circle cx="1534" cy="516" r="8" fill="#ff6b7a" opacity="0.3" filter="url(#blurWin)"/>
+    </g>
+    <!-- Ciudad central baja y oscura -->
+    <g fill="url(#lowBldg)">
+      <rect x="556" y="792" width="72" height="108"/><rect x="624" y="806" width="92" height="94"/>
+      <rect x="712" y="776" width="56" height="124"/><rect x="764" y="802" width="88" height="98"/>
+      <rect x="848" y="782" width="64" height="118"/><rect x="908" y="812" width="88" height="88"/>
+      <rect x="992" y="788" width="60" height="112"/><rect x="1048" y="816" width="80" height="84"/>
+      <rect x="1124" y="790" width="64" height="110"/><rect x="1184" y="808" width="66" height="92"/>
+    </g>
+    <g fill="#ffb6d2" opacity="0.3">
+      <rect x="580" y="812" width="5" height="7"/><rect x="676" y="826" width="5" height="7"/>
+      <rect x="740" y="798" width="5" height="7"/><rect x="908" y="826" width="5" height="7"/>
+      <rect x="1044" y="832" width="5" height="7"/><rect x="1180" y="822" width="5" height="7"/>
+      <rect x="688" y="832" width="5" height="7"/><rect x="776" y="818" width="5" height="7"/>
+    </g>
+  </g>
+
+  <!-- ===== 8. NIEBLA 2 (delante de la ciudad media) ===== -->
+  <g style="mix-blend-mode:screen" opacity="0.5">
+    <rect x="-20" y="654" width="1640" height="176" fill="url(#fogCool)" filter="url(#fogNoise2)"/>
+  </g>
+  <g filter="url(#blurSoft)" opacity="0.5">
+    <ellipse cx="420" cy="722" rx="330" ry="26" fill="#a983c4"/>
+    <ellipse cx="1340" cy="716" rx="300" ry="24" fill="#a983c4"/>
+  </g>
+
+  <!-- ===== 9. TORII (silueta con luz de borde) ===== -->
+  <g>
+    <rect x="1256" y="596" width="292" height="210" fill="url(#toriiBackdrop)"/>
+    <ellipse cx="1400" cy="770" rx="190" ry="40" fill="#ff8fc4" opacity="0.08" filter="url(#blurSoft)" style="mix-blend-mode:screen"/>
+    <g fill="url(#toriiGrad)">
+      <path d="M1262 628 C 1310 618, 1356 612, 1400 612 C 1444 612, 1490 618, 1538 628 L 1528 650 C 1486 640, 1444 634, 1400 634 C 1356 634, 1314 640, 1272 650 Z"/>
+      <rect x="1286" y="668" width="228" height="13" rx="3"/>
+      <rect x="1308" y="648" width="22" height="150" rx="3"/>
+      <rect x="1470" y="648" width="22" height="150" rx="3"/>
+      <rect x="1326" y="646" width="154" height="12" rx="3"/>
+    </g>
+    <!-- Filo de luz de la luna (lado izquierdo y techos) -->
+    <g fill="none" stroke="url(#toriiRim)" stroke-linecap="round">
+      <path d="M1264 628 C 1311 618, 1356 613, 1400 613 C 1430 613, 1462 616, 1492 621" stroke-width="2.2"/>
+      <path d="M1288 668 H1400" stroke-width="1.6"/>
+      <path d="M1309 649 V796 M1471 649 V796" stroke-width="1.6"/>
+      <path d="M1328 647 H1400" stroke-width="1.4"/>
+    </g>
+    <g fill="#000000" opacity="0.3">
+      <path d="M1492 621 C 1508 624, 1524 627, 1536 630 L 1528 650 C 1520 647, 1512 645, 1504 643 Z"/>
+    </g>
+    <!-- Luz cian del letrero sobre el travesaño -->
+    <ellipse cx="1506" cy="626" rx="92" ry="26" fill="#7de3ff" opacity="0.12" filter="url(#blurSoft)" style="mix-blend-mode:screen"/>
+  </g>
+
+  <!-- ===== 10. PRIMER PLANO: AZOTEA MOJADA ===== -->
+  <g>
+    <rect x="0" y="700" width="660" height="200" fill="url(#roofGrad)"/>
+    <!-- Peto y juntas -->
+    <rect x="0" y="700" width="660" height="16" fill="#100d1e"/>
+    <g stroke="#04030a" stroke-width="1.2" opacity="0.7">
+      <path d="M44 700V716 M110 700V716 M176 700V716 M242 700V716 M308 700V716 M374 700V716 M440 700V716 M506 700V716 M572 700V716 M638 700V716"/>
+    </g>
+    <path d="M0 700H660" stroke="url(#roofEdge)" stroke-width="2.6" fill="none"/>
+    <rect x="0" y="738" width="660" height="4" fill="#04030a"/>
+    <rect x="0" y="716" width="660" height="1.5" fill="#2a2140" opacity="0.5"/>
+    <!-- Grietas y desgaste -->
+    <g stroke="#1b1630" stroke-width="1" fill="none" opacity="0.55">
+      <path d="M180 760l14 10-6 12 16 10"/><path d="M410 826l18-8 10 10"/>
+      <path d="M60 812l12 8-4 10"/><path d="M540 758l16 6 8-6"/>
+    </g>
+    <!-- Charco con brillo -->
+    <ellipse cx="300" cy="792" rx="128" ry="14" fill="#7d6aa8" opacity="0.08" filter="url(#blurSoft)"/>
+    <ellipse cx="520" cy="842" rx="90" ry="10" fill="#ff8fc4" opacity="0.05" filter="url(#blurSoft)"/>
+    <!-- Reflejo húmedo del letrero rosa -->
+    <g style="mix-blend-mode:screen">
+      <ellipse cx="88" cy="746" rx="36" ry="44" fill="#ff7eb6" opacity="0.16" filter="url(#blurSoft)"/>
+      <rect x="72" y="704" width="5" height="76" fill="url(#wetStreak)" opacity="0.55"/>
+      <rect x="80" y="704" width="4" height="58" fill="url(#wetStreak)" opacity="0.4"/>
+      <rect x="88" y="704" width="6" height="86" fill="url(#wetStreak)" opacity="0.5"/>
+      <rect x="98" y="704" width="4" height="66" fill="url(#wetStreak)" opacity="0.35"/>
+    </g>
+    <g stroke="#ff9cc8" stroke-linecap="round" opacity="0.16">
+      <path d="M68 724H112" stroke-width="1.6"/><path d="M74 742H106" stroke-width="1.4"/>
+      <path d="M66 760H114" stroke-width="1.6"/><path d="M76 780H104" stroke-width="1.2"/>
+      <path d="M70 796H110" stroke-width="1.4"/>
+    </g>
+    <!-- Equipo de azotea (extremo derecho, lejos del gato) -->
+    <g fill="#07050f">
+      <rect x="592" y="676" width="46" height="24" rx="2"/>
+      <rect x="600" y="668" width="30" height="8" rx="1"/>
+      <rect x="612" y="700" width="6" height="4"/>
+      <path d="M594 748V700" stroke="#07050f" stroke-width="4"/>
+    </g>
+    <path d="M638 676V700" stroke="#ff9cc8" stroke-width="1.2" opacity="0.35"/>
+    <path d="M592 676H638" stroke="#ff9cc8" stroke-width="1" opacity="0.2"/>
+    <!-- Gato (cabeza en 452,656; ojos animados en 446,654 y 459,654) -->
+    <g fill="#000000">
+      <path d="M424 700 C 420 676, 424 656, 436 644 L 432 622 L 448 634 C 451 633, 454 633, 457 634 L 472 622 L 468 644 C 480 656, 484 676, 480 700 Z"/>
+      <path d="M476 700 C 498 696, 510 682, 506 664 C 504 656, 496 654, 492 660 C 498 670, 492 682, 474 686 Z"/>
+    </g>
+    <circle cx="452" cy="656" r="16" fill="#000000"/>
+    <!-- Luz de borde de la luna sobre el gato -->
+    <g fill="none" stroke-linecap="round" opacity="0.55">
+      <path d="M470 644 C 480 656, 485 676, 480 700" stroke="#ff9cc8" stroke-width="1.8"/>
+      <path d="M461 641 A16 16 0 0 1 468 660" stroke="#ffc2de" stroke-width="1.4"/>
+      <path d="M508 668 C 508 680, 500 692, 484 697" stroke="#b06a8e" stroke-width="1.3"/>
+    </g>
+    <path d="M471 625 L468 644 L458 637 Z" fill="#33142c" opacity="0.55"/>
+    <g stroke="#e0b0cc" stroke-width="0.9" stroke-linecap="round" opacity="0.4">
+      <path d="M467 656 L488 652"/><path d="M467 660 L488 662"/>
+    </g>
+  </g>
+
+  <!-- Suelo derecho bajo el torii -->
+  <rect x="1240" y="798" width="360" height="102" fill="url(#groundGrad)"/>
+  <path d="M1240 798H1600" stroke="#ff9cc8" stroke-width="1.6" opacity="0.22" fill="none"/>
+  <path d="M1308 798V812 M1492 798V812" stroke="#ff7eb6" stroke-width="1.2" opacity="0.28"/>
+
+  <!-- ===== 11. LETREROS DE NEÓN ===== -->
+  <!-- Letrero vertical rosa (izquierda) -->
+  <g>
+    <ellipse cx="88" cy="644" rx="120" ry="140" fill="url(#signSpillPink)" style="mix-blend-mode:screen"/>
+    <g filter="url(#neonBlur)" opacity="0.9">
+      <rect x="68" y="596" width="38" height="92" rx="6" fill="none" stroke="#ff7eb6" stroke-width="5"/>
+      <g stroke="#ff7eb6" stroke-width="5" stroke-linecap="round" fill="none">
+        <path d="M77 612h20M77 624h20M84 612v24M91 612v24"/>
+        <path d="M78 648l9 8 9-8M78 662l9 8 9-8M78 676h20"/>
+      </g>
+    </g>
+    <rect x="65" y="593" width="44" height="98" rx="7" fill="#070410" stroke="#2c1733" stroke-width="3"/>
+    <rect x="68" y="596" width="38" height="92" rx="6" fill="#05030c" stroke="#ff7eb6" stroke-width="2.2"/>
+    <g stroke="#ffc4de" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M77 612h20M77 624h20M84 612v24M91 612v24"/>
+      <path d="M78 648l9 8 9-8M78 662l9 8 9-8M78 676h20"/>
+    </g>
+    <g stroke="#fff2f8" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.75">
+      <path d="M79 612h16M84 614v20M79 649l8 7 8-7M79 663l8 7 8-7"/>
+    </g>
+    <circle cx="69" cy="597" r="1.4" fill="#3a2246"/><circle cx="105" cy="597" r="1.4" fill="#3a2246"/>
+    <circle cx="69" cy="687" r="1.4" fill="#3a2246"/><circle cx="105" cy="687" r="1.4" fill="#3a2246"/>
+  </g>
+  <!-- Letrero horizontal cian (derecha) -->
+  <g>
+    <ellipse cx="1506" cy="610" rx="130" ry="80" fill="url(#signSpillCyan)" style="mix-blend-mode:screen"/>
+    <g filter="url(#neonBlur)" opacity="0.9">
+      <rect x="1444" y="590" width="124" height="34" rx="7" fill="none" stroke="#7de3ff" stroke-width="5"/>
+      <g stroke="#7de3ff" stroke-width="5" stroke-linecap="round" fill="none">
+        <path d="M1462 600c4-4 8-4 12 0s8 4 12 0"/>
+        <path d="M1462 614c4-4 8-4 12 0s8 4 12 0"/>
+        <circle cx="1514" cy="607" r="4"/>
+        <path d="M1534 600v14M1544 600l8 7-8 7M1544 607h10"/>
+      </g>
+    </g>
+    <rect x="1441" y="587" width="130" height="40" rx="8" fill="#070410" stroke="#17303a" stroke-width="3"/>
+    <rect x="1444" y="590" width="124" height="34" rx="7" fill="#03060c" stroke="#7de3ff" stroke-width="2.2"/>
+    <g stroke="#c9f4ff" stroke-width="2.2" stroke-linecap="round" fill="none">
+      <path d="M1462 600c4-4 8-4 12 0s8 4 12 0"/>
+      <path d="M1462 614c4-4 8-4 12 0s8 4 12 0"/>
+      <circle cx="1514" cy="607" r="4"/>
+      <path d="M1534 600v14M1544 600l8 7-8 7M1544 607h10"/>
+    </g>
+    <g stroke="#ffffff" stroke-width="0.9" stroke-linecap="round" fill="none" opacity="0.7">
+      <path d="M1464 599c4-3 7-3 10 0M1464 613c4-3 7-3 10 0M1536 602v10M1546 602l6 5-6 5"/>
+    </g>
+    <rect x="1466" y="583" width="6" height="5" fill="#0c0a16"/><rect x="1538" y="583" width="6" height="5" fill="#0c0a16"/>
+  </g>
+
+  <!-- ===== 12. RAMAS DE SAKURA (arriba izquierda y derecha) ===== -->
+  <g>
+    <!-- Sombra de la rama sobre el cielo (difusa) -->
+    <use href="#sakuraBranch" fill="none" stroke="#000000" stroke-width="14" opacity="0.28" filter="url(#petalSoft)" transform="translate(3 4)"/>
+    <use href="#sakuraBranch" fill="none" stroke="#020106" stroke-width="1"/>
+    <!-- Corteza iluminada por la luna en el borde superior -->
+    <g fill="none" stroke="#6b3558" stroke-opacity="0.55" stroke-linecap="round" transform="translate(1.5 -2)">
+      <path d="M-10 96 C 70 112, 150 140, 232 170 C 300 194, 366 216, 446 228" stroke-width="3"/>
+      <path d="M232 170 C 262 150, 300 138, 348 134" stroke-width="1.8"/>
+      <path d="M330 206 C 356 190, 392 182, 432 184" stroke-width="1.5"/>
+      <path d="M150 140 C 170 166, 196 184, 236 194" stroke-width="1.6"/>
+      <path d="M92 118 C 118 96, 150 84, 188 78" stroke-width="1.6"/>
+    </g>
+    <g fill="none" stroke="#ff9cc8" stroke-opacity="0.28" stroke-linecap="round" stroke-width="1.2" transform="translate(2 -5)">
+      <path d="M232 170 C 262 150, 300 138, 348 134"/>
+      <path d="M348 134 C 372 122, 394 118, 420 118"/>
+      <path d="M150 140 C 170 166, 196 184, 236 194"/>
+      <path d="M432 184 C 452 176, 470 174, 488 178"/>
+    </g>
+    <g filter="url(#petalSoft)">
+      <use href="#blossom" color="#ff6fa8" transform="translate(90 132) scale(1.1)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(64 112) scale(1.3)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(120 104) scale(1.5)"/>
+      <use href="#blossom" color="#ffd0e4" transform="translate(130 96) scale(0.9)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(150 150) scale(1)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(176 84) scale(1.2)"/>
+      <use href="#blossom" color="#ff6fa8" transform="translate(200 174) scale(0.9)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(214 182) scale(1.4)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(236 200) scale(1)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(250 230) scale(1)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(268 156) scale(1.1)"/>
+      <use href="#blossom" color="#ff6fa8" transform="translate(286 178) scale(1.1)"/>
+      <use href="#blossom" color="#ffd0e4" transform="translate(300 158) scale(0.9)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(318 146) scale(1.5)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(362 164) scale(0.9)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(372 142) scale(1.2)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(346 202) scale(1.3)"/>
+      <use href="#blossom" color="#ffa6cb" transform="translate(414 190) scale(1.1)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(440 214) scale(1.1)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(466 226) scale(1.4)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(502 248) scale(1.1)"/>
+      <use href="#blossom" color="#ffa6cb" transform="translate(398 232) scale(1.2)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(238 62) scale(1.2)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(380 116) scale(1.3)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(420 118) scale(1)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(488 178) scale(1.1)"/>
+      <use href="#blossom" color="#ffa6cb" transform="translate(540 252) scale(1.2)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(18 86) scale(1.2)"/>
+    </g>
+    <!-- Capullos -->
+    <g fill="#ff7eb6">
+      <circle cx="48" cy="98" r="2.2"/><circle cx="162" cy="132" r="2"/>
+      <circle cx="258" cy="190" r="2"/><circle cx="334" cy="182" r="2.2"/>
+      <circle cx="448" cy="238" r="2"/><circle cx="520" cy="256" r="2"/>
+      <circle cx="190" cy="74" r="1.8"/><circle cx="520" cy="240" r="1.6"/>
+    </g>
+    <!-- Rama superior derecha -->
+    <use href="#sakuraBranch" fill="none" stroke="#000000" stroke-width="10" opacity="0.25" filter="url(#petalSoft)" transform="translate(3 4)"/>
+    <g fill="none" stroke="#020106" stroke-linecap="round">
+      <path d="M1610 70 C 1570 78, 1530 94, 1496 118" stroke-width="7"/>
+      <path d="M1536 92 C 1518 82, 1502 76, 1484 72" stroke-width="4"/>
+      <path d="M1496 118 C 1478 128, 1464 142, 1454 156" stroke-width="2.4"/>
+      <path d="M1484 72 C 1470 66, 1458 64, 1448 66" stroke-width="2"/>
+    </g>
+    <path d="M1608 68 C 1570 76, 1530 92, 1498 114" fill="none" stroke="#6b3558" stroke-opacity="0.5" stroke-width="2" stroke-linecap="round"/>
+    <g filter="url(#petalSoft)">
+      <use href="#blossom" color="#ff8dbe" transform="translate(1494 116) scale(1.3)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(1536 92) scale(1.1)"/>
+      <use href="#blossom" color="#ffa6cb" transform="translate(1482 72) scale(1)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(1578 76) scale(1.2)"/>
+      <use href="#blossom" color="#ff8dbe" transform="translate(1454 156) scale(1.1)"/>
+      <use href="#blossom" color="#ffa6cb" transform="translate(1560 84) scale(1)"/>
+      <use href="#blossom" color="#ffd0e4" transform="translate(1512 104) scale(0.9)"/>
+      <use href="#blossom" color="#ffb1d3" transform="translate(1470 62) scale(0.9)"/>
+    </g>
+  </g>
+  <!-- Pétalos sueltos -->
+  <g fill="#ff9cc8" opacity="0.72">
+    <ellipse cx="540" cy="286" rx="5" ry="3" transform="rotate(32 540 286)"/>
+    <ellipse cx="600" cy="342" rx="4.4" ry="2.8" transform="rotate(-24 600 342)"/>
+    <ellipse cx="688" cy="300" rx="4" ry="2.6" transform="rotate(48 688 300)"/>
+    <ellipse cx="486" cy="330" rx="4.6" ry="2.8" transform="rotate(-38 486 330)"/>
+    <ellipse cx="356" cy="286" rx="4.2" ry="2.6" transform="rotate(18 356 286)"/>
+    <ellipse cx="156" cy="246" rx="4.4" ry="2.8" transform="rotate(-52 156 246)"/>
+    <ellipse cx="1228" cy="466" rx="4.4" ry="2.8" transform="rotate(26 1228 466)"/>
+    <ellipse cx="1328" cy="430" rx="4" ry="2.6" transform="rotate(-30 1328 430)"/>
+  </g>
+  <!-- Pétalos posados en la azotea -->
+  <g fill="#ff9cc8" opacity="0.5">
+    <ellipse cx="220" cy="724" rx="4.4" ry="2.4" transform="rotate(12 220 724)"/>
+    <ellipse cx="382" cy="746" rx="4" ry="2.2" transform="rotate(-18 382 746)"/>
+    <ellipse cx="560" cy="712" rx="3.8" ry="2.2" transform="rotate(24 560 712)"/>
+  </g>
+
+  <!-- ===== 13. HACES DE LUZ DE LA LUNA ===== -->
+  <g style="mix-blend-mode:screen" filter="url(#shaftBlur)" opacity="0.5">
+    <path d="M1108 316 L 360 900 L 548 900 Z" fill="url(#shaftGrad)"/>
+    <path d="M1134 316 L 1352 900 L 1524 900 Z" fill="url(#shaftGrad)" opacity="0.7"/>
+  </g>
+
+  <!-- ===== 14. VELO CENTRAL, MARCO, GRANO Y VIÑETA ===== -->
+  <rect width="1600" height="900" fill="url(#calmNight)"/>
+  <g filter="url(#blurSoft)" opacity="0.55">
+    <ellipse cx="800" cy="872" rx="640" ry="54" fill="#1a1230"/>
+  </g>
+
+  <!-- Marco discreto -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#000000" stroke-width="14"/>
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#241b3e" stroke-width="2" opacity="0.6"/>
+  <rect x="40" y="40" width="1520" height="820" fill="none" stroke="#47316a" stroke-width="1" opacity="0.3"/>
+
+  <!-- Grano fino y grano grueso -->
+  <rect width="1600" height="900" filter="url(#grainFine)" opacity="0.16" style="mix-blend-mode:overlay"/>
+  <rect width="1600" height="900" filter="url(#grainCoarse)" opacity="0.09" style="mix-blend-mode:soft-light"/>
+  <rect width="1600" height="900" fill="url(#vignetteNight)"/>
+</svg>

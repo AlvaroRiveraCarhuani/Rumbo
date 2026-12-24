@@ -1,0 +1,113 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Noche: pantalla corrupta, neón cian y magenta sobre negro violáceo -->
+    <radialGradient id="crt" cx="48%" cy="44%" r="82%">
+      <stop offset="0%" stop-color="#171029" />
+      <stop offset="50%" stop-color="#0d0917" />
+      <stop offset="82%" stop-color="#07040d" />
+      <stop offset="100%" stop-color="#030208" />
+    </radialGradient>
+    <radialGradient id="calm" cx="50%" cy="47%" r="58%">
+      <stop offset="0%" stop-color="#0b0714" stop-opacity="0.42" />
+      <stop offset="68%" stop-color="#070410" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#04020a" stop-opacity="0.1" />
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="72%">
+      <stop offset="50%" stop-color="#000000" stop-opacity="0" />
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.72" />
+    </radialGradient>
+    <radialGradient id="glass" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#a678ff" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#a678ff" stop-opacity="0" />
+    </radialGradient>
+    <pattern id="scan" width="8" height="4" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="8" height="1.2" fill="#000000" opacity="0.34" />
+    </pattern>
+    <pattern id="pixelGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0v40" fill="none" stroke="#3a2560" stroke-width="0.8" opacity="0.22" />
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.1" />
+      </feComponentTransfer>
+    </filter>
+    <filter id="soft"><feGaussianBlur stdDeviation="12" /></filter>
+  </defs>
+
+  <!-- Fondo del tubo -->
+  <rect width="1600" height="900" fill="url(#crt)" />
+  <rect width="1600" height="900" fill="url(#pixelGrid)" />
+
+  <!-- Reflejo del vidrio -->
+  <ellipse cx="360" cy="120" rx="420" ry="150" fill="url(#glass)" filter="url(#soft)" transform="rotate(-14 360 120)" />
+
+  <!-- Marco del CRT (las piezas quedan dentro del marco interior con 42 px de aire) -->
+  <rect x="34" y="30" width="1532" height="840" rx="72" fill="none" stroke="#2a1a45" stroke-width="5" />
+  <rect x="54" y="50" width="1492" height="800" rx="56" fill="none" stroke="#1a1230" stroke-width="3" />
+
+  <!-- Ventana de señal (esquina superior izquierda, misma caja que en modo claro) -->
+  <g id="signal-window">
+    <rect x="96" y="96" width="400" height="190" rx="10" fill="#ff4fb5" fill-opacity="0.5" />
+    <rect x="126" y="126" width="400" height="190" rx="10" fill="#35e6d6" fill-opacity="0.5" />
+    <rect x="111" y="111" width="400" height="190" rx="10" fill="#0d0918" stroke="#f4eeff" stroke-width="3.4" />
+    <path d="M111 153h400" stroke="#35e6d6" stroke-width="2.6" opacity="0.85" />
+    <rect x="133" y="124" width="10" height="10" fill="none" stroke="#35e6d6" stroke-width="2.2" />
+    <rect x="151" y="124" width="10" height="10" fill="none" stroke="#35e6d6" stroke-width="2.2" />
+    <rect x="169" y="124" width="10" height="10" fill="#ff4fb5" stroke="#f4eeff" stroke-width="2.2" />
+    <!-- Soporte vacío: el texto glitch en vivo lo dibuja la capa animada -->
+  </g>
+
+  <!-- Cuadrícula de datos corruptos (esquina superior derecha, borde derecho en x=1504) -->
+  <g id="data-grid">
+    <g fill="#35e6d6" opacity="0.55">
+      <rect x="1408" y="96" width="16" height="16" /><rect x="1440" y="96" width="16" height="16" />
+      <rect x="1488" y="96" width="16" height="16" /><rect x="1424" y="128" width="16" height="16" />
+      <rect x="1472" y="128" width="16" height="16" /><rect x="1408" y="160" width="16" height="16" />
+      <rect x="1456" y="160" width="16" height="16" /><rect x="1488" y="176" width="16" height="16" />
+      <rect x="1424" y="208" width="16" height="16" />
+    </g>
+    <g fill="#ff4fb5" opacity="0.6">
+      <rect x="1456" y="96" width="16" height="16" /><rect x="1488" y="128" width="16" height="16" />
+      <rect x="1424" y="144" width="16" height="16" /><rect x="1472" y="160" width="16" height="16" />
+      <rect x="1408" y="192" width="16" height="16" /><rect x="1456" y="192" width="16" height="16" />
+      <rect x="1472" y="208" width="16" height="16" />
+    </g>
+    <g fill="none" stroke="#f4eeff" stroke-width="1.6" opacity="0.4">
+      <rect x="1408" y="96" width="16" height="16" /><rect x="1440" y="112" width="16" height="16" />
+      <rect x="1456" y="144" width="16" height="16" /><rect x="1488" y="160" width="16" height="16" />
+      <rect x="1440" y="192" width="16" height="16" /><rect x="1488" y="208" width="16" height="16" />
+    </g>
+    <path d="M1384 96v136" stroke="#f4eeff" stroke-width="1.8" stroke-dasharray="5 8" opacity="0.35" />
+  </g>
+
+  <!-- Teclado dañado (esquina inferior izquierda, alineado a x=96, termina en y=798) -->
+  <g id="keyboard" fill="#0a0614" stroke="#5a3f96" stroke-width="3">
+    <rect x="96" y="650" width="52" height="44" rx="6" /><rect x="156" y="650" width="52" height="44" rx="6" />
+    <rect x="216" y="650" width="52" height="44" rx="6" /><rect x="276" y="650" width="52" height="44" rx="6" />
+    <rect x="336" y="650" width="52" height="44" rx="6" /><rect x="396" y="650" width="52" height="44" rx="6" />
+    <rect x="456" y="650" width="52" height="44" rx="6" /><rect x="516" y="650" width="52" height="44" rx="6" />
+    <rect x="120" y="702" width="52" height="44" rx="6" /><rect x="180" y="702" width="52" height="44" rx="6" />
+    <rect x="240" y="702" width="52" height="44" rx="6" /><rect x="300" y="702" width="52" height="44" rx="6" />
+    <rect x="360" y="702" width="52" height="44" rx="6" /><rect x="420" y="702" width="52" height="44" rx="6" />
+    <rect x="480" y="702" width="88" height="44" rx="6" />
+    <rect x="96" y="754" width="96" height="44" rx="6" /><rect x="200" y="754" width="260" height="44" rx="6" />
+    <rect x="468" y="754" width="100" height="44" rx="6" />
+  </g>
+  <path d="M120 650h28M360 702h28M224 754h212" stroke="#ff4fb5" stroke-width="2" opacity="0.6" />
+  <path d="M96 634h472" stroke="#35e6d6" stroke-width="1.6" stroke-dasharray="4 8" opacity="0.35" />
+
+  <!-- Indicadores de estado (esquina inferior derecha, borde derecho en x=1504) -->
+  <g id="led-sockets" fill="none" stroke="#35e6d6" stroke-width="2.6" opacity="0.85">
+    <rect x="1412" y="776" width="20" height="20" />
+    <rect x="1448" y="776" width="20" height="20" />
+    <rect x="1484" y="776" width="20" height="20" />
+  </g>
+
+  <!-- Velo central, líneas de barrido y viñeta -->
+  <rect width="1600" height="900" fill="url(#calm)" />
+  <rect width="1600" height="900" fill="url(#scan)" />
+  <rect width="1600" height="900" fill="url(#vignette)" />
+  <rect width="1600" height="900" filter="url(#grain)" opacity="0.6" />
+</svg>

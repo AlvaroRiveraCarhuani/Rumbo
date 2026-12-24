@@ -1,0 +1,236 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fbe3ec"/>
+      <stop offset="40%" stop-color="#f6d9e6"/>
+      <stop offset="72%" stop-color="#d7e4f4"/>
+      <stop offset="100%" stop-color="#bcd2ea"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff7ec" stop-opacity="0.95"/>
+      <stop offset="44%" stop-color="#ffe9dc" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#ffe9dc" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunDisc" cx="42%" cy="36%" r="74%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="62%" stop-color="#fff1e2"/>
+      <stop offset="100%" stop-color="#f5d3c8"/>
+    </radialGradient>
+    <radialGradient id="calmDay" cx="50%" cy="46%" r="56%">
+      <stop offset="0%" stop-color="#fdf6f8" stop-opacity="0.6"/>
+      <stop offset="62%" stop-color="#fdf6f8" stop-opacity="0.25"/>
+      <stop offset="100%" stop-color="#fdf6f8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteDay" cx="50%" cy="48%" r="76%">
+      <stop offset="52%" stop-color="#6d5878" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#6d5878" stop-opacity="0.34"/>
+    </radialGradient>
+    <filter id="grainDay" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.09"/></feComponentTransfer>
+    </filter>
+    <filter id="cloudBlurDay"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="cloudSoftDay"><feGaussianBlur stdDeviation="7"/></filter>
+    <filter id="petalSoftDay" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="0.8" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <g id="blossom">
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor" transform="rotate(72)"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor" transform="rotate(144)"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.4" fill="currentColor" transform="rotate(216)"/>
+      <ellipse cx="0" cy="-4.6" rx="3" ry="4.2" fill="currentColor" transform="rotate(288)"/>
+      <circle r="1.7" fill="#fff8fb"/>
+    </g>
+    <g id="sakuraBranch">
+      <g fill="none" stroke-linecap="round">
+        <path d="M-10 96 C 70 112, 150 140, 232 170 C 300 194, 366 216, 446 228" stroke-width="10"/>
+        <path d="M232 170 C 262 150, 300 138, 348 134" stroke-width="5.4"/>
+        <path d="M330 206 C 356 190, 392 182, 432 184" stroke-width="4.2"/>
+        <path d="M150 140 C 170 166, 196 184, 236 194" stroke-width="4.6"/>
+        <path d="M392 220 C 424 238, 458 248, 496 248" stroke-width="3.4"/>
+        <path d="M92 118 C 118 96, 150 84, 188 78" stroke-width="4.2"/>
+      </g>
+    </g>
+  </defs>
+
+  <!-- Amanecer de primavera -->
+  <rect width="1600" height="900" fill="url(#daySky)"/>
+
+  <!-- Sol pálido (centro 1120,300 · radio 100) -->
+  <g transform="translate(1120 300)">
+    <circle r="340" fill="url(#sunGlow)"/>
+    <circle r="100" fill="url(#sunDisc)"/>
+    <circle r="93" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.6"/>
+  </g>
+
+  <!-- Nubes pastel -->
+  <g filter="url(#cloudBlurDay)">
+    <ellipse cx="830" cy="404" rx="176" ry="42" fill="#f3c9dc"/>
+    <ellipse cx="924" cy="368" rx="128" ry="34" fill="#f8dfea"/>
+    <ellipse cx="746" cy="428" rx="116" ry="28" fill="#eec0d5"/>
+    <ellipse cx="1390" cy="372" rx="184" ry="44" fill="#f0c4d9"/>
+    <ellipse cx="1272" cy="410" rx="132" ry="32" fill="#f9e2ec"/>
+    <ellipse cx="1490" cy="428" rx="122" ry="28" fill="#edbbd2"/>
+    <ellipse cx="470" cy="470" rx="250" ry="26" fill="#f6d3e2"/>
+    <ellipse cx="1210" cy="500" rx="220" ry="22" fill="#f3cadc"/>
+  </g>
+  <g filter="url(#cloudSoftDay)">
+    <ellipse cx="1044" cy="376" rx="118" ry="16" fill="#ffffff" opacity="0.72"/>
+    <ellipse cx="1200" cy="354" rx="94" ry="12" fill="#ffffff" opacity="0.64"/>
+    <ellipse cx="1120" cy="404" rx="138" ry="15" fill="#fff4f8" opacity="0.7"/>
+    <ellipse cx="884" cy="344" rx="88" ry="11" fill="#ffffff" opacity="0.55"/>
+    <ellipse cx="1352" cy="338" rx="94" ry="10" fill="#ffffff" opacity="0.5"/>
+  </g>
+
+  <!-- Ciudad lejana (borde izquierdo) -->
+  <g fill="#a9b0cf">
+    <rect x="0" y="676" width="74" height="224"/>
+    <rect x="70" y="612" width="86" height="288"/>
+    <rect x="152" y="662" width="58" height="238"/>
+    <rect x="206" y="700" width="72" height="200"/>
+    <rect x="274" y="662" width="66" height="238"/>
+    <rect x="336" y="712" width="90" height="188"/>
+    <rect x="422" y="684" width="58" height="216"/>
+    <rect x="476" y="734" width="86" height="166"/>
+  </g>
+  <g fill="#8f97bb">
+    <rect x="98" y="590" width="46" height="310"/>
+    <rect x="290" y="640" width="34" height="260"/>
+    <rect x="444" y="664" width="30" height="236"/>
+  </g>
+  <!-- Ciudad lejana (borde derecho) -->
+  <g fill="#a9b0cf">
+    <rect x="1494" y="684" width="106" height="216"/>
+    <rect x="1418" y="632" width="82" height="268"/>
+    <rect x="1352" y="690" width="70" height="210"/>
+    <rect x="1294" y="724" width="62" height="176"/>
+    <rect x="1244" y="752" width="54" height="148"/>
+  </g>
+  <g fill="#8f97bb">
+    <rect x="1436" y="572" width="44" height="328"/>
+    <rect x="1320" y="668" width="34" height="232"/>
+  </g>
+  <!-- Ciudad central baja -->
+  <g fill="#c2c7de">
+    <rect x="560" y="778" width="96" height="122"/>
+    <rect x="650" y="796" width="80" height="104"/>
+    <rect x="724" y="756" width="76" height="144"/>
+    <rect x="794" y="800" width="92" height="100"/>
+    <rect x="880" y="770" width="70" height="130"/>
+    <rect x="944" y="806" width="86" height="94"/>
+    <rect x="1024" y="780" width="72" height="120"/>
+    <rect x="1090" y="808" width="74" height="92"/>
+    <rect x="1158" y="784" width="80" height="116"/>
+  </g>
+
+  <!-- Ventanas -->
+  <g fill="#ffffff" opacity="0.8">
+    <rect x="84" y="630" width="7" height="10"/><rect x="100" y="630" width="7" height="10"/>
+    <rect x="116" y="652" width="7" height="10"/><rect x="132" y="630" width="7" height="10"/>
+    <rect x="84" y="676" width="7" height="10"/><rect x="132" y="698" width="7" height="10"/>
+    <rect x="166" y="678" width="6" height="9"/><rect x="184" y="700" width="6" height="9"/>
+    <rect x="292" y="660" width="6" height="9"/><rect x="306" y="684" width="6" height="9"/>
+    <rect x="452" y="682" width="6" height="9"/><rect x="462" y="708" width="6" height="9"/>
+    <rect x="1468" y="596" width="7" height="10"/><rect x="1484" y="616" width="7" height="10"/>
+    <rect x="1468" y="640" width="7" height="10"/><rect x="1440" y="660" width="7" height="10"/>
+    <rect x="1504" y="660" width="7" height="10"/><rect x="1504" y="704" width="7" height="10"/>
+    <rect x="1370" y="704" width="6" height="9"/><rect x="1404" y="728" width="6" height="9"/>
+    <rect x="1334" y="688" width="6" height="9"/>
+  </g>
+  <g fill="#ffd0e0" opacity="0.85">
+    <rect x="115" y="634" width="6" height="8"/><rect x="148" y="676" width="6" height="8"/>
+    <rect x="318" y="690" width="6" height="8"/><rect x="1366" y="720" width="6" height="8"/>
+    <rect x="1520" y="640" width="6" height="8"/><rect x="1486" y="704" width="6" height="8"/>
+  </g>
+
+  <!-- Letreros (apagados de día) -->
+  <g>
+    <rect x="68" y="596" width="38" height="92" rx="6" fill="#f3dbe6" stroke="#c9688f" stroke-width="2.5"/>
+    <g stroke="#c9688f" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M77 612h20M77 624h20M84 612v24M91 612v24"/>
+      <path d="M78 648l9 8 9-8M78 662l9 8 9-8M78 676h20"/>
+    </g>
+    <rect x="1444" y="590" width="124" height="34" rx="7" fill="#d9eef4" stroke="#2f8aa1" stroke-width="2.5"/>
+    <g stroke="#2f8aa1" stroke-width="2.4" stroke-linecap="round" fill="none">
+      <path d="M1462 600c4-4 8-4 12 0s8 4 12 0"/>
+      <path d="M1462 614c4-4 8-4 12 0s8 4 12 0"/>
+      <circle cx="1514" cy="607" r="4"/>
+      <path d="M1534 600v14M1544 600l8 7-8 7M1544 607h10"/>
+    </g>
+  </g>
+
+  <!-- Torii bermellón -->
+  <g fill="#c1505f">
+    <path d="M1262 628 C 1310 618, 1356 612, 1400 612 C 1444 612, 1490 618, 1538 628 L 1528 650 C 1486 640, 1444 634, 1400 634 C 1356 634, 1314 640, 1272 650 Z"/>
+    <rect x="1286" y="668" width="228" height="13" rx="3"/>
+    <rect x="1308" y="648" width="22" height="150" rx="3"/>
+    <rect x="1470" y="648" width="22" height="150" rx="3"/>
+    <rect x="1326" y="646" width="154" height="12" rx="3"/>
+  </g>
+
+  <!-- Azotea en primer plano -->
+  <rect x="0" y="700" width="660" height="200" fill="#8d87a6"/>
+  <path d="M0 700 H660" stroke="#f3e3ec" stroke-width="3"/>
+  <g fill="#7d7797">
+    <rect x="0" y="738" width="660" height="4"/>
+  </g>
+
+  <!-- Gato en la azotea -->
+  <g fill="#463f5c">
+    <path d="M424 700 C 420 676, 424 656, 436 644 L 432 622 L 448 634 C 451 633, 454 633, 457 634 L 472 622 L 468 644 C 480 656, 484 676, 480 700 Z"/>
+    <path d="M476 700 C 498 696, 510 682, 506 664 C 504 656, 496 654, 492 660 C 498 670, 492 682, 474 686 Z"/>
+  </g>
+  <circle cx="452" cy="656" r="16" fill="#463f5c"/>
+
+  <!-- Rama de sakura -->
+  <g stroke="#765568" fill="none">
+    <use href="#sakuraBranch" stroke="#765568"/>
+  </g>
+  <g filter="url(#petalSoftDay)">
+    <use href="#blossom" color="#f08fb4" transform="translate(120 104) scale(1.5)"/>
+    <use href="#blossom" color="#f7b6cf" transform="translate(176 84) scale(1.2)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(214 182) scale(1.4)"/>
+    <use href="#blossom" color="#f5a7c5" transform="translate(268 156) scale(1.1)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(318 146) scale(1.5)"/>
+    <use href="#blossom" color="#f7b6cf" transform="translate(372 142) scale(1.2)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(346 202) scale(1.3)"/>
+    <use href="#blossom" color="#f5a7c5" transform="translate(414 190) scale(1.1)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(466 226) scale(1.4)"/>
+    <use href="#blossom" color="#f7b6cf" transform="translate(502 248) scale(1.1)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(64 112) scale(1.3)"/>
+    <use href="#blossom" color="#f5a7c5" transform="translate(398 232) scale(1.2)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(236 200) scale(1)"/>
+  </g>
+  <g fill="#f39cbf" opacity="0.75">
+    <ellipse cx="540" cy="286" rx="5" ry="3" transform="rotate(32 540 286)"/>
+    <ellipse cx="600" cy="342" rx="4.4" ry="2.8" transform="rotate(-24 600 342)"/>
+    <ellipse cx="688" cy="300" rx="4" ry="2.6" transform="rotate(48 688 300)"/>
+    <ellipse cx="486" cy="330" rx="4.6" ry="2.8" transform="rotate(-38 486 330)"/>
+  </g>
+
+  <!-- Pequeña rama arriba a la derecha -->
+  <g fill="none" stroke="#765568" stroke-linecap="round">
+    <path d="M1610 70 C 1570 78, 1530 94, 1496 118" stroke-width="7"/>
+    <path d="M1536 92 C 1518 82, 1502 76, 1484 72" stroke-width="4"/>
+  </g>
+  <g filter="url(#petalSoftDay)">
+    <use href="#blossom" color="#f08fb4" transform="translate(1494 116) scale(1.3)"/>
+    <use href="#blossom" color="#f7b6cf" transform="translate(1536 92) scale(1.1)"/>
+    <use href="#blossom" color="#f5a7c5" transform="translate(1482 72) scale(1)"/>
+    <use href="#blossom" color="#f08fb4" transform="translate(1578 76) scale(1.2)"/>
+  </g>
+
+  <!-- Velo central claro -->
+  <rect width="1600" height="900" fill="url(#calmDay)"/>
+
+  <!-- Marco discreto -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#d8c4d4" stroke-width="14" opacity="0.6"/>
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#b28fa9" stroke-width="2" opacity="0.6"/>
+  <rect x="40" y="40" width="1520" height="820" fill="none" stroke="#d9bfd2" stroke-width="1" opacity="0.7"/>
+
+  <rect width="1600" height="900" filter="url(#grainDay)"/>
+  <rect width="1600" height="900" fill="url(#vignetteDay)"/>
+</svg>

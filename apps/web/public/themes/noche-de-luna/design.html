@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Hoja de diseño: Noche de Luna</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Cormorant Garamond", Georgia, serif;
+      --font-body: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    :root[data-mode="dark"] {
+      --bg-canvas: #05060a;
+      --bg-surface: #0c0f16;
+      --bg-subtle: #141924;
+      --border-default: #1e2532;
+      --border-strong: #364052;
+      --text-primary: #e8ebf2;
+      --text-secondary: #aab3c4;
+      --text-muted: #7d879a;
+      --primary: #9aa5ff;
+      --primary-soft: #161c33;
+      --accent: #d9d2bd;
+      --accent-soft: #24221b;
+      --state-active: #78c6a2;
+      --state-risk: #dbb26e;
+      --state-conflict: #e08d85;
+      --state-paused: #97a1b3;
+      --state-locked: #9c9585;
+
+      --bg-image: url("./bg-dark.svg");
+      --icon-color: #9aa5ff;
+      --node-top: #181d28;
+      --node-bottom: #0b0e15;
+      --node-border: #3a4558;
+      --node-ring: #9aa5ff;
+      --veil: radial-gradient(circle at 50% 45%, rgba(5, 6, 10, 0.3), rgba(0, 0, 0, 0.62) 100%);
+      --halo-a: rgba(154, 165, 255, 0.1);
+      --halo-b: rgba(217, 210, 189, 0.07);
+      --halo-stroke: #b9b3a2;
+      --ripple: rgba(217, 210, 189, 0.7);
+      --scene-cloud: rgba(14, 17, 23, 0.94);
+      --scene-cloud-rim: rgba(105, 111, 122, 0.28);
+      --scene-bird: #04060a;
+      --scene-mist: rgba(120, 130, 145, 0.2);
+      --spark-core: #e4e7ec;
+      --spark-mid: #8e95a2;
+      --spark-edge: #3d424c;
+      --spark-glow: rgba(210, 216, 226, 0.35);
+      --panel-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      --node-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
+    }
+
+    :root[data-mode="light"] {
+      --bg-canvas: #dcdfe3;
+      --bg-surface: #f2f3f5;
+      --bg-subtle: #c6cad1;
+      --border-default: #adb3bc;
+      --border-strong: #7a828e;
+      --text-primary: #14171d;
+      --text-secondary: #414855;
+      --text-muted: #565e6b;
+      --primary: #3a4690;
+      --primary-soft: #dce0f3;
+      --accent: #6f6448;
+      --accent-soft: #ece8db;
+      --state-active: #2c7a5b;
+      --state-risk: #8f6418;
+      --state-conflict: #9c4a43;
+      --state-paused: #566069;
+      --state-locked: #6f6a5c;
+
+      --bg-image: url("./bg-light.svg");
+      --icon-color: #3a4690;
+      --node-top: #eef0f2;
+      --node-bottom: #dde0e4;
+      --node-border: #7a828e;
+      --node-ring: #3a4690;
+      --veil: radial-gradient(circle at 50% 45%, rgba(242, 243, 244, 0.22), rgba(95, 102, 111, 0.3) 100%);
+      --halo-a: rgba(58, 70, 144, 0.1);
+      --halo-b: rgba(111, 100, 72, 0.12);
+      --halo-stroke: #8b8f98;
+      --ripple: rgba(255, 255, 255, 0.85);
+      --scene-cloud: rgba(212, 215, 220, 0.92);
+      --scene-cloud-rim: rgba(255, 255, 255, 0.5);
+      --scene-bird: #474c55;
+      --scene-mist: rgba(255, 255, 255, 0.34);
+      --spark-core: #ffffff;
+      --spark-mid: #cfd2d7;
+      --spark-edge: #8d939c;
+      --spark-glow: rgba(255, 255, 255, 0.55);
+      --panel-shadow: 0 8px 24px rgba(20, 23, 29, 0.14);
+      --node-shadow: 0 4px 12px rgba(20, 23, 29, 0.16);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.4s ease;
+    }
+
+    .board {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 70px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+    }
+
+    .panel {
+      background-color: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+      border: 1.5px solid var(--border-default);
+      border-radius: 16px;
+      padding: 20px 22px;
+      box-shadow: var(--panel-shadow);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 40px;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      line-height: 1.1;
+      margin-top: 4px;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+    }
+
+    .sub { color: var(--text-secondary); font-size: 13.5px; margin-top: 4px; max-width: 760px; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head > span { font-size: 12px; color: var(--text-muted); }
+
+    .mode-toggle {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 60;
+      border: 1.5px solid var(--border-strong);
+      background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+      color: var(--text-primary);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--panel-shadow);
+      backdrop-filter: blur(6px);
+    }
+    .mode-toggle:hover { border-color: var(--primary); }
+
+    .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-mark {
+      width: 52px; height: 52px; border-radius: 14px;
+      display: grid; place-items: center;
+      background-color: var(--primary); color: var(--bg-surface);
+      box-shadow: var(--node-shadow);
+    }
+    .brand-mark .ico { width: 28px; height: 28px; background-color: var(--bg-canvas); }
+
+    .ico {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      background-color: var(--icon-color);
+      -webkit-mask-image: var(--ico);
+      mask-image: var(--ico);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+    .bg-preview {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-default);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      transition: background-image 0.4s ease;
+    }
+    .bg-preview::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+    .bg-notes { font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    @media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+    .compare-card { display: flex; flex-direction: column; gap: 6px; }
+    .compare-img {
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      border: 1.5px solid var(--border-default);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .compare-img.day { background-image: url("./bg-light.svg"); }
+    .compare-img.night { background-image: url("./bg-dark.svg"); }
+    .compare-card strong { font-size: 12px; }
+    .compare-card code { font-size: 10.5px; color: var(--text-muted); }
+
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--border-default); border-radius: 12px; overflow: hidden; background: var(--bg-canvas); }
+    .swatch-color { height: 46px; border-bottom: 1px solid var(--border-default); }
+    .swatch-meta { padding: 7px 9px; font-size: 11px; line-height: 1.35; }
+    .swatch-meta strong { display: block; font-size: 11.5px; }
+    .swatch-meta code { font-size: 10.5px; color: var(--text-secondary); }
+
+    .icon-group { margin-top: 16px; }
+    .icon-group:first-of-type { margin-top: 0; }
+    .icon-group h3 { margin-bottom: 8px; }
+    .icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .icon-card {
+      border: 1px solid var(--border-default);
+      border-radius: 12px;
+      background: var(--bg-canvas);
+      padding: 12px 8px 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-align: center;
+    }
+    .icon-box {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: grid; place-items: center;
+      background-color: var(--primary-soft);
+      border: 1px solid var(--border-default);
+    }
+    .icon-box .ico { width: 26px; height: 26px; }
+    .icon-card .cat { font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .icon-card strong { font-size: 11.5px; line-height: 1.25; }
+    .icon-card code { font-size: 10px; color: var(--text-muted); }
+
+    .table-wrap { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px dashed var(--border-default); vertical-align: top; }
+    th { font-family: var(--font-display); font-size: 12.5px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); border-bottom: 1.5px solid var(--border-strong); }
+    td code { font-size: 10.5px; color: var(--text-secondary); }
+    tr:nth-child(even) td { background: color-mix(in srgb, var(--bg-canvas) 45%, transparent); }
+
+    /* Live animated background preview */
+    .anim-preview {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-default);
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+    }
+    .anim-bg {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 0.5s ease;
+    }
+    .anim-bg.day { background-image: url("./bg-light.svg"); opacity: 0; }
+    .anim-bg.night { background-image: url("./bg-dark.svg"); opacity: 1; }
+    :root[data-mode="light"] .anim-bg.day { opacity: 1; }
+    :root[data-mode="light"] .anim-bg.night { opacity: 0; }
+    .anim-veil { position: absolute; inset: 0; background: var(--veil); }
+    .anim-glow {
+      position: absolute;
+      width: 360px; height: 360px;
+      border-radius: 999px;
+      filter: blur(64px);
+      pointer-events: none;
+    }
+    .anim-glow-top { top: -150px; right: 12%; background: var(--halo-a); animation: breathe-glow 7s ease-in-out infinite; }
+    .anim-glow-bottom { bottom: -150px; left: 8%; background: var(--halo-b); animation: breathe-glow 9s ease-in-out infinite reverse; }
+
+    /* Partículas: ceniza lunar (noche) / jirones de niebla (alba) */
+    .anim-particle {
+      position: absolute;
+      top: -18px;
+      width: 8px; height: 8px;
+      background: linear-gradient(140deg, var(--spark-core), var(--spark-edge));
+      clip-path: polygon(40% 0, 72% 22%, 100% 50%, 68% 74%, 42% 100%, 14% 70%, 0 40%, 28% 18%);
+      filter: drop-shadow(0 0 3px var(--spark-glow));
+      animation: ash-fall 11s linear infinite;
+      will-change: transform, opacity;
+    }
+    :root[data-mode="light"] .anim-particle {
+      top: auto;
+      bottom: -16px;
+      clip-path: none;
+      border-radius: 62% 38% 55% 45% / 55% 48% 52% 45%;
+      background: radial-gradient(circle at 40% 40%, var(--spark-core) 0%, var(--spark-mid) 70%, transparent 100%);
+      filter: blur(0.6px);
+      animation: mist-rise 14s linear infinite;
+    }
+
+    /* Elementos vivos propios del mundo (alineados con el fondo) */
+    .anim-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .scene-only-day, .scene-only-night { transition: opacity 0.5s ease; }
+    .scene-only-night { opacity: 1; }
+    .scene-only-day { opacity: 0; }
+    :root[data-mode="light"] .scene-only-night { opacity: 0; }
+    :root[data-mode="light"] .scene-only-day { opacity: 1; }
+    .sc-clip { clip-path: inset(0); }
+    .anim-scene .halo-line { fill: none; stroke: var(--halo-stroke); stroke-width: 1.3; stroke-linecap: round; }
+    .scene-halo { animation: halo-breathe 7s ease-in-out infinite; }
+    .scene-halo.day { animation-duration: 8s; }
+    .scene-ripple { fill: none; stroke: var(--ripple); stroke-width: 1.1; transform-box: fill-box; transform-origin: center; animation: ripple-out 6s ease-in-out infinite; }
+    .scene-ripple.r2 { animation-delay: -2s; }
+    .scene-ripple.r3 { animation-delay: -4s; }
+    .scene-cloud { fill: var(--scene-cloud); filter: blur(4.5px); animation: cloud-drift 26s ease-in-out infinite alternate; }
+    .scene-cloud.c2 { animation-duration: 34s; animation-direction: alternate-reverse; fill: var(--scene-cloud-rim); animation-name: cloud-drift-soft; }
+    .scene-cloud.c3 { animation-duration: 30s; animation-delay: -8s; }
+    .scene-mist-band { fill: var(--scene-mist); filter: blur(9px); animation: mist-drift 32s ease-in-out infinite alternate; }
+    .scene-mist-band.m2 { animation-duration: 40s; animation-direction: alternate-reverse; }
+    .scene-bird { fill: var(--scene-bird); stroke: none; transform-box: fill-box; transform-origin: center; animation: bird-glide 2s ease-in-out infinite; }
+    .scene-fly { animation: fly-across 24s linear infinite; }
+    .scene-star { fill: #d5d8dd; transform-box: fill-box; transform-origin: center; animation: star-twinkle 5s ease-in-out infinite; }
+    .scene-star.s2 { animation-duration: 7s; animation-delay: -2s; }
+    .scene-star.s3 { animation-duration: 6s; animation-delay: -3.5s; }
+
+    .anim-preview[data-motion="off"] .anim-glow,
+    .anim-preview[data-motion="off"] .anim-particle { animation: none !important; }
+    .anim-preview[data-motion="off"] .anim-scene * { animation-play-state: paused !important; }
+    .anim-preview[data-motion="off"] .anim-particle { opacity: 0; }
+
+    @keyframes halo-breathe { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
+    @keyframes ripple-out { 0%, 100% { opacity: 0.15; transform: scaleX(0.82); } 50% { opacity: 0.7; transform: scaleX(1.08); } }
+    @keyframes cloud-drift { from { transform: translateX(-34px); } to { transform: translateX(40px); } }
+    @keyframes cloud-drift-soft { from { transform: translateX(26px); } to { transform: translateX(-34px); } }
+    @keyframes mist-drift { from { transform: translateX(-34px); } to { transform: translateX(34px); } }
+    @keyframes fly-across {
+      0% { transform: translate(-120px, 0); opacity: 0; }
+      12% { opacity: 1; }
+      52% { transform: translate(0, -8px); }
+      88% { opacity: 1; }
+      100% { transform: translate(120px, 4px); opacity: 0; }
+    }
+    @keyframes bird-glide { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.6); } }
+    @keyframes star-twinkle { 0%, 100% { opacity: 0.25; transform: scale(0.85); } 50% { opacity: 0.95; transform: scale(1.1); } }
+    @keyframes ash-fall {
+      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
+      12% { opacity: 0.75; }
+      50% { transform: translateY(calc(var(--fall, 560px) * 0.5)) translateX(var(--drift, 18px)) rotate(120deg); opacity: 0.55; }
+      85% { opacity: 0.75; }
+      100% { transform: translateY(var(--fall, 560px)) translateX(calc(var(--drift, 18px) * -0.5)) rotate(300deg); opacity: 0; }
+    }
+    @keyframes mist-rise {
+      0% { transform: translateY(0) translateX(0) scale(0.85); opacity: 0; }
+      15% { opacity: 0.7; }
+      50% { transform: translateY(calc(var(--rise, 420px) * -0.5)) translateX(var(--drift, 20px)) scale(1); opacity: 0.5; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(calc(var(--rise, 420px) * -1)) translateX(calc(var(--drift, 20px) * -0.4)) scale(0.9); opacity: 0; }
+    }
+    @keyframes breathe-glow { 0%, 100% { opacity: 0.5; transform: scale(0.96); } 50% { opacity: 0.9; transform: scale(1.08); } }
+
+    .anim-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .motion-toggle {
+      border: 1.5px solid var(--border-default);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border-radius: 10px;
+      padding: 6px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .motion-toggle:hover { border-color: var(--primary); }
+    .slider-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; color: var(--text-secondary); }
+    .slider-wrap input[type="range"] { width: 150px; accent-color: var(--primary); cursor: pointer; }
+    .slider-wrap output { min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+    /* Node shape proposals */
+    .node-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .variant {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 20px 12px 16px;
+      border: 1px dashed var(--border-default);
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--bg-canvas) 55%, transparent);
+    }
+    .variant-head { text-align: center; }
+    .variant-head span { display: block; font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--accent); }
+    .variant-head h3 { font-size: 15px; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+    .variant-note { font-size: 11px; color: var(--text-secondary); text-align: center; max-width: 200px; }
+
+    .node { position: relative; width: 206px; color: var(--text-primary); font-family: var(--font-body); }
+    .node .ico { width: 28px; height: 28px; }
+    .node strong { font-family: var(--font-display); font-size: 18px; line-height: 1.15; font-weight: 600; }
+    .node small { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.07em; color: var(--text-muted); }
+    .pips { display: flex; align-items: center; gap: 4px; }
+    .pips i { width: 14px; height: 4px; border-radius: 2px; background: var(--bg-subtle); border: 1px solid var(--border-default); }
+    .pips i.on { background: var(--primary); border-color: var(--primary); }
+    .pips em { margin-left: 4px; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--text-secondary); }
+
+    .face {
+      background: linear-gradient(165deg, var(--node-top), var(--node-bottom));
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      text-align: center;
+      position: relative;
+    }
+
+    /* Variante 1: Luna llena (recomendada) */
+    .node-moon { width: 216px; display: flex; flex-direction: column; align-items: center; }
+    .moon-stage { position: relative; width: 198px; height: 198px; display: grid; place-items: center; }
+    .moon-orbit {
+      position: absolute; inset: 1px;
+      border-radius: 50%;
+      border: 1.2px dashed color-mix(in srgb, var(--primary) 65%, transparent);
+      animation: spin-slow 46s linear infinite;
+    }
+    .moon-orbit::before, .moon-orbit::after {
+      content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%;
+      background: var(--accent); box-shadow: 0 0 10px var(--spark-glow);
+    }
+    .moon-orbit::before { top: -4px; left: 50%; margin-left: -4px; }
+    .moon-orbit::after { bottom: -4px; left: 50%; margin-left: -4px; opacity: 0.7; }
+    .moon-disc {
+      width: 170px; height: 170px; border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(150deg, var(--node-border), var(--node-ring));
+      box-shadow: var(--node-shadow), 0 0 26px color-mix(in srgb, var(--accent) 16%, transparent);
+      display: grid; place-items: center;
+    }
+    .moon-face {
+      width: 100%; height: 100%; border-radius: 50%;
+      background: radial-gradient(circle at 38% 30%, var(--node-top), var(--node-bottom));
+      border: 1px solid var(--border-default);
+      padding: 18px 22px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .moon-face::before, .moon-face::after {
+      content: ""; position: absolute; border-radius: 50%;
+      background: color-mix(in srgb, var(--text-muted) 18%, transparent);
+    }
+    .moon-face::before { width: 22px; height: 22px; top: 18px; left: 22px; }
+    .moon-face::after { width: 12px; height: 12px; bottom: 20px; right: 30px; }
+    .node-moon strong { font-size: 17px; position: relative; z-index: 1; }
+    .node-moon .pips { justify-content: center; margin-top: 8px; }
+
+    /* Variante 2: Isla */
+    .node-island {
+      width: 224px;
+      padding: 3px;
+      background: linear-gradient(160deg, var(--node-border), var(--node-ring));
+      clip-path: polygon(4% 44%, 16% 28%, 34% 18%, 52% 13%, 70% 18%, 86% 28%, 96% 44%, 100% 58%, 88% 78%, 68% 92%, 50% 96%, 32% 92%, 12% 78%, 0% 58%);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+    .node-island .face {
+      clip-path: polygon(4% 44%, 16% 28%, 34% 18%, 52% 13%, 70% 18%, 86% 28%, 96% 44%, 100% 58%, 88% 78%, 68% 92%, 50% 96%, 32% 92%, 12% 78%, 0% 58%);
+      padding: 50px 34px 42px;
+      min-height: 196px;
+    }
+    .node-island strong { font-size: 15px; }
+
+    /* Variante 3: Espejo */
+    .node-mirror {
+      width: 214px;
+      padding: 3px;
+      background: linear-gradient(150deg, var(--node-border), var(--node-ring));
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+    .node-mirror .face {
+      clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+      padding: 48px 42px;
+      min-height: 214px;
+    }
+    .node-mirror strong { font-size: 14px; }
+
+    /* Variante 4: Farol */
+    .node-lantern {
+      width: 204px;
+      padding: 3px;
+      background: linear-gradient(170deg, var(--node-ring), var(--node-border));
+      clip-path: polygon(50% 0, 72% 16%, 64% 20%, 84% 100%, 16% 100%, 36% 20%, 28% 16%);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+    .node-lantern .face {
+      clip-path: polygon(50% 0, 72% 16%, 64% 20%, 84% 100%, 16% 100%, 36% 20%, 28% 16%);
+      padding: 54px 30px 22px;
+      min-height: 204px;
+    }
+    .node-lantern strong { font-size: 14px; }
+
+    /* Variante 5: Ola nocturna */
+    .node-wave {
+      width: 218px;
+      padding: 3px;
+      background: linear-gradient(165deg, var(--node-border), var(--node-ring));
+      clip-path: polygon(3% 0, 97% 0, 100% 4%, 100% 74%, 86% 86%, 70% 78%, 54% 94%, 38% 84%, 22% 92%, 8% 80%, 0 76%, 0 4%);
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.35));
+    }
+    .node-wave .face {
+      clip-path: polygon(3% 0, 97% 0, 100% 4%, 100% 74%, 86% 86%, 70% 78%, 54% 94%, 38% 84%, 22% 92%, 8% 80%, 0 76%, 0 4%);
+      padding: 28px 26px 52px;
+      min-height: 190px;
+    }
+    .node-wave strong { font-size: 14px; }
+
+    @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Goal states on recommended moon variant */
+    .states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 18px; }
+    .state-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-item .state-label { font-size: 11.5px; color: var(--text-secondary); text-align: center; max-width: 200px; }
+    .state-item .state-label strong { display: block; font-family: var(--font-display); font-size: 16px; color: var(--text-primary); }
+    .state-node .emblem {
+      position: absolute;
+      top: 16px; right: 20px;
+      width: 24px; height: 24px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 12px; font-weight: 800;
+      background: var(--st);
+      color: var(--node-bottom);
+      border: 1px solid var(--border-strong);
+      z-index: 2;
+    }
+    .state-activa { --st: var(--state-active); }
+    .state-riesgo { --st: var(--state-risk); }
+    .state-bloqueada { --st: var(--state-locked); }
+    .state-pausada { --st: var(--state-paused); }
+    .state-completada { --st: var(--state-active); }
+    .node-moon.state-activa .moon-disc { background: var(--state-active); }
+    .node-moon.state-riesgo .moon-disc { background: var(--state-risk); }
+    .node-moon.state-bloqueada .moon-disc { background: var(--state-locked); opacity: 0.78; }
+    .node-moon.state-pausada .moon-disc { background: var(--state-paused); opacity: 0.88; }
+    .node-moon.state-completada .moon-disc { background: var(--state-active); }
+    .state-riesgo .ico { background-color: var(--state-risk); }
+    .state-bloqueada .ico { background-color: var(--state-locked); }
+    .state-pausada .ico { background-color: var(--state-paused); }
+    .state-completada .ico { background-color: var(--state-active); }
+    .state-bloqueada .moon-face {
+      background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--border-default) 30%, transparent) 7px 9px), radial-gradient(circle at 38% 30%, var(--node-top), var(--node-bottom));
+    }
+    .state-completada .moon-face strong { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--state-active); }
+
+    .mini-icons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mini-icons span {
+      width: 36px; height: 36px; border-radius: 10px;
+      display: grid; place-items: center;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+    }
+    .mini-icons .ico { width: 20px; height: 20px; }
+
+    .note { font-size: 12.5px; color: var(--text-secondary); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px; border-radius: 999px;
+      background: var(--bg-subtle); color: var(--text-secondary);
+    }
+    .recommended { color: var(--state-active); }
+
+    .tokens { display: grid; gap: 12px; }
+    pre {
+      font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+    pre b { color: var(--accent); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Cambiar entre modo claro y oscuro">☀ Modo claro</button>
+
+  <main class="board">
+    <!-- 1. CABECERA -->
+    <header class="panel" id="sec-cabecera">
+      <div class="eyebrow">Hoja de diseño · Mundo para Rumbo</div>
+      <h1>Noche de Luna</h1>
+      <p class="sub">
+        Un oscuro de verdad: negro profundo, luna pálida entre nubes grises, isla en silueta con árbol,
+        lobo y cuervo, y agua negra en espejo. Superficies casi negras, texto claro y acentos fríos
+        azul-violeta con un toque de marfil lunar. Su modo claro es un alba gris y fría del mismo
+        mundo. Este documento muestra todas las piezas para validarlas antes de conectarlas a Rumbo.
+      </p>
+      <div class="brand-row" style="margin-top:16px">
+        <div class="brand-mark"><span class="ico" style="--ico:url('./icons/brand.svg')" role="img" aria-label="Marca: luna llena sobre agua en espejo"></span></div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:600;font-size:24px">Rumbo</div>
+          <div class="note">Marca del mundo: <code>brand.svg</code> (luna llena, ondas y estrella)</div>
+        </div>
+        <span class="badge" style="margin-left:auto" id="mode-badge">Modo oscuro · Noche</span>
+      </div>
+    </header>
+
+    <!-- 2. FONDOS -->
+    <section class="panel" id="sec-fondos">
+      <div class="section-head">
+        <h2>Fondos (Noche y Alba)</h2>
+        <span id="active-bg-label">Fondo activo: bg-dark.svg · negro profundo con luna pálida e isla en silueta</span>
+      </div>
+      <div class="bg-preview" id="bg-preview"></div>
+      <p class="bg-notes">
+        Vista previa del fondo activo con su velo central: la luna, las nubes, la isla (árbol, lobo y
+        cuervo) y el reflejo quedan en bordes y tercios, y el centro se mantiene despejado y oscuro
+        para que las fichas y flechas de Rumbo se lean sin esfuerzo.
+      </p>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-img day"></div>
+          <strong>Claro · Alba gris</strong>
+          <code>bg-light.svg · cielo gris nublado, sol velado, isla en gris pizarra y agua espejo clara</code>
+        </div>
+        <div class="compare-card">
+          <div class="compare-img night"></div>
+          <strong>Oscuro · Noche</strong>
+          <code>bg-dark.svg · cielo negro, luna marfil con nubes, isla en silueta y reflejo en agua negra</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FONDO ANIMADO EN VIVO -->
+    <section class="panel" id="sec-animado">
+      <div class="section-head">
+        <h2>Fondo animado (en vivo)</h2>
+        <div class="anim-controls">
+          <button type="button" class="motion-toggle" id="motion-toggle">Animado: ON</button>
+          <label class="slider-wrap" for="particle-count">
+            Partículas
+            <input type="range" id="particle-count" min="0" max="80" step="1" value="28" />
+            <output id="particle-count-val" for="particle-count">28</output>
+          </label>
+        </div>
+      </div>
+      <div class="anim-preview" id="anim-preview" data-motion="on">
+        <div class="anim-bg day"></div>
+        <div class="anim-bg night"></div>
+        <div class="anim-veil"></div>
+        <div class="anim-glow anim-glow-top"></div>
+        <div class="anim-glow anim-glow-bottom"></div>
+        <svg class="anim-scene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <!-- Halo de la luna (noche) y del sol velado (día), ambos en 448,120 -->
+          <g class="scene-only-night" transform="translate(448 120)">
+            <circle class="halo-line scene-halo" r="58" stroke-dasharray="2 7"/>
+          </g>
+          <g class="scene-only-day" transform="translate(448 120)">
+            <circle class="halo-line scene-halo day" r="50" stroke-dasharray="2 7"/>
+          </g>
+
+          <!-- Ondas del reflejo en el agua (bajo la luna / el sol) -->
+          <g class="scene-only-night" transform="translate(448 248)">
+            <ellipse class="scene-ripple" rx="40" ry="4.4"/>
+            <ellipse class="scene-ripple r2" rx="24" ry="3"/>
+            <ellipse class="scene-ripple r3" rx="10" ry="1.8"/>
+          </g>
+          <g class="scene-only-day" transform="translate(448 248)">
+            <ellipse class="scene-ripple" rx="34" ry="4"/>
+            <ellipse class="scene-ripple r2" rx="20" ry="2.8"/>
+            <ellipse class="scene-ripple r3" rx="9" ry="1.6"/>
+          </g>
+
+          <!-- Nubes que cruzan la luna (noche) y el sol (día) -->
+          <g class="scene-only-night">
+            <ellipse class="scene-cloud" cx="448" cy="132" rx="64" ry="10"/>
+            <ellipse class="scene-cloud c3" cx="418" cy="152" rx="46" ry="8"/>
+            <ellipse class="scene-cloud c2" cx="478" cy="112" rx="40" ry="6"/>
+          </g>
+          <g class="scene-only-day">
+            <ellipse class="scene-cloud" cx="448" cy="132" rx="64" ry="10"/>
+            <ellipse class="scene-cloud c3" cx="418" cy="152" rx="46" ry="8"/>
+            <ellipse class="scene-cloud c2" cx="478" cy="112" rx="40" ry="6"/>
+          </g>
+
+          <!-- Cuervo cruzando frente a la luna / el sol -->
+          <g transform="translate(0 104)">
+            <g class="scene-fly">
+              <g class="scene-bird">
+                <path d="M0 0 C -1.2 -1.8 -2.8 -2.2 -4.4 -2 L -3.2 -0.9 C -6.4 -2.2 -9.6 -1.8 -11.6 0.6 C -8.4 0.6 -7 1.7 -6 3.2 L -1.8 1.8 L 0 3.2 L 1.8 1.8 L 6 3.2 C 7 1.7 8.4 0.6 11.6 0.6 C 9.6 -1.8 6.4 -2.2 3.2 -0.9 L 4.4 -2 C 2.8 -2.2 1.2 -1.8 0 0 Z"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- Estrellas que titilan (solo noche) -->
+          <g class="scene-only-night">
+            <circle class="scene-star" cx="72" cy="34" r="1.6"/>
+            <circle class="scene-star s2" cx="152" cy="58" r="1.3"/>
+            <circle class="scene-star s3" cx="574" cy="42" r="1.5"/>
+          </g>
+
+          <!-- Bruma baja sobre el agua (ambos modos) -->
+          <g>
+            <ellipse class="scene-mist-band" cx="160" cy="222" rx="170" ry="10" opacity="0.8"/>
+            <ellipse class="scene-mist-band m2" cx="480" cy="230" rx="180" ry="9" opacity="0.7"/>
+            <ellipse class="scene-mist-band" cx="300" cy="318" rx="200" ry="12"/>
+          </g>
+        </svg>
+        <div id="particle-field"></div>
+      </div>
+      <p class="bg-notes" id="anim-note">
+        Vista en movimiento: el halo de la luna (noche) o del sol velado (día) respira (7–8 s), las
+        nubes se deslizan delante de la luna (26–34 s), las ondas del reflejo se expanden en el agua
+        (6 s), la bruma se desliza baja sobre el horizonte (32–40 s), tres estrellas titilan en el
+        cielo oscuro (5–7 s) y un cuervo cruza frente a la luna planeando (24 s). Las partículas
+        cambian con el modo: ceniza lunar que cae de noche y jirones de niebla que suben de día. El
+        botón Animado ON/OFF pausa todo y el deslizador controla la cantidad (de 0 a 80).
+      </p>
+    </section>
+
+    <!-- 4. PALETA Y TIPOGRAFÍA -->
+    <section class="panel" id="sec-paleta">
+      <div class="section-head">
+        <h2>Paleta y tipografía</h2>
+        <span id="palette-mode-label">Modo activo: Oscuro (noche) · 70% negro azulado · 20% gris humo · 10% marfil y azul-violeta</span>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <div class="note" style="margin-bottom:4px">Títulos</div>
+          <div style="font-family:var(--font-display);font-size:28px;font-weight:600">Cormorant Garamond 500 / 600</div>
+        </div>
+        <div>
+          <div class="note" style="margin-bottom:4px">Cuerpo de texto</div>
+          <div style="font-size:16px;font-weight:500">Inter 400 / 500 / 600</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ICONOS -->
+    <section class="panel" id="sec-iconos">
+      <div class="section-head">
+        <h2>Iconos propios del mundo (25 SVG)</h2>
+        <span>25 archivos · public/themes/noche-de-luna/icons/ · trazo 1.7 · currentColor</span>
+      </div>
+      <div class="icon-group">
+        <h3>A · Marca del mundo</h3>
+        <div class="icons-grid" id="icons-brand"></div>
+      </div>
+      <div class="icon-group">
+        <h3>B · Categorías principales (6 × 2)</h3>
+        <div class="icons-grid" id="icons-main"></div>
+      </div>
+      <div class="icon-group">
+        <h3>C · Categorías extra (6 × 2)</h3>
+        <div class="icons-grid" id="icons-extra"></div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Reglas de asignación de iconos">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Variante 1 (archivo)</th>
+              <th>Cuándo usar la 1</th>
+              <th>Variante 2 (archivo)</th>
+              <th>Cuándo usar la 2</th>
+            </tr>
+          </thead>
+          <tbody id="assign-rules"></tbody>
+        </table>
+      </div>
+      <p class="bg-notes">
+        Tipo de meta: si la meta es un hito único o finito se usa <code>meta-finita.svg</code>; si es
+        recurrente o periódica se usa <code>meta-recurrente.svg</code>. Todos los SVG usan
+        <code>currentColor</code> y se pintan con el color del modo activo (azul-violeta de noche,
+        azul profundo de alba).
+      </p>
+    </section>
+
+    <!-- 6. PROPUESTAS DE FORMA DE NODO -->
+    <section class="panel" id="sec-formas">
+      <div class="section-head">
+        <h2>Propuestas de forma de nodo para el lienzo</h2>
+        <span>5 siluetas distintas inspiradas en el mundo · elige una</span>
+      </div>
+      <div class="node-stage">
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 1 · <em class="recommended" style="font-style:normal">Recomendada</em></span>
+            <h3>Luna llena</h3>
+          </div>
+          <div class="node node-moon">
+            <div class="moon-stage">
+              <div class="moon-orbit" aria-hidden="true"></div>
+              <div class="moon-disc">
+                <div class="moon-face">
+                  <span class="ico" style="--ico:url('./icons/salud-fuerza.svg')" role="img" aria-label="Entrenar fuerza"></span>
+                  <strong>Entrenar fuerza</strong>
+                  <small>Semanal</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+          </div>
+          <p class="variant-note">Disco oscuro con órbita punteada y cráteres tenues; conexiones arriba/abajo.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 2</span>
+            <h3>Isla</h3>
+          </div>
+          <div class="node node-island">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/estudio-libros.svg')" role="img" aria-label="Terminar curso"></span>
+              <strong>Terminar curso</strong>
+              <small>Hito</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Silueta de isla baja y ancha, como la isla del lago en el fondo.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 3</span>
+            <h3>Espejo</h3>
+          </div>
+          <div class="node node-mirror">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/estudio-idiomas.svg')" role="img" aria-label="Aprobar certificación"></span>
+              <strong>Aprobar certificación</strong>
+              <small>Hito</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Rombo vertical afilado, como el reflejo en el agua quieta.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 4</span>
+            <h3>Farol</h3>
+          </div>
+          <div class="node node-lantern">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/viajes-expedicion.svg')" role="img" aria-label="Viajar al norte"></span>
+              <strong>Viajar al norte</strong>
+              <small>Anual</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Silueta de farol / torre estrecha con remate en punta.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 5</span>
+            <h3>Ola nocturna</h3>
+          </div>
+          <div class="node node-wave">
+            <div class="face">
+              <span class="ico" style="--ico:url('./icons/trabajo-liderazgo.svg')" role="img" aria-label="Liderar equipo"></span>
+              <strong>Liderar equipo</strong>
+              <small>Trimestral</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Tarjeta con borde inferior en olas oscuras.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ESTADOS DE META -->
+    <section class="panel" id="sec-estados">
+      <div class="section-head">
+        <h2>Estados de meta (sobre la variante recomendada)</h2>
+        <span>Luna llena · Activa, En riesgo, Bloqueada, Pausada, Completada</span>
+      </div>
+      <div class="states-grid">
+        <div class="state-item">
+          <div class="node node-moon state-node state-activa">
+            <div class="moon-stage">
+              <div class="moon-orbit" aria-hidden="true"></div>
+              <div class="moon-disc">
+                <div class="moon-face">
+                  <span class="emblem" aria-hidden="true">●</span>
+                  <span class="ico" style="--ico:url('./icons/salud-fuerza.svg')" role="img" aria-label="Entrenar fuerza"></span>
+                  <strong>Entrenar fuerza</strong>
+                  <small>Semanal</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+          </div>
+          <div class="state-label"><strong>Activa</strong>Borde y emblema verdes; contraste completo.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-moon state-node state-riesgo">
+            <div class="moon-stage">
+              <div class="moon-orbit" aria-hidden="true"></div>
+              <div class="moon-disc">
+                <div class="moon-face">
+                  <span class="emblem" aria-hidden="true">!</span>
+                  <span class="ico" style="--ico:url('./icons/finanzas-inversion.svg')" role="img" aria-label="Invertir cada mes"></span>
+                  <strong>Invertir cada mes</strong>
+                  <small>Mensual</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i class="on"></i><i></i><i></i><i></i><em>1/4</em></div>
+          </div>
+          <div class="state-label"><strong>En riesgo</strong>Borde y emblema ámbar; avisa sin bloquear.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-moon state-node state-bloqueada">
+            <div class="moon-stage">
+              <div class="moon-orbit" aria-hidden="true"></div>
+              <div class="moon-disc">
+                <div class="moon-face">
+                  <span class="emblem" aria-hidden="true">×</span>
+                  <span class="ico" style="--ico:url('./icons/hogar-gestion.svg')" role="img" aria-label="Renovar pasaporte"></span>
+                  <strong>Renovar pasaporte</strong>
+                  <small>Hito</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i></i><i></i><i></i><i></i><em>0/4</em></div>
+          </div>
+          <div class="state-label"><strong>Bloqueada</strong>Opacidad baja, trama y emblema apagado.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-moon state-node state-pausada">
+            <div class="moon-stage">
+              <div class="moon-orbit" aria-hidden="true"></div>
+              <div class="moon-disc">
+                <div class="moon-face">
+                  <span class="emblem" aria-hidden="true">II</span>
+                  <span class="ico" style="--ico:url('./icons/creatividad-musica.svg')" role="img" aria-label="Aprender guitarra"></span>
+                  <strong>Aprender guitarra</strong>
+                  <small>Semanal</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i class="on"></i><i></i><i></i><i></i><em>1/4</em></div>
+          </div>
+          <div class="state-label"><strong>Pausada</strong>Gris azulado y atenuada; se retoma cuando el usuario quiera.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-moon state-node state-completada">
+            <div class="moon-stage">
+              <div class="moon-orbit" aria-hidden="true"></div>
+              <div class="moon-disc">
+                <div class="moon-face">
+                  <span class="emblem" aria-hidden="true">✓</span>
+                  <span class="ico" style="--ico:url('./icons/meta-finita.svg')" role="img" aria-label="Terminar novela"></span>
+                  <strong>Terminar novela</strong>
+                  <small>Hito</small>
+                </div>
+              </div>
+            </div>
+            <div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><em>4/4</em></div>
+          </div>
+          <div class="state-label"><strong>Completada</strong>Verde sereno, emblema de check y título tachado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ANIMACIÓN DEL MUNDO -->
+    <section class="panel" id="sec-animacion">
+      <div class="section-head">
+        <h2>Animación del mundo</h2>
+        <span>Halo lunar + nubes que cruzan la luna + cuervo + ondas del reflejo + bruma + estrellas · control global Animado/Estático</span>
+      </div>
+      <div class="mini-icons">
+        <span><i class="ico" style="--ico:url('./icons/brand.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/salud-descanso.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/trabajo-proyecto.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/mente-meditacion.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/meta-finita.svg')"></i></span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Modo oscuro · Noche</h3>
+          <p class="bg-notes">
+            El halo pálido de la luna respira (7 s) en el mismo punto que la luna del fondo, tres
+            nubes grises se deslizan delante de ella (26–34 s), un cuervo cruza planeando frente al
+            disco (24 s), las ondas del reflejo se expanden en el agua (6 s), la bruma se desliza baja
+            sobre el horizonte (32–40 s) y tres estrellas titilan (5–7 s). Las partículas son cenizas
+            lunares grises que caen despacio y giran. Ningún elemento animado tapa la isla ni el
+            árbol. El botón Animado ON/OFF detiene todo y el deslizador (0–80) regula las partículas.
+          </p>
+        </div>
+        <div>
+          <h3>Modo claro · Alba gris</h3>
+          <p class="bg-notes">
+            El mismo mundo en luz fría: el halo del sol velado respira (8 s), nubes claras cruzan el
+            disco (26–34 s), el cuervo gris planea frente al sol (24 s), las ondas del reflejo se
+            expanden en el agua gris (6 s) y la bruma blanca se desliza baja (32–40 s). Las
+            partículas son jirones de niebla suaves que suben flotando. El botón Animado ON/OFF pausa
+            todo y el deslizador (0–80) regula las partículas.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. TOKENS CSS -->
+    <section class="panel" id="sec-tokens">
+      <div class="section-head">
+        <h2>Tokens CSS del tema</h2>
+        <span>Se aplican a Rumbo cuando se elige este mundo</span>
+      </div>
+      <div class="tokens">
+        <pre aria-label="Tokens modo oscuro"><b>:root[data-mode="dark"]</b> {
+  --bg-canvas: #05060a;      --bg-surface: #0c0f16;
+  --bg-subtle: #141924;      --border-default: #1e2532;
+  --border-strong: #364052;  --text-primary: #e8ebf2;
+  --text-secondary: #aab3c4; --text-muted: #7d879a;
+  --primary: #9aa5ff;        --primary-soft: #161c33;
+  --accent: #d9d2bd;         --accent-soft: #24221b;
+  --state-active: #78c6a2;   --state-risk: #dbb26e;
+  --state-conflict: #e08d85; --state-paused: #97a1b3;
+  --state-locked: #9c9585;
+}</pre>
+        <pre aria-label="Tokens modo claro"><b>:root[data-mode="light"]</b> {
+  --bg-canvas: #dcdfe3;      --bg-surface: #f2f3f5;
+  --bg-subtle: #c6cad1;      --border-default: #adb3bc;
+  --border-strong: #7a828e;  --text-primary: #14171d;
+  --text-secondary: #414855; --text-muted: #565e6b;
+  --primary: #3a4690;        --primary-soft: #dce0f3;
+  --accent: #6f6448;         --accent-soft: #ece8db;
+  --state-active: #2c7a5b;   --state-risk: #8f6418;
+  --state-conflict: #9c4a43; --state-paused: #566069;
+  --state-locked: #6f6a5c;
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Palettes ----------
+    const PALETTES = {
+      dark: {
+        label: 'Modo activo: Oscuro (noche) · 70% negro azulado · 20% gris humo · 10% marfil y azul-violeta',
+        bgLabel: 'Fondo activo: bg-dark.svg · negro profundo con luna pálida e isla en silueta',
+        badge: 'Modo oscuro · Noche',
+        swatches: [
+          ['Fondo', '--bg-canvas', '#05060a'],
+          ['Superficie', '--bg-surface', '#0c0f16'],
+          ['Texto', '--text-primary', '#e8ebf2'],
+          ['Primario', '--primary', '#9aa5ff'],
+          ['Acento', '--accent', '#d9d2bd'],
+          ['Activa', '--state-active', '#78c6a2'],
+          ['En riesgo', '--state-risk', '#dbb26e'],
+          ['Conflicto', '--state-conflict', '#e08d85'],
+          ['Pausada', '--state-paused', '#97a1b3'],
+          ['Bloqueada', '--state-locked', '#9c9585'],
+        ],
+      },
+      light: {
+        label: 'Modo activo: Claro (alba gris) · 70% niebla plateada · 20% gris pizarra · 10% azul profundo',
+        bgLabel: 'Fondo activo: bg-light.svg · alba gris con sol velado e isla en silueta',
+        badge: 'Modo claro · Alba gris',
+        swatches: [
+          ['Fondo', '--bg-canvas', '#dcdfe3'],
+          ['Superficie', '--bg-surface', '#f2f3f5'],
+          ['Texto', '--text-primary', '#14171d'],
+          ['Primario', '--primary', '#3a4690'],
+          ['Acento', '--accent', '#6f6448'],
+          ['Activa', '--state-active', '#2c7a5b'],
+          ['En riesgo', '--state-risk', '#8f6418'],
+          ['Conflicto', '--state-conflict', '#9c4a43'],
+          ['Pausada', '--state-paused', '#566069'],
+          ['Bloqueada', '--state-locked', '#6f6a5c'],
+        ],
+      },
+    };
+
+    // ---------- Icon catalog (25 SVG) ----------
+    const BRAND = [{ cat: 'Marca', label: 'Luna llena y ondas', file: 'brand.svg' }];
+    const MAIN = [
+      { cat: 'Salud y cuerpo', v1: { label: 'Pesa rusa / fuerza', file: 'salud-fuerza.svg', when: 'entrenar, deporte, fuerza, gimnasio' }, v2: { label: 'Luna menguante / descanso', file: 'salud-descanso.svg', when: 'dormir, descanso, sueño, recuperación' } },
+      { cat: 'Alimentación y bienestar', v1: { label: 'Olla al fuego / cocina', file: 'alimentacion-cocina.svg', when: 'cocinar, comer, dieta, nutrición' }, v2: { label: 'Cantimplora / hidratación', file: 'alimentacion-hidratacion.svg', when: 'agua, beber, hidratación, cuidado' } },
+      { cat: 'Finanzas y dinero', v1: { label: 'Cofre / presupuesto', file: 'finanzas-presupuesto.svg', when: 'presupuesto, ahorro, gastos, fondo' }, v2: { label: 'Brote / inversión', file: 'finanzas-inversion.svg', when: 'invertir, patrimonio, fondos, jubilación' } },
+      { cat: 'Estudio y aprendizaje', v1: { label: 'Libro abierto / teoría', file: 'estudio-libros.svg', when: 'leer, libro, curso, estudiar, teoría' }, v2: { label: 'Conversación / idiomas', file: 'estudio-idiomas.svg', when: 'idioma, examen, certificación, práctica' } },
+      { cat: 'Trabajo y carrera', v1: { label: 'Faro / proyecto', file: 'trabajo-proyecto.svg', when: 'proyecto, portafolio, oficio, entregar' }, v2: { label: 'Estrella del norte / liderazgo', file: 'trabajo-liderazgo.svg', when: 'liderazgo, ascenso, rol, equipo' } },
+      { cat: 'Hábitos y disciplina', v1: { label: 'Calendario lunar / constancia', file: 'habitos-constancia.svg', when: 'rutina, racha, diario, constancia' }, v2: { label: 'Diana / enfoque', file: 'habitos-enfoque.svg', when: 'enfoque, orden, precisión, concentración' } },
+    ];
+    const EXTRA = [
+      { cat: 'Viajes y aventura', v1: { label: 'Bote de vela / expedición', file: 'viajes-expedicion.svg', when: 'viaje, expedición, destino, ruta' }, v2: { label: 'Mapa plegado / cultura', file: 'viajes-mapa.svg', when: 'mapa, cultura, explorar, planificar' } },
+      { cat: 'Creatividad y arte', v1: { label: 'Pluma y tintero / escritura', file: 'creatividad-escritura.svg', when: 'escribir, dibujar, diseñar, novela' }, v2: { label: 'Notas / música', file: 'creatividad-musica.svg', when: 'música, instrumento, artesanía, crear' } },
+      { cat: 'Relaciones y comunidad', v1: { label: 'Dos anillos / vínculo', file: 'relaciones-vinculo.svg', when: 'familia, amigos, pareja, vínculo' }, v2: { label: 'Fogata / comunidad', file: 'relaciones-comunidad.svg', when: 'mentoría, ayudar, comunidad, voluntariado' } },
+      { cat: 'Hogar y vida personal', v1: { label: 'Cabaña / hogar', file: 'hogar-espacio.svg', when: 'casa, hogar, orden, limpieza' }, v2: { label: 'Llave / gestión', file: 'hogar-gestion.svg', when: 'trámites, mantenimiento, papeleo, gestión' } },
+      { cat: 'Mente y calma', v1: { label: 'Luna y ondas / meditación', file: 'mente-meditacion.svg', when: 'meditar, reflexionar, calma, diario' }, v2: { label: 'Taza humeante / ocio', file: 'mente-ocio.svg', when: 'ocio, lectura libre, desconectar, juego' } },
+      { cat: 'Fallback (meta genérica)', v1: { label: 'Banderín / meta finita', file: 'meta-finita.svg', when: 'tipo hito o única, evento, entrega' }, v2: { label: 'Ciclo de flechas / meta recurrente', file: 'meta-recurrente.svg', when: 'tipo recurrente, cada semana o mes, continuo' } },
+    ];
+
+    function iconCard(item, catLabel) {
+      return `
+        <div class="icon-card">
+          <div class="icon-box"><span class="ico" style="--ico:url('./icons/${item.file}')" role="img" aria-label="${item.label}"></span></div>
+          ${catLabel ? `<div class="cat">${catLabel}</div>` : ''}
+          <strong>${item.label}</strong>
+          <code>${item.file}</code>
+        </div>`;
+    }
+
+    function renderIcons() {
+      document.getElementById('icons-brand').innerHTML = BRAND.map((i) => iconCard(i)).join('');
+      document.getElementById('icons-main').innerHTML = MAIN.map((c) => iconCard(c.v1, c.cat) + iconCard(c.v2, c.cat)).join('');
+      document.getElementById('icons-extra').innerHTML = EXTRA.map((c) => iconCard(c.v1, c.cat) + iconCard(c.v2, c.cat)).join('');
+      document.getElementById('assign-rules').innerHTML = [...MAIN, ...EXTRA].map((c) => `
+        <tr>
+          <td><strong>${c.cat}</strong></td>
+          <td>${c.v1.label}<br><code>${c.v1.file}</code></td>
+          <td>${c.v1.when}</td>
+          <td>${c.v2.label}<br><code>${c.v2.file}</code></td>
+          <td>${c.v2.when}</td>
+        </tr>`).join('');
+    }
+
+    // ---------- Mode switch ----------
+    const modeToggle = document.getElementById('mode-toggle');
+    const modeBadge = document.getElementById('mode-badge');
+    const activeBgLabel = document.getElementById('active-bg-label');
+    const paletteModeLabel = document.getElementById('palette-mode-label');
+    const swatchesEl = document.getElementById('swatches');
+
+    function applyMode(mode) {
+      document.documentElement.setAttribute('data-mode', mode);
+      const p = PALETTES[mode];
+      modeToggle.textContent = mode === 'dark' ? '☀ Modo claro' : '☾ Modo oscuro';
+      modeBadge.textContent = p.badge;
+      activeBgLabel.textContent = p.bgLabel;
+      paletteModeLabel.textContent = p.label;
+      swatchesEl.innerHTML = p.swatches.map(([role, token, hex]) => `
+        <div class="swatch">
+          <div class="swatch-color" style="background:${hex}"></div>
+          <div class="swatch-meta"><strong>${role}</strong><code>${token} · ${hex}</code></div>
+        </div>`).join('');
+    }
+
+    modeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-mode') === 'dark' ? 'light' : 'dark';
+      applyMode(next);
+    });
+
+    // ---------- Live animation ----------
+    const motionToggle = document.getElementById('motion-toggle');
+    const animPreview = document.getElementById('anim-preview');
+    const particleCount = document.getElementById('particle-count');
+    const particleCountVal = document.getElementById('particle-count-val');
+    const particleField = document.getElementById('particle-field');
+
+    function renderParticles(count) {
+      particleField.innerHTML = '';
+      for (let i = 0; i < count; i += 1) {
+        const particle = document.createElement('span');
+        particle.className = 'anim-particle';
+        const size = 5 + Math.random() * 5;
+        particle.style.left = (Math.random() * 100).toFixed(2) + '%';
+        particle.style.width = size.toFixed(1) + 'px';
+        particle.style.height = size.toFixed(1) + 'px';
+        particle.style.animationDuration = (9 + Math.random() * 9).toFixed(2) + 's';
+        particle.style.animationDelay = (-Math.random() * 14).toFixed(2) + 's';
+        particle.style.setProperty('--drift', (Math.random() * 44 - 22).toFixed(1) + 'px');
+        particle.style.setProperty('--fall', (animPreview.clientHeight + 30).toFixed(0) + 'px');
+        particle.style.setProperty('--rise', (animPreview.clientHeight + 30).toFixed(0) + 'px');
+        particleField.appendChild(particle);
+      }
+      particleCountVal.textContent = String(count);
+    }
+
+    particleCount.addEventListener('input', () => renderParticles(Number(particleCount.value)));
+
+    motionToggle.addEventListener('click', () => {
+      const next = animPreview.getAttribute('data-motion') === 'on' ? 'off' : 'on';
+      animPreview.setAttribute('data-motion', next);
+      motionToggle.textContent = 'Animado: ' + (next === 'on' ? 'ON' : 'OFF');
+    });
+
+    renderIcons();
+    applyMode('dark');
+    renderParticles(Number(particleCount.value));
+  </script>
+</body>
+</html>

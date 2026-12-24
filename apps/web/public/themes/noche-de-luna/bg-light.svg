@@ -1,0 +1,131 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="daySky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#ecedee"/>
+      <stop offset="48%" stop-color="#d9dce0"/>
+      <stop offset="78%" stop-color="#c1c6cd"/>
+      <stop offset="100%" stop-color="#b0b6be"/>
+    </linearGradient>
+    <radialGradient id="sunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fdfbf4" stop-opacity="0.95"/>
+      <stop offset="42%" stop-color="#f0ede4" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#f0ede4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="sunDisc" cx="44%" cy="38%" r="72%">
+      <stop offset="0%" stop-color="#fffefb"/>
+      <stop offset="70%" stop-color="#f4f1e8"/>
+      <stop offset="100%" stop-color="#dfdbd0"/>
+    </radialGradient>
+    <linearGradient id="waterDay" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#c4c8ce"/>
+      <stop offset="42%" stop-color="#b1b6bd"/>
+      <stop offset="100%" stop-color="#989ea6"/>
+    </linearGradient>
+    <radialGradient id="calmDay" cx="50%" cy="46%" r="56%">
+      <stop offset="0%" stop-color="#f2f3f4" stop-opacity="0.58"/>
+      <stop offset="62%" stop-color="#f2f3f4" stop-opacity="0.24"/>
+      <stop offset="100%" stop-color="#f2f3f4" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="vignetteDay" cx="50%" cy="48%" r="76%">
+      <stop offset="52%" stop-color="#5f666f" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#5f666f" stop-opacity="0.34"/>
+    </radialGradient>
+    <filter id="grainDay" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+      <feComponentTransfer><feFuncA type="linear" slope="0.1"/></feComponentTransfer>
+    </filter>
+    <filter id="cloudBlurDay"><feGaussianBlur stdDeviation="15"/></filter>
+    <filter id="cloudSoftDay"><feGaussianBlur stdDeviation="7"/></filter>
+
+    <g id="islandDay">
+      <path d="M180 560 C 260 546, 320 528, 390 522 C 440 518, 480 526, 540 532 C 600 538, 650 552, 700 560 Z" fill="#474c55"/>
+      <g fill="none" stroke="#474c55" stroke-linecap="round">
+        <path d="M520 534 C 517 502, 522 482, 516 456" stroke-width="7"/>
+        <path d="M517 500 C 500 486, 486 478, 468 474" stroke-width="4.6"/>
+        <path d="M518 488 C 534 476, 550 468, 570 464" stroke-width="4.6"/>
+        <path d="M515 468 C 502 454, 495 442, 492 428" stroke-width="3.6"/>
+        <path d="M516 460 C 529 446, 541 438, 555 432" stroke-width="3.6"/>
+        <path d="M490 476 C 478 470, 468 466, 456 464" stroke-width="3"/>
+        <path d="M558 468 C 570 462, 580 456, 590 448" stroke-width="3"/>
+        <path d="M530 476 C 536 462, 538 452, 536 442" stroke-width="3"/>
+      </g>
+      <path d="M412 528 C 408 520, 410 508, 418 504 C 418 498, 420 492, 424 488 L 426 481 L 430 486 C 434 488, 436 492, 434 497 L 440 506 L 432 510 C 432 518, 432 524, 434 528 Z" fill="#474c55"/>
+      <path d="M424 488 C 421 486, 419 482, 418 478 C 422 480, 425 483, 428 486 Z" fill="#474c55"/>
+      <path d="M540 464 C 544 460, 550 460, 553 463 L 560 465 L 553 467 C 550 470, 545 470, 542 468 Z" fill="#474c55"/>
+    </g>
+  </defs>
+
+  <!-- Alba gris: el mismo mundo en luz fría y nublada -->
+  <rect width="1600" height="900" fill="url(#daySky)"/>
+
+  <!-- Sol velado (centro 1120,300 · radio 96) -->
+  <g transform="translate(1120 300)">
+    <circle r="320" fill="url(#sunGlow)"/>
+    <circle r="96" fill="url(#sunDisc)" opacity="0.95"/>
+    <circle r="90" fill="none" stroke="#ffffff" stroke-width="1.4" opacity="0.5"/>
+  </g>
+
+  <!-- Nubes grises -->
+  <g filter="url(#cloudBlurDay)">
+    <ellipse cx="840" cy="400" rx="170" ry="44" fill="#bcc1c8"/>
+    <ellipse cx="930" cy="366" rx="126" ry="36" fill="#cfd3d8"/>
+    <ellipse cx="756" cy="424" rx="118" ry="30" fill="#b3b8c0"/>
+    <ellipse cx="1380" cy="368" rx="184" ry="46" fill="#b8bdc4"/>
+    <ellipse cx="1264" cy="408" rx="132" ry="34" fill="#ccd0d6"/>
+    <ellipse cx="1486" cy="426" rx="124" ry="30" fill="#b0b5bd"/>
+    <ellipse cx="420" cy="512" rx="250" ry="26" fill="#c6cad0"/>
+    <ellipse cx="1220" cy="514" rx="230" ry="22" fill="#c2c7cd"/>
+  </g>
+  <g filter="url(#cloudSoftDay)">
+    <ellipse cx="1044" cy="374" rx="118" ry="17" fill="#e9ebee" opacity="0.85"/>
+    <ellipse cx="1200" cy="352" rx="96" ry="13" fill="#e4e7ea" opacity="0.8"/>
+    <ellipse cx="1120" cy="404" rx="140" ry="16" fill="#dfe2e6" opacity="0.85"/>
+    <ellipse cx="880" cy="342" rx="90" ry="12" fill="#ffffff" opacity="0.5"/>
+    <ellipse cx="1350" cy="336" rx="96" ry="11" fill="#ffffff" opacity="0.45"/>
+  </g>
+
+  <!-- Horizonte y agua espejo gris -->
+  <rect x="0" y="560" width="1600" height="340" fill="url(#waterDay)"/>
+  <path d="M0 560 H1600" stroke="#eef0f2" stroke-width="1.2" opacity="0.7"/>
+
+  <!-- Reflejo de las nubes -->
+  <g filter="url(#cloudBlurDay)" opacity="0.5">
+    <ellipse cx="850" cy="640" rx="180" ry="34" fill="#9aa0a8"/>
+    <ellipse cx="1380" cy="636" rx="180" ry="32" fill="#a0a6ae"/>
+  </g>
+
+  <!-- Reflejo del sol en el agua -->
+  <g fill="#fffdf6">
+    <ellipse cx="1120" cy="592" rx="76" ry="6" opacity="0.62"/>
+    <ellipse cx="1124" cy="616" rx="58" ry="5" opacity="0.52"/>
+    <ellipse cx="1116" cy="646" rx="46" ry="4.4" opacity="0.42"/>
+    <ellipse cx="1122" cy="682" rx="36" ry="4" opacity="0.32"/>
+    <ellipse cx="1118" cy="724" rx="26" ry="3.4" opacity="0.24"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="2" opacity="0.35">
+    <path d="M1010 602h220M1024 630h196M1040 664h168M1052 702h144"/>
+  </g>
+
+  <!-- Reflejo de la isla -->
+  <g opacity="0.18" transform="translate(0 1120) scale(1 -1)">
+    <use href="#islandDay"/>
+  </g>
+  <g stroke="#ffffff" stroke-width="2" opacity="0.32">
+    <path d="M240 580h380M300 604h260M360 632h150"/>
+  </g>
+
+  <!-- Isla en silueta -->
+  <use href="#islandDay"/>
+
+  <!-- Velo central claro -->
+  <rect width="1600" height="900" fill="url(#calmDay)"/>
+
+  <!-- Marco discreto -->
+  <rect x="14" y="14" width="1572" height="872" fill="none" stroke="#a3aab3" stroke-width="14" opacity="0.55"/>
+  <rect x="30" y="30" width="1540" height="840" fill="none" stroke="#8f97a2" stroke-width="2" opacity="0.7"/>
+  <rect x="40" y="40" width="1520" height="820" fill="none" stroke="#b8bec6" stroke-width="1" opacity="0.7"/>
+
+  <rect width="1600" height="900" filter="url(#grainDay)"/>
+  <rect width="1600" height="900" fill="url(#vignetteDay)"/>
+</svg>

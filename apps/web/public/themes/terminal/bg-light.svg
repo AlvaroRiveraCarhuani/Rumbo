@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Día: papel continuo de impresora, tinta verde y bandas verdes -->
+    <radialGradient id="paper" cx="48%" cy="44%" r="82%">
+      <stop offset="0%" stop-color="#fbf8ec" />
+      <stop offset="52%" stop-color="#f3efdd" />
+      <stop offset="82%" stop-color="#e8e2cb" />
+      <stop offset="100%" stop-color="#d9d1b4" />
+    </radialGradient>
+    <radialGradient id="calm" cx="50%" cy="47%" r="56%">
+      <stop offset="0%" stop-color="#fbf8ec" stop-opacity="0.74" />
+      <stop offset="64%" stop-color="#fbf8ec" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#fbf8ec" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="54%" stop-color="#5a4f33" stop-opacity="0" />
+      <stop offset="100%" stop-color="#5a4f33" stop-opacity="0.34" />
+    </radialGradient>
+    <pattern id="greenbar" width="84" height="84" patternUnits="userSpaceOnUse">
+      <rect x="0" y="0" width="84" height="42" fill="#dbe7d3" opacity="0.5" />
+      <path d="M0 42h84" stroke="#8fae9a" stroke-width="1" stroke-dasharray="5 7" opacity="0.45" />
+    </pattern>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#1f6f4a" opacity="0.16" />
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.12" />
+      </feComponentTransfer>
+    </filter>
+    <g id="hole">
+      <circle r="10.5" fill="#f7f3e4" stroke="#bfb695" stroke-width="1.6" />
+    </g>
+  </defs>
+
+  <!-- Papel -->
+  <rect width="1600" height="900" fill="url(#paper)" />
+  <rect width="1600" height="900" fill="url(#greenbar)" />
+  <rect width="1600" height="900" fill="url(#dots)" />
+
+  <!-- Márgenes de arrastre con perforaciones -->
+  <rect x="0" y="0" width="64" height="900" fill="#e9e3cf" />
+  <rect x="1536" y="0" width="64" height="900" fill="#e9e3cf" />
+  <path d="M64 0v900M1536 0v900" stroke="#bfb695" stroke-width="2" stroke-dasharray="6 8" />
+  <g id="tractor-left">
+    <use href="#hole" x="32" y="44" /><use href="#hole" x="32" y="120" /><use href="#hole" x="32" y="196" />
+    <use href="#hole" x="32" y="272" /><use href="#hole" x="32" y="348" /><use href="#hole" x="32" y="424" />
+    <use href="#hole" x="32" y="500" /><use href="#hole" x="32" y="576" /><use href="#hole" x="32" y="652" />
+    <use href="#hole" x="32" y="728" /><use href="#hole" x="32" y="804" /><use href="#hole" x="32" y="880" />
+  </g>
+  <g id="tractor-right">
+    <use href="#hole" x="1568" y="44" /><use href="#hole" x="1568" y="120" /><use href="#hole" x="1568" y="196" />
+    <use href="#hole" x="1568" y="272" /><use href="#hole" x="1568" y="348" /><use href="#hole" x="1568" y="424" />
+    <use href="#hole" x="1568" y="500" /><use href="#hole" x="1568" y="576" /><use href="#hole" x="1568" y="652" />
+    <use href="#hole" x="1568" y="728" /><use href="#hole" x="1568" y="804" /><use href="#hole" x="1568" y="880" />
+  </g>
+
+  <!-- Ventana de terminal (esquina superior izquierda, dentro de la caja de margen) -->
+  <g id="prompt-window">
+    <rect x="96" y="96" width="420" height="210" rx="12" fill="#fbf8ec" fill-opacity="0.72" stroke="#1f6f4a" stroke-width="3.4" />
+    <path d="M96 138h420" stroke="#1f6f4a" stroke-width="2.6" />
+    <circle cx="120" cy="114" r="5.5" fill="none" stroke="#1f6f4a" stroke-width="2.2" />
+    <circle cx="140" cy="114" r="5.5" fill="none" stroke="#1f6f4a" stroke-width="2.2" />
+    <circle cx="160" cy="114" r="5.5" fill="none" stroke="#1f6f4a" stroke-width="2.2" />
+    <path d="M176 114h124" stroke="#1f6f4a" stroke-width="2.2" stroke-dasharray="3 6" opacity="0.55" />
+    <!-- Soporte vacío: el texto lo dibuja la capa animada en vivo (evita dos retículas) -->
+  </g>
+
+  <!-- Riel del cabezal de impresora (esquina superior derecha, con aire al margen) -->
+  <g id="print-rail">
+    <path d="M1060 96h428" stroke="#1f6f4a" stroke-width="3.4" />
+    <path d="M1060 81v30M1488 81v30" stroke="#1f6f4a" stroke-width="3.4" stroke-linecap="round" />
+    <path d="M1120 95v14M1180 95v14M1240 95v14M1300 95v14M1360 95v14M1420 95v14" stroke="#1f6f4a" stroke-width="2" opacity="0.55" />
+    <path d="M1060 118h428" stroke="#b8ad8b" stroke-width="1.4" stroke-dasharray="4 8" opacity="0.7" />
+  </g>
+
+  <!-- Tarjeta perforada (esquina inferior izquierda, alineada a x = 120) -->
+  <g id="punch-card" transform="translate(120 610) rotate(-4)">
+    <path d="M22 0h300a8 8 0 0 1 8 8v172a8 8 0 0 1-8 8H8a8 8 0 0 1-8-8V22z" fill="#fbf8ec" fill-opacity="0.8" stroke="#1f6f4a" stroke-width="3.2" />
+    <path d="M0 22L22 0" stroke="#1f6f4a" stroke-width="3.2" />
+    <path d="M26 34v122M54 34v122M82 34v122M110 34v122M138 34v122M166 34v122M194 34v122M222 34v122M250 34v122M278 34v122" stroke="#1f6f4a" stroke-width="1.4" stroke-dasharray="4 6" opacity="0.45" />
+    <g fill="none" stroke="#1f6f4a" stroke-width="2">
+      <rect x="34" y="48" width="14" height="18" /><rect x="90" y="48" width="14" height="18" />
+      <rect x="118" y="48" width="14" height="18" /><rect x="202" y="48" width="14" height="18" />
+      <rect x="258" y="48" width="14" height="18" />
+      <rect x="62" y="88" width="14" height="18" /><rect x="146" y="88" width="14" height="18" />
+      <rect x="230" y="88" width="14" height="18" /><rect x="286" y="88" width="14" height="18" />
+      <rect x="34" y="128" width="14" height="18" /><rect x="174" y="128" width="14" height="18" />
+      <rect x="202" y="128" width="14" height="18" /><rect x="258" y="128" width="14" height="18" />
+    </g>
+    <path d="M20 168h268" stroke="#b26a00" stroke-width="2.2" stroke-dasharray="2 6" opacity="0.8" />
+  </g>
+
+  <!-- Indicadores de estado (esquina inferior derecha, dentro de la caja) -->
+  <g id="led-sockets" fill="none" stroke="#1f6f4a" stroke-width="2.6">
+    <circle cx="1410" cy="786" r="14" /><circle cx="1446" cy="786" r="14" /><circle cx="1482" cy="786" r="14" />
+  </g>
+
+  <!-- Velo central y viñeta -->
+  <rect width="1600" height="900" fill="url(#calm)" />
+  <rect width="1600" height="900" fill="url(#vignette)" />
+  <rect width="1600" height="900" filter="url(#grain)" opacity="0.75" />
+</svg>

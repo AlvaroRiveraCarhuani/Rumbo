@@ -93,14 +93,14 @@ export const astralTheme: ThemePack = {
       '--text-secondary': '#c9c3d8',
       '--text-muted': '#948fb0',
 
-      '--primary': '#8fa8f5',
-      '--primary-hover': '#a3b8f7',
-      '--primary-soft': '#1e2947',
-      '--primary-fg': '#0b1024',
+      '--primary': '#e8c26a',
+      '--primary-hover': '#f0cf7e',
+      '--primary-soft': 'rgba(232, 194, 106, 0.14)',
+      '--primary-fg': '#14110a',
 
-      '--accent': '#e8c26a',
-      '--accent-hover': '#eccd85',
-      '--accent-soft': '#332d1c',
+      '--accent': '#8fa8f5',
+      '--accent-hover': '#a3b8f7',
+      '--accent-soft': 'rgba(143, 168, 245, 0.14)',
       '--accent-fg': '#0b1024',
 
       '--status-active': '#5fc48f',

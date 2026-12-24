@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <!-- Día: señal clara, papel de prueba con desplazamiento RGB -->
+    <radialGradient id="paper" cx="48%" cy="44%" r="82%">
+      <stop offset="0%" stop-color="#fbf9f4" />
+      <stop offset="54%" stop-color="#f2eee6" />
+      <stop offset="84%" stop-color="#e8e2d6" />
+      <stop offset="100%" stop-color="#dad2c2" />
+    </radialGradient>
+    <radialGradient id="calm" cx="50%" cy="47%" r="56%">
+      <stop offset="0%" stop-color="#fbf9f4" stop-opacity="0.72" />
+      <stop offset="64%" stop-color="#fbf9f4" stop-opacity="0.3" />
+      <stop offset="100%" stop-color="#fbf9f4" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="vignette" cx="50%" cy="48%" r="76%">
+      <stop offset="54%" stop-color="#4a4048" stop-opacity="0" />
+      <stop offset="100%" stop-color="#4a4048" stop-opacity="0.3" />
+    </radialGradient>
+    <pattern id="pixels" width="24" height="24" patternUnits="userSpaceOnUse">
+      <rect x="2" y="2" width="3" height="3" fill="#16121c" opacity="0.09" />
+      <rect x="14" y="12" width="3" height="3" fill="#0b6f8f" opacity="0.08" />
+    </pattern>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch" />
+      <feColorMatrix type="saturate" values="0" />
+      <feComponentTransfer>
+        <feFuncA type="linear" slope="0.11" />
+      </feComponentTransfer>
+    </filter>
+  </defs>
+
+  <!-- Papel de prueba -->
+  <rect width="1600" height="900" fill="url(#paper)" />
+  <rect width="1600" height="900" fill="url(#pixels)" />
+
+  <!-- Ventana de señal (esquina superior izquierda, cluster alineado a x=96, y=96) -->
+  <g id="signal-window">
+    <rect x="96" y="96" width="400" height="190" rx="10" fill="#ff2fa8" fill-opacity="0.42" />
+    <rect x="126" y="126" width="400" height="190" rx="10" fill="#20e6dc" fill-opacity="0.42" />
+    <rect x="111" y="111" width="400" height="190" rx="10" fill="#fffdf8" stroke="#16121c" stroke-width="3.4" />
+    <path d="M111 153h400" stroke="#16121c" stroke-width="2.6" />
+    <rect x="133" y="124" width="10" height="10" fill="none" stroke="#16121c" stroke-width="2.2" />
+    <rect x="151" y="124" width="10" height="10" fill="none" stroke="#16121c" stroke-width="2.2" />
+    <rect x="169" y="124" width="10" height="10" fill="#b8176f" stroke="#16121c" stroke-width="2.2" />
+    <!-- Soporte vacío: el texto glitch en vivo lo dibuja la capa animada -->
+  </g>
+
+  <!-- Pista de seguimiento (esquina superior derecha, borde derecho en x=1504) -->
+  <g id="signal-track">
+    <rect x="1076" y="100" width="428" height="56" rx="6" fill="#fffdf8" fill-opacity="0.62" stroke="#16121c" stroke-width="3" />
+    <path d="M1084 128h412" stroke="#16121c" stroke-width="1.6" stroke-dasharray="4 8" opacity="0.5" />
+    <path d="M1076 90h18M1494 166h10M1076 90v10M1504 156v10" stroke="#16121c" stroke-width="2.2" opacity="0.55" />
+  </g>
+
+  <!-- Tarjeta de píxeles (esquina inferior izquierda, alineada a x=96, y=624) -->
+  <g id="pixel-card">
+    <rect x="110" y="638" width="300" height="156" rx="4" fill="#ff2fa8" fill-opacity="0.4" />
+    <rect x="96" y="624" width="300" height="156" rx="4" fill="#fffdf8" stroke="#16121c" stroke-width="3.2" />
+    <g fill="#16121c">
+      <rect x="116" y="648" width="14" height="14" /><rect x="156" y="648" width="14" height="14" />
+      <rect x="236" y="648" width="14" height="14" /><rect x="276" y="648" width="14" height="14" />
+      <rect x="136" y="672" width="14" height="14" /><rect x="196" y="672" width="14" height="14" />
+      <rect x="216" y="672" width="14" height="14" /><rect x="316" y="672" width="14" height="14" />
+      <rect x="356" y="672" width="14" height="14" />
+      <rect x="116" y="696" width="14" height="14" /><rect x="176" y="696" width="14" height="14" />
+      <rect x="236" y="696" width="14" height="14" /><rect x="296" y="696" width="14" height="14" />
+      <rect x="356" y="696" width="14" height="14" />
+      <rect x="156" y="720" width="14" height="14" /><rect x="256" y="720" width="14" height="14" />
+      <rect x="336" y="720" width="14" height="14" />
+    </g>
+    <g fill="#20e6dc">
+      <rect x="136" y="648" width="14" height="14" /><rect x="176" y="672" width="14" height="14" />
+      <rect x="276" y="720" width="14" height="14" />
+    </g>
+    <g fill="#b8176f">
+      <rect x="256" y="648" width="14" height="14" /><rect x="216" y="696" width="14" height="14" />
+      <rect x="176" y="720" width="14" height="14" />
+    </g>
+    <path d="M116 744h260" stroke="#16121c" stroke-width="1.8" stroke-dasharray="5 7" opacity="0.5" />
+  </g>
+
+  <!-- Indicadores de estado (esquina inferior derecha, borde derecho en x=1504) -->
+  <g id="led-sockets" fill="none" stroke="#16121c" stroke-width="2.6">
+    <rect x="1412" y="776" width="20" height="20" />
+    <rect x="1448" y="776" width="20" height="20" />
+    <rect x="1484" y="776" width="20" height="20" />
+  </g>
+
+  <!-- Velo central y viñeta -->
+  <rect width="1600" height="900" fill="url(#calm)" />
+  <rect width="1600" height="900" fill="url(#vignette)" />
+  <rect width="1600" height="900" filter="url(#grain)" opacity="0.7" />
+</svg>

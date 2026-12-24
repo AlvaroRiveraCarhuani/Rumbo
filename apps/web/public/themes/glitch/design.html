@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="es" data-mode="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Hoja de diseño: Glitch Art</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Space+Grotesk:wght@400;500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    :root[data-mode="light"] {
+      --bg-canvas: #f2efe9;
+      --bg-surface: #fffdf8;
+      --bg-subtle: #e4dfd6;
+      --border-default: #c3bdb2;
+      --border-strong: #4a444f;
+      --text-primary: #16121c;
+      --text-secondary: #3a3342;
+      --text-muted: #5b5364;
+      --primary: #0b6f8f;
+      --primary-soft: #d6eef3;
+      --accent: #b8176f;
+      --accent-soft: #fbe0ee;
+      --state-active: #0c7a5f;
+      --state-risk: #9a5b00;
+      --state-conflict: #b31b2c;
+      --state-paused: #57505e;
+      --state-locked: #6d5a2e;
+
+      --bg-image: url("./bg-light.svg");
+      --icon-color: #0b6f8f;
+      --veil: radial-gradient(circle at 50% 45%, rgba(255, 253, 248, 0.3), rgba(22, 18, 28, 0.12) 100%);
+      --panel-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 26%, transparent);
+      --node-shadow: drop-shadow(5px 5px 0 color-mix(in srgb, var(--accent) 42%, transparent));
+      --particle-glow: rgba(11, 111, 143, 0.4);
+    }
+
+    :root[data-mode="dark"] {
+      --bg-canvas: #06040b;
+      --bg-surface: #100c18;
+      --bg-subtle: #1a1326;
+      --border-default: #32274a;
+      --border-strong: #7d63b8;
+      --text-primary: #f4eeff;
+      --text-secondary: #cbbce8;
+      --text-muted: #9f8fc0;
+      --primary: #35e6d6;
+      --primary-soft: #0c2c30;
+      --accent: #ff4fb5;
+      --accent-soft: #3a1230;
+      --state-active: #35e6d6;
+      --state-risk: #ffc24d;
+      --state-conflict: #ff5c7c;
+      --state-paused: #a295bb;
+      --state-locked: #d3ab6e;
+
+      --bg-image: url("./bg-dark.svg");
+      --icon-color: #35e6d6;
+      --veil: radial-gradient(circle at 50% 45%, rgba(6, 4, 11, 0.34), rgba(2, 1, 5, 0.66) 100%);
+      --panel-shadow: 6px 6px 0 color-mix(in srgb, var(--accent) 34%, transparent);
+      --node-shadow: drop-shadow(5px 5px 0 color-mix(in srgb, var(--accent) 55%, transparent));
+      --particle-glow: rgba(53, 230, 214, 0.65);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      line-height: 1.5;
+      min-height: 100vh;
+      transition: background-color 0.4s ease;
+    }
+
+    .board {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 74px 22px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .panel {
+      background-color: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 2px;
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 0 100%);
+      padding: 20px 22px;
+      box-shadow: var(--panel-shadow);
+      transition: background-color 0.4s ease, border-color 0.4s ease;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--accent);
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      margin-top: 4px;
+      text-transform: uppercase;
+      text-shadow: -2px 0 0 color-mix(in srgb, var(--accent) 70%, transparent), 2px 0 0 color-mix(in srgb, var(--primary) 70%, transparent);
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 2px;
+    }
+
+    h3 {
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-secondary);
+    }
+
+    .sub { color: var(--text-secondary); font-size: 13.5px; margin-top: 4px; max-width: 780px; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head > span { font-size: 12px; color: var(--text-muted); }
+
+    /* Global mode switch (always accessible) */
+    .mode-toggle {
+      position: fixed;
+      top: 14px;
+      right: 16px;
+      z-index: 60;
+      border: 1.5px solid var(--border-strong);
+      background: color-mix(in srgb, var(--bg-surface) 95%, transparent);
+      color: var(--text-primary);
+      border-radius: 2px;
+      padding: 7px 14px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      box-shadow: var(--panel-shadow);
+      backdrop-filter: blur(6px);
+    }
+    .mode-toggle:hover { border-color: var(--accent); color: var(--accent); }
+
+    .brand-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .brand-mark {
+      width: 52px; height: 52px;
+      display: grid; place-items: center;
+      background-color: var(--text-primary); color: var(--bg-surface);
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+      box-shadow: var(--node-shadow);
+    }
+    .brand-mark .ico { width: 28px; height: 28px; background-color: var(--bg-surface); }
+
+    /* SVG icon rendered with currentColor mask so the same file works in both modes */
+    .ico {
+      display: inline-block;
+      width: 26px;
+      height: 26px;
+      flex: 0 0 auto;
+      background-color: var(--icon-color);
+      -webkit-mask-image: var(--ico);
+      mask-image: var(--ico);
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+      -webkit-mask-size: contain;
+      mask-size: contain;
+    }
+
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    @media (max-width: 820px) { .two-col { grid-template-columns: 1fr; } }
+
+    .bg-preview {
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 2px;
+      border: 1.5px solid var(--border-strong);
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+      transition: background-image 0.4s ease;
+    }
+    .bg-preview::after { content: ""; position: absolute; inset: 0; background: var(--veil); }
+    .bg-notes { font-size: 12.5px; color: var(--text-secondary); margin-top: 8px; }
+
+    .compare { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 16px; }
+    @media (max-width: 680px) { .compare { grid-template-columns: 1fr; } }
+    .compare-card { display: flex; flex-direction: column; gap: 6px; }
+    .compare-img {
+      aspect-ratio: 16 / 9;
+      border-radius: 2px;
+      border: 1.5px solid var(--border-default);
+      background-size: cover;
+      background-position: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .compare-img.day { background-image: url("./bg-light.svg"); }
+    .compare-img.night { background-image: url("./bg-dark.svg"); }
+    .compare-img::after {
+      content: ""; position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 255, 255, 0.05), rgba(0, 0, 0, 0.22) 100%);
+    }
+    .compare-card strong { font-size: 12px; }
+    .compare-card code { font-size: 10.5px; color: var(--text-muted); }
+
+    .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+    .swatch { border: 1px solid var(--border-default); border-radius: 2px; overflow: hidden; background: var(--bg-canvas); }
+    .swatch-color { height: 46px; border-bottom: 1px solid var(--border-default); }
+    .swatch-meta { padding: 7px 9px; font-size: 11px; line-height: 1.35; }
+    .swatch-meta strong { display: block; font-size: 11.5px; }
+    .swatch-meta code { font-size: 10.5px; color: var(--text-secondary); }
+
+    .icon-group { margin-top: 16px; }
+    .icon-group:first-of-type { margin-top: 0; }
+    .icon-group h3 { margin-bottom: 8px; }
+    .icons-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .icon-card {
+      border: 1px solid var(--border-default);
+      border-radius: 2px;
+      background: var(--bg-canvas);
+      padding: 12px 8px 9px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px;
+      text-align: center;
+    }
+    .icon-box {
+      width: 46px; height: 46px;
+      display: grid; place-items: center;
+      background-color: var(--primary-soft);
+      border: 1px solid var(--border-default);
+    }
+    .icon-box .ico { width: 26px; height: 26px; }
+    .icon-card .cat { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); }
+    .icon-card strong { font-size: 11.5px; line-height: 1.25; }
+    .icon-card code { font-size: 10px; color: var(--text-muted); }
+
+    .table-wrap { overflow-x: auto; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    th, td { text-align: left; padding: 7px 9px; border-bottom: 1px dashed var(--border-default); vertical-align: top; }
+    th { font-family: var(--font-display); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent); border-bottom: 1.5px solid var(--border-strong); }
+    td code { font-size: 10.5px; color: var(--text-secondary); }
+    tr:nth-child(even) td { background: color-mix(in srgb, var(--bg-canvas) 45%, transparent); }
+
+    /* Live animated background preview */
+    .anim-preview {
+      position: relative;
+      aspect-ratio: 16 / 9;
+      width: 100%;
+      border-radius: 2px;
+      border: 1.5px solid var(--border-strong);
+      overflow: hidden;
+      background-color: var(--bg-canvas);
+    }
+    .anim-bg {
+      position: absolute; inset: 0;
+      background-size: cover;
+      background-position: center;
+      transition: opacity 0.5s ease;
+    }
+    .anim-bg.day { background-image: url("./bg-light.svg"); opacity: 1; }
+    .anim-bg.night { background-image: url("./bg-dark.svg"); opacity: 0; }
+    :root[data-mode="dark"] .anim-bg.day { opacity: 0; }
+    :root[data-mode="dark"] .anim-bg.night { opacity: 1; }
+    .anim-veil { position: absolute; inset: 0; background: var(--veil); }
+    .anim-scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .anim-scene .ink { fill: none; stroke: var(--text-primary); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+    .anim-scene .fill-ink { fill: var(--text-primary); stroke: none; }
+    .anim-scene .fill-cy { fill: var(--primary); stroke: none; }
+    .anim-scene .fill-mag { fill: var(--accent); stroke: none; }
+    .anim-scene .led { stroke: none; animation: led-pulse 2.4s steps(2, end) infinite; }
+    .anim-scene .led-a { fill: var(--primary); animation-delay: -0.2s; }
+    .anim-scene .led-b { fill: var(--accent); animation-delay: -0.9s; animation-duration: 1.9s; }
+    .anim-scene .led-c { fill: var(--primary); animation-delay: -1.5s; animation-duration: 2.8s; }
+    .scene-only-night { opacity: 0; transition: opacity 0.5s ease; }
+    :root[data-mode="dark"] .scene-only-night { opacity: 1; }
+    .track-bar { animation: tracking-slide 6.5s steps(12, end) infinite alternate; }
+
+    /* Texto glitch en vivo, alineado con la ventana dibujada (111..511 × 111..301 → 44.4,44.4 · 160×76) */
+    .anim-term {
+      position: absolute;
+      left: 6.9375%; top: 17%;
+      width: 25%; height: 16.444%;
+      font-family: "Space Grotesk", ui-monospace, monospace;
+      font-size: clamp(7px, 1.1vw, 13px);
+      line-height: 1.35;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    :root[data-mode="dark"] .anim-term { color: var(--primary); }
+    .term-line { position: absolute; left: 6%; white-space: nowrap; }
+    .term-dim { top: 20%; opacity: 0.7; text-shadow: -1px 0 var(--accent), 1px 0 var(--primary); }
+    .term-typed { top: 56%; font-weight: 700; }
+    .glitch-text {
+      display: inline-block;
+      text-shadow: -1.4px 0 var(--accent), 1.4px 0 var(--primary);
+      animation: text-jitter 2.6s steps(1, end) infinite;
+    }
+    .term-cursor {
+      display: inline-block;
+      width: 0.58em; height: 1em;
+      vertical-align: -0.14em;
+      margin-left: 0.14em;
+      background: var(--accent);
+      animation: cursor-blink 0.9s steps(1) infinite;
+    }
+
+    /* Barrido de pantalla (solo noche) */
+    .anim-scan {
+      position: absolute; left: 0; right: 0; top: 0; height: 14%;
+      background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--accent) 26%, transparent) 45%, color-mix(in srgb, var(--primary) 22%, transparent) 60%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      animation: scan-sweep 5.5s steps(24, end) infinite;
+    }
+    :root[data-mode="dark"] .anim-scan { opacity: 1; }
+
+    /* Campo de partículas: solo la zona libre central (no tapa las piezas de las esquinas) */
+    #particle-field {
+      position: absolute;
+      left: 28%; right: 18%; top: 20%; bottom: 16%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    /* Partículas: día = fragmentos de píxel que suben; noche = bloques de datos que caen */
+    .anim-particle {
+      position: absolute;
+      pointer-events: none;
+      will-change: transform, opacity;
+    }
+    :root[data-mode="light"] .anim-particle {
+      bottom: -14px;
+      width: calc(var(--s) * 0.7);
+      height: calc(var(--s) * 0.7);
+      background: var(--primary);
+      box-shadow: 2px 0 0 var(--accent), -2px 0 0 color-mix(in srgb, var(--primary) 45%, transparent);
+      animation-name: particle-drift;
+      animation-timing-function: steps(10, end);
+      animation-iteration-count: infinite;
+    }
+    :root[data-mode="dark"] .anim-particle {
+      top: -16px;
+      width: calc(var(--s) * 2.4);
+      height: calc(var(--s) * 0.5);
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      box-shadow: 0 0 8px var(--particle-glow);
+      animation-name: particle-fall;
+      animation-timing-function: steps(12, end);
+      animation-iteration-count: infinite;
+    }
+    .anim-preview[data-motion="off"] .anim-scene *,
+    .anim-preview[data-motion="off"] .anim-scan,
+    .anim-preview[data-motion="off"] .term-cursor,
+    .anim-preview[data-motion="off"] .glitch-text,
+    .anim-preview[data-motion="off"] .anim-particle { animation-play-state: paused !important; }
+    .anim-preview[data-motion="off"] .anim-particle { opacity: 0 !important; }
+    .anim-preview[data-motion="off"] .anim-scan { opacity: 0 !important; }
+
+    @keyframes cursor-blink {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+    @keyframes tracking-slide {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(137.6px); }
+    }
+    @keyframes text-jitter {
+      0%, 100% { transform: translate(0, 0); }
+      18% { transform: translate(-1px, 0); }
+      22% { transform: translate(1.5px, 0); }
+      46% { transform: translate(0, 0); }
+      64% { transform: translate(1px, -0.5px); }
+      68% { transform: translate(-1px, 0); }
+    }
+    @keyframes led-pulse {
+      0%, 100% { opacity: 0.3; }
+      50% { opacity: 1; }
+    }
+    @keyframes scan-sweep {
+      from { transform: translateY(-20%); }
+      to { transform: translateY(720%); }
+    }
+    @keyframes particle-drift {
+      0% { transform: translate3d(0, 30px, 0); opacity: 0; }
+      12% { opacity: 0.9; }
+      38% { transform: translate3d(var(--jx, 14px), -100px, 0); opacity: 0.5; }
+      46% { opacity: 0.95; }
+      100% { transform: translate3d(calc(var(--jx, 14px) * -0.6), -340px, 0); opacity: 0; }
+    }
+    @keyframes particle-fall {
+      0% { transform: translate3d(0, -30px, 0); opacity: 0; }
+      12% { opacity: 0.95; }
+      46% { transform: translate3d(var(--jx, 16px), 150px, 0); opacity: 0.4; }
+      52% { opacity: 0.95; }
+      100% { transform: translate3d(calc(var(--jx, 16px) * -0.5), 390px, 0); opacity: 0; }
+    }
+
+    .anim-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .motion-toggle {
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      border-radius: 2px;
+      padding: 6px 12px;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .motion-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .slider-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--text-secondary); }
+    .slider-wrap input[type="range"] { width: 150px; accent-color: var(--accent); cursor: pointer; }
+    .slider-wrap output { min-width: 26px; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+
+    /* Node shape proposals */
+    .node-stage { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+    .variant {
+      display: flex; flex-direction: column; align-items: center; gap: 12px;
+      padding: 20px 12px 16px;
+      border: 1px dashed var(--border-default);
+      background: color-mix(in srgb, var(--bg-canvas) 55%, transparent);
+    }
+    .variant-head { text-align: center; }
+    .variant-head span { display: block; font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.09em; color: var(--accent); }
+    .variant-head h3 { font-size: 14px; text-transform: none; letter-spacing: 0; color: var(--text-primary); }
+    .variant-note { font-size: 11px; color: var(--text-secondary); text-align: center; max-width: 210px; }
+
+    .node { position: relative; width: 216px; color: var(--text-primary); font-family: var(--font-body); }
+    .node .ico { width: 26px; height: 26px; }
+    .node strong { font-family: var(--font-display); font-size: 15px; line-height: 1.2; }
+    .node small { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .pips { display: flex; align-items: center; gap: 4px; }
+    .pips i { width: 14px; height: 5px; background: var(--bg-subtle); border: 1px solid var(--border-default); }
+    .pips i.on { background: var(--accent); border-color: var(--accent); }
+    .pips em { margin-left: 4px; font-style: normal; font-size: 10.5px; font-weight: 600; color: var(--text-secondary); }
+
+    /* Variante 1: Ventana rota (recomendada) */
+    .node-win {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+      filter: var(--node-shadow);
+      padding-bottom: 12px;
+    }
+    .node-win .win-bar {
+      display: flex; align-items: center; gap: 5px;
+      padding: 7px 10px;
+      border-bottom: 1.5px solid color-mix(in srgb, var(--accent) 50%, transparent);
+      background: color-mix(in srgb, var(--accent-soft) 80%, transparent);
+      font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-secondary);
+    }
+    .node-win .win-bar i { width: 7px; height: 7px; border: 1.4px solid var(--border-strong); display: inline-block; }
+    .node-win .win-bar i:last-of-type { background: var(--accent); border-color: var(--accent); }
+    .win-body { padding: 13px 13px 0; display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center; }
+    .win-tag { font-family: var(--font-display); font-size: 10px; font-weight: 600; letter-spacing: 0.1em; color: var(--accent); align-self: flex-start; margin-bottom: -4px; }
+    .node-win .pips { justify-content: center; margin-top: 9px; }
+
+    /* Variante 2: Bloque de píxel */
+    .node-pixel {
+      background: var(--bg-surface);
+      border: 2px solid var(--border-strong);
+      clip-path: polygon(0 10px, 10px 10px, 10px 0, calc(100% - 10px) 0, calc(100% - 10px) 10px, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 10px calc(100% - 10px), 0 calc(100% - 10px));
+      filter: var(--node-shadow);
+      padding: 18px 14px 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
+      background-image: linear-gradient(90deg, transparent 0 100%), none;
+    }
+    .node-pixel .px-row { display: flex; gap: 4px; align-self: flex-start; }
+    .node-pixel .px-row i { width: 6px; height: 6px; background: var(--primary); }
+    .node-pixel .px-row i:nth-child(2) { background: var(--accent); }
+    .node-pixel .px-row i:last-child { background: var(--border-default); }
+    .node-pixel .pips { justify-content: center; margin-top: 7px; }
+
+    /* Variante 3: Etiqueta de error */
+    .node-error {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      border-left: 12px solid var(--accent);
+      filter: var(--node-shadow);
+      padding: 12px 14px 12px 12px;
+      display: flex; flex-direction: column; align-items: flex-start; gap: 5px;
+      background-image: repeating-linear-gradient(180deg, transparent 0 20px, color-mix(in srgb, var(--border-default) 22%, transparent) 20px 21px);
+    }
+    .node-error .err-code { font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: 0.12em; color: var(--accent); }
+    .node-error .err-body { display: flex; align-items: center; gap: 8px; width: 100%; }
+    .node-error strong { font-size: 14px; }
+    .node-error .pips { margin-top: 2px; }
+
+    /* Variante 4: Marco de selección */
+    .node-brackets { padding: 18px 20px; text-align: center; }
+    .node-brackets::before, .node-brackets::after,
+    .node-brackets .corner { content: ""; position: absolute; width: 22px; height: 22px; border: 2.5px solid var(--border-strong); }
+    .node-brackets::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
+    .node-brackets::after { bottom: 0; right: 0; border-left: 0; border-top: 0; border-color: var(--accent); }
+    .node-brackets .corner.tr { top: 4px; right: -4px; border-left: 0; border-bottom: 0; border-color: var(--primary); }
+    .node-brackets .corner.bl { bottom: -4px; left: 4px; border-right: 0; border-top: 0; border-color: var(--accent); }
+    .bracket-inner {
+      background: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+      padding: 15px 12px 12px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px;
+      border-top: 1px dashed color-mix(in srgb, var(--border-strong) 45%, transparent);
+      border-bottom: 1px dashed color-mix(in srgb, var(--border-strong) 45%, transparent);
+    }
+    .bracket-inner .tag { font-family: var(--font-display); font-size: 9.5px; font-weight: 600; letter-spacing: 0.1em; color: var(--accent); text-transform: uppercase; }
+    .node-brackets .pips { justify-content: center; margin-top: 6px; }
+
+    /* Variante 5: Cinta de escaneo */
+    .node-scan {
+      background:
+        repeating-linear-gradient(180deg, color-mix(in srgb, var(--bg-surface) 92%, transparent) 0 3px, color-mix(in srgb, var(--text-primary) 7%, transparent) 3px 4px);
+      border-top: 2px solid var(--primary);
+      border-bottom: 2px solid var(--accent);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 10px), 92% 100%, 84% calc(100% - 10px), 76% 100%, 68% calc(100% - 10px), 60% 100%, 52% calc(100% - 10px), 44% 100%, 36% calc(100% - 10px), 28% 100%, 20% calc(100% - 10px), 12% 100%, 4% calc(100% - 10px), 0 100%);
+      padding: 18px 16px 26px;
+      display: flex; flex-direction: column; align-items: center; gap: 5px; text-align: center;
+      filter: var(--node-shadow);
+    }
+    .node-scan .scan-time { font-family: var(--font-display); font-size: 10px; font-weight: 700; letter-spacing: 0.14em; color: var(--accent); }
+    .node-scan .pips { justify-content: center; margin-top: 6px; }
+
+    /* Goal states on recommended variant */
+    .states-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+    .state-item { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .state-item .state-label { font-size: 11.5px; color: var(--text-secondary); text-align: center; max-width: 210px; }
+    .state-item .state-label strong { display: block; font-family: var(--font-display); font-size: 14px; color: var(--text-primary); }
+    .state-node .emblem {
+      position: absolute;
+      top: 46px; right: 12px;
+      width: 22px; height: 22px;
+      display: grid; place-items: center;
+      font-size: 11px; font-weight: 700;
+      background: var(--st);
+      color: var(--bg-surface);
+      border: 1.5px solid var(--border-strong);
+      z-index: 2;
+    }
+    .state-activa { --st: var(--state-active); }
+    .state-riesgo { --st: var(--state-risk); }
+    .state-bloqueada { --st: var(--state-locked); }
+    .state-pausada { --st: var(--state-paused); }
+    .state-completada { --st: var(--state-active); }
+    .node-win.state-activa { border-color: var(--state-active); }
+    .node-win.state-riesgo { border-color: var(--state-risk); }
+    .node-win.state-bloqueada { border-color: var(--state-locked); opacity: 0.78; }
+    .node-win.state-pausada { border-color: var(--state-paused); opacity: 0.88; }
+    .node-win.state-completada { border-color: var(--state-active); }
+    .node-win.state-riesgo .win-bar { background: color-mix(in srgb, var(--state-risk) 18%, transparent); }
+    .node-win.state-riesgo .win-body .ico { background-color: var(--state-risk); }
+    .node-win.state-bloqueada .win-body .ico { background-color: var(--state-locked); }
+    .node-win.state-pausada .win-body .ico { background-color: var(--state-paused); }
+    .node-win.state-completada .win-body .ico { background-color: var(--state-active); }
+    .node-win.state-completada .win-body {
+      background: repeating-linear-gradient(180deg, transparent 0 22px, color-mix(in srgb, var(--state-active) 12%, transparent) 22px 24px);
+    }
+    .node-win.state-bloqueada .win-body {
+      background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--border-default) 35%, transparent) 7px 9px);
+    }
+    .node-win.state-completada strong { text-decoration: line-through; text-decoration-thickness: 1.5px; text-decoration-color: var(--state-active); }
+    .node-win.state-riesgo .win-tag { color: var(--state-risk); }
+
+    .mini-icons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+    .mini-icons span {
+      width: 36px; height: 36px;
+      display: grid; place-items: center;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+    }
+    .mini-icons .ico { width: 20px; height: 20px; }
+
+    .note { font-size: 12.5px; color: var(--text-secondary); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11px; font-weight: 600;
+      padding: 3px 10px;
+      border: 1px solid var(--border-strong);
+      background: var(--accent-soft); color: var(--text-primary);
+    }
+    .recommended { color: var(--state-active); }
+
+    .tokens { display: grid; gap: 12px; }
+    pre {
+      font-family: ui-monospace, "Courier New", monospace;
+      font-size: 11.5px;
+      line-height: 1.55;
+      overflow-x: auto;
+      padding: 12px 14px;
+      border: 1px solid var(--border-default);
+      border-left: 8px solid var(--accent);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+    }
+    pre b { color: var(--accent); font-weight: 600; }
+  </style>
+</head>
+<body>
+  <button type="button" class="mode-toggle" id="mode-toggle" aria-label="Cambiar entre modo claro y oscuro">[ ☾ MODO OSCURO ]</button>
+
+  <main class="board">
+    <!-- 1. CABECERA -->
+    <header class="panel" id="sec-cabecera">
+      <div class="eyebrow">// Hoja de diseño · Mundo para Rumbo</div>
+      <h1>Glitch Art</h1>
+      <p class="sub">
+        Un mundo de señal rota: de día, papel de prueba con desplazamiento de color cian y magenta,
+        ventana de señal, pista de seguimiento y tarjeta de píxeles; de noche, una pantalla corrupta
+        con neón, cuadrícula de datos, teclado dañado y barrido de línea. Este documento muestra todas
+        las piezas del mundo para validarlas antes de conectarlas a Rumbo.
+      </p>
+      <div class="brand-row" style="margin-top:16px">
+        <div class="brand-mark"><span class="ico" style="--ico:url('./icons/brand.svg')" role="img" aria-label="Marca: monitor roto con desplazamiento RGB"></span></div>
+        <div>
+          <div style="font-family:var(--font-display);font-weight:700;font-size:22px;letter-spacing:.04em">RUMBO</div>
+          <div class="note">Marca del mundo: <code>brand.svg</code> (monitor con desplazamiento RGB, prompt y cursor de bloque)</div>
+        </div>
+        <span class="badge" style="margin-left:auto" id="mode-badge">Modo claro · Día</span>
+      </div>
+    </header>
+
+    <!-- 2. FONDOS -->
+    <section class="panel" id="sec-fondos">
+      <div class="section-head">
+        <h2>01 · Fondos (Día y Noche)</h2>
+        <span id="active-bg-label">Fondo activo: bg-light.svg · papel de prueba de día</span>
+      </div>
+      <div class="bg-preview" id="bg-preview"></div>
+      <p class="bg-notes">
+        Vista previa del fondo activo con su velo central para calmar la lectura: los detalles
+        ilustrativos (ventana de señal, pista de seguimiento, tarjeta de píxeles, cuadrícula de datos,
+        teclado e indicadores) quedan en las esquinas dentro de la caja de margen de 96 px, y el centro
+        se mantiene despejado para las fichas y flechas de Rumbo.
+      </p>
+      <div class="compare">
+        <div class="compare-card">
+          <div class="compare-img day"></div>
+          <strong>Claro · Día</strong>
+          <code>bg-light.svg · papel de prueba, ventana de señal con fantasmas RGB, pista de seguimiento, tarjeta de píxeles y zócalos</code>
+        </div>
+        <div class="compare-card">
+          <div class="compare-img night"></div>
+          <strong>Oscuro · Noche</strong>
+          <code>bg-dark.svg · pantalla corrupta con marco CRT, neón cian/magenta, cuadrícula de datos, teclado dañado y zócalos</code>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. FONDO ANIMADO EN VIVO -->
+    <section class="panel" id="sec-animado">
+      <div class="section-head">
+        <h2>02 · Fondo animado (en vivo)</h2>
+        <div class="anim-controls">
+          <button type="button" class="motion-toggle" id="motion-toggle">Animado: ON</button>
+          <label class="slider-wrap" for="particle-count">
+            Partículas
+            <input type="range" id="particle-count" min="0" max="80" step="1" value="28" />
+            <output id="particle-count-val" for="particle-count">28</output>
+          </label>
+        </div>
+      </div>
+      <div class="anim-preview" id="anim-preview" data-motion="on">
+        <div class="anim-bg day"></div>
+        <div class="anim-bg night"></div>
+        <div class="anim-veil"></div>
+        <svg class="anim-scene" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <!-- Pista de seguimiento: la barra corre dentro de la pista dibujada (1076..1504 × 100..156 → 430.4,40 · 171.2×22.4) -->
+          <g transform="translate(433.6 41.6)">
+            <g class="track-bar">
+              <rect class="fill-cy" x="-3" y="0" width="31.6" height="19.2" opacity="0.85" />
+              <rect class="fill-mag" x="4" y="3" width="23.6" height="13.2" opacity="0.9" />
+              <rect class="fill-ink" x="0" y="5.4" width="25.6" height="8.4" />
+              <path class="ink" d="M0 2.2h25.6M0 16.8h25.6" />
+            </g>
+          </g>
+          <!-- Barrido nocturno sobre la pantalla (solo noche) -->
+          <g class="scene-only-night">
+            <rect class="fill-mag" x="0" y="0" width="640" height="4" opacity="0.5" />
+            <rect class="fill-cy" x="0" y="6" width="640" height="2" opacity="0.5" />
+          </g>
+          <!-- Indicadores de estado en los zócalos del fondo (1422/1458/1494, 786 → 568.8/583.2/597.6, 314.4) -->
+          <g>
+            <rect class="led led-a" x="564.8" y="310.4" width="8" height="8" />
+            <rect class="led led-b" x="579.2" y="310.4" width="8" height="8" />
+            <rect class="led led-c" x="593.6" y="310.4" width="8" height="8" />
+          </g>
+        </svg>
+        <!-- Texto glitch en vivo, alineado con la ventana de señal dibujada en el fondo -->
+        <div class="anim-term" aria-hidden="true">
+          <div class="term-line term-dim">RUMBO//SIGNAL</div>
+          <div class="term-line term-typed"><span id="typed" class="glitch-text" data-text=""></span><span class="term-cursor"></span></div>
+        </div>
+        <!-- Barrido de pantalla (solo modo oscuro) -->
+        <div class="anim-scan" aria-hidden="true"></div>
+        <div id="particle-field" aria-hidden="true"></div>
+      </div>
+      <p class="bg-notes" id="anim-note">
+        Vista en movimiento: en la ventana de señal (esquina superior izquierda) un texto glitch escribe
+        mensajes en vivo con separación cian/magenta y cursor de bloque; la barra de seguimiento corre
+        por la pista de la esquina superior derecha (6,5 s); de noche, un barrido de pantalla baja cada
+        5,5 s; los tres indicadores de la esquina inferior derecha pulsan (1,9–2,8 s). Las partículas
+        son fragmentos de píxel que suben de día y bloques de datos que caen de noche. El botón Animado
+        ON/OFF pausa todo y el deslizador controla la cantidad de partículas (de 0 a 80).
+      </p>
+    </section>
+
+    <!-- 4. PALETA Y TIPOGRAFÍA -->
+    <section class="panel" id="sec-paleta">
+      <div class="section-head">
+        <h2>03 · Paleta y tipografía</h2>
+        <span id="palette-mode-label">Modo activo: Claro (día) · 60% papel · 30% cian profundo · 10% magenta</span>
+      </div>
+      <div class="swatches" id="swatches"></div>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <div class="note" style="margin-bottom:4px">Títulos</div>
+          <div style="font-family:var(--font-display);font-size:26px;font-weight:700;letter-spacing:.03em">CHAKRA PETCH 700</div>
+        </div>
+        <div>
+          <div class="note" style="margin-bottom:4px">Cuerpo de texto</div>
+          <div style="font-size:16px;font-weight:500">Space Grotesk 400 / 500 / 700</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ICONOS -->
+    <section class="panel" id="sec-iconos">
+      <div class="section-head">
+        <h2>04 · Iconos propios del mundo (25 SVG)</h2>
+        <span>25 archivos · public/themes/glitch/icons/ · trazo 1.7 · currentColor</span>
+      </div>
+      <div class="icon-group">
+        <h3>A · Marca del mundo</h3>
+        <div class="icons-grid" id="icons-brand"></div>
+      </div>
+      <div class="icon-group">
+        <h3>B · Categorías principales (6 × 2)</h3>
+        <div class="icons-grid" id="icons-main"></div>
+      </div>
+      <div class="icon-group">
+        <h3>C · Categorías extra (6 × 2)</h3>
+        <div class="icons-grid" id="icons-extra"></div>
+      </div>
+      <div class="table-wrap">
+        <table aria-label="Reglas de asignación de iconos">
+          <thead>
+            <tr>
+              <th>Categoría</th>
+              <th>Variante 1 (archivo)</th>
+              <th>Cuándo usar la 1</th>
+              <th>Variante 2 (archivo)</th>
+              <th>Cuándo usar la 2</th>
+            </tr>
+          </thead>
+          <tbody id="assign-rules"></tbody>
+        </table>
+      </div>
+      <p class="bg-notes">
+        Tipo de meta: si la meta es un hito único o finito se usa <code>meta-finita.svg</code> (bandera a
+        cuadros); si es recurrente o periódica se usa <code>meta-recurrente.svg</code> (bucle de flechas).
+        Todos los SVG usan <code>currentColor</code> y se pintan con el color del modo activo (cian de día,
+        cian neón de noche).
+      </p>
+    </section>
+
+    <!-- 6. PROPUESTAS DE FORMA DE NODO -->
+    <section class="panel" id="sec-formas">
+      <div class="section-head">
+        <h2>05 · Propuestas de forma de nodo para el lienzo</h2>
+        <span>5 siluetas distintas inspiradas en el mundo · elige una</span>
+      </div>
+      <div class="node-stage">
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 1 · <em class="recommended" style="font-style:normal">Recomendada</em></span>
+            <h3>Ventana rota</h3>
+          </div>
+          <div class="node node-win">
+            <div class="win-bar"><i></i><i></i><i></i>señal · meta</div>
+            <div class="win-body">
+              <span class="win-tag">#ERR_0</span>
+              <span class="ico" style="--ico:url('./icons/salud-fuerza.svg')" role="img" aria-label="Entrenar fuerza"></span>
+              <strong>Entrenar fuerza</strong>
+              <small>Semanal</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Ventana con esquinas cortadas, barra de título y sombra de color desplazada.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 2</span>
+            <h3>Bloque de píxel</h3>
+          </div>
+          <div class="node node-pixel">
+            <div class="px-row" aria-hidden="true"><i></i><i></i><i></i></div>
+            <span class="ico" style="--ico:url('./icons/estudio-libros.svg')" role="img" aria-label="Terminar curso"></span>
+            <strong>Terminar curso</strong>
+            <small>Hito</small>
+            <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+          </div>
+          <p class="variant-note">Ficha con las cuatro esquinas escalonadas como píxeles.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 3</span>
+            <h3>Etiqueta de error</h3>
+          </div>
+          <div class="node node-error">
+            <span class="err-code">ERR_02 · HITO</span>
+            <div class="err-body">
+              <span class="ico" style="--ico:url('./icons/estudio-idiomas.svg')" role="img" aria-label="Aprobar certificación"></span>
+              <strong>Aprobar certificación</strong>
+            </div>
+            <small>Hito</small>
+            <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+          </div>
+          <p class="variant-note">Etiqueta de diagnóstico con banda lateral magenta y líneas de registro.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 4</span>
+            <h3>Marco de selección</h3>
+          </div>
+          <div class="node node-brackets">
+            <span class="corner tr" aria-hidden="true"></span>
+            <span class="corner bl" aria-hidden="true"></span>
+            <div class="bracket-inner">
+              <span class="tag">seleccionado</span>
+              <span class="ico" style="--ico:url('./icons/viajes-expedicion.svg')" role="img" aria-label="Viajar a Japón"></span>
+              <strong>Viajar a Japón</strong>
+              <small>Anual</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <p class="variant-note">Cuatro esquinas en corchete desalineadas en cian y magenta.</p>
+        </div>
+
+        <div class="variant">
+          <div class="variant-head">
+            <span>Variante 5</span>
+            <h3>Cinta de escaneo</h3>
+          </div>
+          <div class="node node-scan">
+            <span class="scan-time">REC · 00:14</span>
+            <span class="ico" style="--ico:url('./icons/trabajo-liderazgo.svg')" role="img" aria-label="Liderar equipo"></span>
+            <strong>Liderar equipo</strong>
+            <small>Trimestral</small>
+            <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+          </div>
+          <p class="variant-note">Ficha con líneas de barrido y borde inferior dentado.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. ESTADOS DE META -->
+    <section class="panel" id="sec-estados">
+      <div class="section-head">
+        <h2>06 · Estados de meta (sobre la variante recomendada)</h2>
+        <span>Ventana rota · Activa, En riesgo, Bloqueada, Pausada, Completada</span>
+      </div>
+      <div class="states-grid">
+        <div class="state-item">
+          <div class="node node-win state-node state-activa">
+            <div class="win-bar"><i></i><i></i><i></i>activa</div>
+            <div class="win-body">
+              <span class="emblem" aria-hidden="true">●</span>
+              <span class="win-tag">#OK_00</span>
+              <span class="ico" style="--ico:url('./icons/salud-fuerza.svg')" role="img" aria-label="Entrenar fuerza"></span>
+              <strong>Entrenar fuerza</strong>
+              <small>Semanal</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i></i><i></i><em>2/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Activa</strong>Borde y emblema en verde señal; contraste completo.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-win state-node state-riesgo">
+            <div class="win-bar"><i></i><i></i><i></i>en riesgo</div>
+            <div class="win-body">
+              <span class="emblem" aria-hidden="true">!</span>
+              <span class="win-tag">#WARN_01</span>
+              <span class="ico" style="--ico:url('./icons/finanzas-inversion.svg')" role="img" aria-label="Invertir en IBKR"></span>
+              <strong>Invertir en IBKR</strong>
+              <small>Mensual</small>
+              <div class="pips"><i class="on"></i><i></i><i></i><i></i><em>1/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>En riesgo</strong>Borde y emblema ámbar; la barra de título y la etiqueta se tiñen.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-win state-node state-bloqueada">
+            <div class="win-bar"><i></i><i></i><i></i>bloqueada</div>
+            <div class="win-body">
+              <span class="emblem" aria-hidden="true">×</span>
+              <span class="win-tag">#LOCK_02</span>
+              <span class="ico" style="--ico:url('./icons/hogar-gestion.svg')" role="img" aria-label="Renovar pasaporte"></span>
+              <strong>Renovar pasaporte</strong>
+              <small>Hito</small>
+              <div class="pips"><i></i><i></i><i></i><i></i><em>0/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Bloqueada</strong>Opacidad baja, trama diagonal y emblema apagado.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-win state-node state-pausada">
+            <div class="win-bar"><i></i><i></i><i></i>pausada</div>
+            <div class="win-body">
+              <span class="emblem" aria-hidden="true">II</span>
+              <span class="win-tag">#PAUSE_03</span>
+              <span class="ico" style="--ico:url('./icons/creatividad-musica.svg')" role="img" aria-label="Aprender guitarra"></span>
+              <strong>Aprender guitarra</strong>
+              <small>Semanal</small>
+              <div class="pips"><i class="on"></i><i></i><i></i><i></i><em>1/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Pausada</strong>Gris y atenuada; se retoma cuando el usuario quiera.</div>
+        </div>
+
+        <div class="state-item">
+          <div class="node node-win state-node state-completada">
+            <div class="win-bar"><i></i><i></i><i></i>completada</div>
+            <div class="win-body">
+              <span class="emblem" aria-hidden="true">✓</span>
+              <span class="win-tag">#DONE_04</span>
+              <span class="ico" style="--ico:url('./icons/meta-finita.svg')" role="img" aria-label="Terminar tesis"></span>
+              <strong>Terminar tesis</strong>
+              <small>Hito</small>
+              <div class="pips"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><em>4/4</em></div>
+            </div>
+          </div>
+          <div class="state-label"><strong>Completada</strong>Verde señal, emblema de check, renglones tenues y título tachado.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. ANIMACIÓN DEL MUNDO -->
+    <section class="panel" id="sec-animacion">
+      <div class="section-head">
+        <h2>07 · Animación del mundo</h2>
+        <span>Texto glitch en vivo + barra de seguimiento + barrido nocturno + indicadores + partículas · control global Animado/Estático</span>
+      </div>
+      <div class="mini-icons">
+        <span><i class="ico" style="--ico:url('./icons/brand.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/salud-fuerza.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/estudio-libros.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/viajes-mapa.svg')"></i></span>
+        <span><i class="ico" style="--ico:url('./icons/meta-finita.svg')"></i></span>
+      </div>
+      <div class="two-col">
+        <div>
+          <h3>Modo claro · Día</h3>
+          <p class="bg-notes">
+            En la ventana de señal de la esquina superior izquierda, el texto glitch escribe mensajes en
+            vivo (una letra cada ~0,1 s) con separación de color cian/magenta y cursor de bloque que
+            parpadea cada 0,9 s. En la esquina superior derecha, la barra de seguimiento corre por la
+            pista en saltos (ida y vuelta en 6,5 s). Los tres indicadores de la esquina inferior derecha
+            pulsan (1,9–2,8 s). Las partículas son fragmentos de píxel cian con sombra magenta que suben
+            en saltos.
+          </p>
+        </div>
+        <div>
+          <h3>Modo oscuro · Noche</h3>
+          <p class="bg-notes">
+            El texto glitch sigue escribiendo, ahora en cian neón con separación magenta y cursor magenta.
+            Un barrido de pantalla baja cada 5,5 s con dos líneas cian y magenta. Los indicadores pulsan
+            en cian y magenta. Las partículas son bloques de datos horizontales (cian a magenta) que caen
+            en saltos con brillo. Nada animado tapa la ventana ni los dibujos fijos: cada elemento va en
+            su zona libre o sobre su soporte del fondo.
+          </p>
+        </div>
+      </div>
+      <p class="bg-notes" style="margin-top:10px">
+        El botón <strong>Animado: ON / OFF</strong> pausa el texto, la barra, el barrido, los indicadores
+        y las partículas; el deslizador (0–80) solo cambia cuántas partículas hay, no su forma.
+      </p>
+    </section>
+
+    <!-- 9. TOKENS CSS -->
+    <section class="panel" id="sec-tokens">
+      <div class="section-head">
+        <h2>08 · Tokens CSS del tema</h2>
+        <span>Se aplican a Rumbo cuando se elige este mundo</span>
+      </div>
+      <div class="tokens">
+        <pre aria-label="Tokens modo claro"><b>:root[data-mode="light"]</b> {
+  --bg-canvas: #f2efe9;      --bg-surface: #fffdf8;
+  --bg-subtle: #e4dfd6;      --border-default: #c3bdb2;
+  --border-strong: #4a444f;  --text-primary: #16121c;
+  --text-secondary: #3a3342; --text-muted: #5b5364;
+  --primary: #0b6f8f;        --primary-soft: #d6eef3;
+  --accent: #b8176f;         --accent-soft: #fbe0ee;
+  --state-active: #0c7a5f;   --state-risk: #9a5b00;
+  --state-conflict: #b31b2c; --state-paused: #57505e;
+  --state-locked: #6d5a2e;
+}</pre>
+        <pre aria-label="Tokens modo oscuro"><b>:root[data-mode="dark"]</b> {
+  --bg-canvas: #06040b;      --bg-surface: #100c18;
+  --bg-subtle: #1a1326;      --border-default: #32274a;
+  --border-strong: #7d63b8;  --text-primary: #f4eeff;
+  --text-secondary: #cbbce8; --text-muted: #9f8fc0;
+  --primary: #35e6d6;        --primary-soft: #0c2c30;
+  --accent: #ff4fb5;         --accent-soft: #3a1230;
+  --state-active: #35e6d6;   --state-risk: #ffc24d;
+  --state-conflict: #ff5c7c; --state-paused: #a295bb;
+  --state-locked: #d3ab6e;
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // ---------- Palettes ----------
+    const PALETTES = {
+      light: {
+        label: 'Modo activo: Claro (día) · 60% papel · 30% cian profundo · 10% magenta',
+        bgLabel: 'Fondo activo: bg-light.svg · papel de prueba de día',
+        badge: 'Modo claro · Día',
+        swatches: [
+          ['Fondo', '--bg-canvas', '#f2efe9'],
+          ['Superficie', '--bg-surface', '#fffdf8'],
+          ['Texto', '--text-primary', '#16121c'],
+          ['Primario', '--primary', '#0b6f8f'],
+          ['Acento', '--accent', '#b8176f'],
+          ['Activa', '--state-active', '#0c7a5f'],
+          ['En riesgo', '--state-risk', '#9a5b00'],
+          ['Conflicto', '--state-conflict', '#b31b2c'],
+          ['Pausada', '--state-paused', '#57505e'],
+          ['Bloqueada', '--state-locked', '#6d5a2e'],
+        ],
+      },
+      dark: {
+        label: 'Modo activo: Oscuro (noche) · 60% negro violáceo · 30% cian neón · 10% magenta neón',
+        bgLabel: 'Fondo activo: bg-dark.svg · pantalla corrupta de noche',
+        badge: 'Modo oscuro · Noche',
+        swatches: [
+          ['Fondo', '--bg-canvas', '#06040b'],
+          ['Superficie', '--bg-surface', '#100c18'],
+          ['Texto', '--text-primary', '#f4eeff'],
+          ['Primario', '--primary', '#35e6d6'],
+          ['Acento', '--accent', '#ff4fb5'],
+          ['Activa', '--state-active', '#35e6d6'],
+          ['En riesgo', '--state-risk', '#ffc24d'],
+          ['Conflicto', '--state-conflict', '#ff5c7c'],
+          ['Pausada', '--state-paused', '#a295bb'],
+          ['Bloqueada', '--state-locked', '#d3ab6e'],
+        ],
+      },
+    };
+
+    // ---------- Icon catalog (25 SVG) ----------
+    const BRAND = [{ cat: 'Marca', label: 'Monitor roto con RGB', file: 'brand.svg' }];
+    const MAIN = [
+      { cat: 'Salud y cuerpo', v1: { label: 'Pesa de bloques / fuerza', file: 'salud-fuerza.svg', when: 'entrenar, deporte, fuerza, correr, gimnasio' }, v2: { label: 'Luna y Z / descanso', file: 'salud-descanso.svg', when: 'dormir, descanso, sueño, recuperación' } },
+      { cat: 'Alimentación y bienestar', v1: { label: 'Campana de cocina / nutrición', file: 'alimentacion-cocina.svg', when: 'cocinar, comer, dieta, nutrición, receta' }, v2: { label: 'Botella / hidratación', file: 'alimentacion-hidratacion.svg', when: 'agua, beber, hidratación, piel' } },
+      { cat: 'Finanzas y dinero', v1: { label: 'Monedero / presupuesto', file: 'finanzas-presupuesto.svg', when: 'presupuesto, ahorro, gastos, monedero' }, v2: { label: 'Gráfico alcista / inversión', file: 'finanzas-inversion.svg', when: 'invertir, patrimonio, fondos, jubilación' } },
+      { cat: 'Estudio y aprendizaje', v1: { label: 'Libro abierto / teoría', file: 'estudio-libros.svg', when: 'leer, libro, curso, estudiar, teoría' }, v2: { label: 'Burbuja A/B / idiomas', file: 'estudio-idiomas.svg', when: 'idioma, examen, certificación, práctica' } },
+      { cat: 'Trabajo y carrera', v1: { label: 'Maleta de proyecto / oficio', file: 'trabajo-proyecto.svg', when: 'proyecto, portafolio, oficio, entregar' }, v2: { label: 'Dos figuras / liderazgo', file: 'trabajo-liderazgo.svg', when: 'liderazgo, ascenso, rol, equipo' } },
+      { cat: 'Hábitos y disciplina', v1: { label: 'Calendario con check / constancia', file: 'habitos-constancia.svg', when: 'rutina, racha, diario, constancia' }, v2: { label: 'Diana / enfoque', file: 'habitos-enfoque.svg', when: 'enfoque, orden, precisión, concentración' } },
+    ];
+    const EXTRA = [
+      { cat: 'Viajes y aventura', v1: { label: 'Avión de papel / expedición', file: 'viajes-expedicion.svg', when: 'viaje, expedición, destino, mochila' }, v2: { label: 'Mapa plegado / exploración', file: 'viajes-mapa.svg', when: 'mapa, cultura, explorar, ruta' } },
+      { cat: 'Creatividad y arte', v1: { label: 'Lápiz / escritura', file: 'creatividad-escritura.svg', when: 'escribir, dibujar, diseñar, novela' }, v2: { label: 'Notas / música', file: 'creatividad-musica.svg', when: 'música, instrumento, artesanía, crear' } },
+      { cat: 'Relaciones y comunidad', v1: { label: 'Corazón / vínculo', file: 'relaciones-vinculo.svg', when: 'familia, amigos, pareja, vínculo' }, v2: { label: 'Red de nodos / comunidad', file: 'relaciones-comunidad.svg', when: 'mentoría, ayudar, comunidad, voluntariado' } },
+      { cat: 'Hogar y vida personal', v1: { label: 'Casa en bloques / hogar', file: 'hogar-espacio.svg', when: 'casa, hogar, orden, limpieza' }, v2: { label: 'Llave / gestión', file: 'hogar-gestion.svg', when: 'trámites, mantenimiento, papeleo, gestión' } },
+      { cat: 'Mente y calma', v1: { label: 'Loto / meditación', file: 'mente-meditacion.svg', when: 'meditar, reflexionar, calma, diario' }, v2: { label: 'Mando / ocio', file: 'mente-ocio.svg', when: 'ocio, lectura libre, desconectar, juego' } },
+      { cat: 'Fallback (meta genérica)', v1: { label: 'Bandera a cuadros / meta finita', file: 'meta-finita.svg', when: 'tipo hito o única, evento, entrega' }, v2: { label: 'Bucle de flechas / meta recurrente', file: 'meta-recurrente.svg', when: 'tipo recurrente, cada semana o mes, continuo' } },
+    ];
+
+    function iconCard(item, catLabel) {
+      return `
+        <div class="icon-card">
+          <div class="icon-box"><span class="ico" style="--ico:url('./icons/${item.file}')" role="img" aria-label="${item.label}"></span></div>
+          ${catLabel ? `<div class="cat">${catLabel}</div>` : ''}
+          <strong>${item.label}</strong>
+          <code>${item.file}</code>
+        </div>`;
+    }
+
+    function renderIcons() {
+      document.getElementById('icons-brand').innerHTML = BRAND.map((i) => iconCard(i)).join('');
+      document.getElementById('icons-main').innerHTML = MAIN.map((c) => iconCard(c.v1, c.cat) + iconCard(c.v2, c.cat)).join('');
+      document.getElementById('icons-extra').innerHTML = EXTRA.map((c) => iconCard(c.v1, c.cat) + iconCard(c.v2, c.cat)).join('');
+      document.getElementById('assign-rules').innerHTML = [...MAIN, ...EXTRA].map((c) => `
+        <tr>
+          <td><strong>${c.cat}</strong></td>
+          <td>${c.v1.label}<br><code>${c.v1.file}</code></td>
+          <td>${c.v1.when}</td>
+          <td>${c.v2.label}<br><code>${c.v2.file}</code></td>
+          <td>${c.v2.when}</td>
+        </tr>`).join('');
+    }
+
+    // ---------- Mode switch ----------
+    const modeToggle = document.getElementById('mode-toggle');
+    const modeBadge = document.getElementById('mode-badge');
+    const activeBgLabel = document.getElementById('active-bg-label');
+    const paletteModeLabel = document.getElementById('palette-mode-label');
+    const swatchesEl = document.getElementById('swatches');
+
+    function applyMode(mode) {
+      document.documentElement.setAttribute('data-mode', mode);
+      const p = PALETTES[mode];
+      modeToggle.textContent = mode === 'light' ? '[ ☾ MODO OSCURO ]' : '[ ☀ MODO CLARO ]';
+      modeBadge.textContent = p.badge;
+      activeBgLabel.textContent = p.bgLabel;
+      paletteModeLabel.textContent = p.label;
+      swatchesEl.innerHTML = p.swatches.map(([role, token, hex]) => `
+        <div class="swatch">
+          <div class="swatch-color" style="background:${hex}"></div>
+          <div class="swatch-meta"><strong>${role}</strong><code>${token} · ${hex}</code></div>
+        </div>`).join('');
+    }
+
+    modeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-mode') === 'light' ? 'dark' : 'light';
+      applyMode(next);
+    });
+
+    // ---------- Live animation ----------
+    const motionToggle = document.getElementById('motion-toggle');
+    const animPreview = document.getElementById('anim-preview');
+    const particleCount = document.getElementById('particle-count');
+    const particleCountVal = document.getElementById('particle-count-val');
+    const particleField = document.getElementById('particle-field');
+    const typedEl = document.getElementById('typed');
+    let motionOn = true;
+
+    const PHRASES = [
+      'RUMBO//SIGNAL',
+      'ERROR 0x7F: FUTURO',
+      'SYNC 2/4 METAS',
+      '> cargar_mundo_glitch',
+      'REC: avance +1',
+    ];
+
+    function renderParticles(count) {
+      particleField.innerHTML = '';
+      for (let i = 0; i < count; i += 1) {
+        const particle = document.createElement('span');
+        particle.className = 'anim-particle';
+        particle.style.left = (Math.random() * 100).toFixed(2) + '%';
+        particle.style.setProperty('--s', (7 + Math.random() * 9).toFixed(1) + 'px');
+        particle.style.animationDuration = (3.6 + Math.random() * 4.2).toFixed(2) + 's';
+        particle.style.animationDelay = (-Math.random() * 8).toFixed(2) + 's';
+        particle.style.setProperty('--jx', (Math.random() * 46 - 23).toFixed(1) + 'px');
+        particleField.appendChild(particle);
+      }
+      particleCountVal.textContent = String(count);
+    }
+
+    particleCount.addEventListener('input', () => renderParticles(Number(particleCount.value)));
+
+    motionToggle.addEventListener('click', () => {
+      motionOn = animPreview.getAttribute('data-motion') !== 'on';
+      animPreview.setAttribute('data-motion', motionOn ? 'on' : 'off');
+      motionToggle.textContent = 'Animado: ' + (motionOn ? 'ON' : 'OFF');
+    });
+
+    // Typing glitch text
+    let phraseIdx = 0;
+    let charIdx = 0;
+    let deleting = false;
+
+    function setTyped(text) {
+      typedEl.textContent = text;
+      typedEl.setAttribute('data-text', text);
+    }
+
+    function typeTick() {
+      if (motionOn) {
+        const phrase = PHRASES[phraseIdx];
+        if (!deleting) {
+          charIdx += 1;
+          setTyped(phrase.slice(0, charIdx));
+          if (charIdx >= phrase.length) {
+            deleting = true;
+            setTimeout(typeTick, 1500);
+            return;
+          }
+        } else {
+          charIdx -= 1;
+          setTyped(phrase.slice(0, charIdx));
+          if (charIdx <= 0) {
+            deleting = false;
+            phraseIdx = (phraseIdx + 1) % PHRASES.length;
+            setTimeout(typeTick, 380);
+            return;
+          }
+        }
+      }
+      setTimeout(typeTick, motionOn ? (deleting ? 45 : 100) : 150);
+    }
+
+    renderIcons();
+    applyMode('light');
+    renderParticles(Number(particleCount.value));
+    typeTick();
+  </script>
+</body>
+</html>
