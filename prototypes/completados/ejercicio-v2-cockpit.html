@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="cartografia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Módulo de Ejercicio v2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      --bg-canvas: #e9dcc0;
+      --bg-surface: rgba(251, 246, 234, 0.92);
+      --bg-solid: #fbf6ea;
+      --bg-subtle: #efe4cb;
+      --bg-elevated: #f6eedc;
+      --border-default: rgba(140, 114, 72, 0.28);
+      --border-strong: rgba(140, 114, 72, 0.54);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #877052;
+
+      --primary: #225e54;
+      --primary-hover: #194941;
+      --primary-soft: #dfeee9;
+      --primary-fg: #fbf6ea;
+
+      --accent: #b84f29;
+      --accent-hover: #973e1e;
+      --accent-soft: #f7e4da;
+
+      --shadow-card: 0 2px 10px rgba(44, 33, 21, 0.08), 0 14px 32px rgba(44, 33, 21, 0.09);
+      --shadow-dock: 0 12px 36px rgba(44, 33, 21, 0.2), 0 2px 8px rgba(44, 33, 21, 0.1);
+    }
+
+    html[data-theme="atelier"] {
+      --bg-canvas: #f3f2ee;
+      --bg-surface: rgba(255, 255, 255, 0.92);
+      --bg-solid: #ffffff;
+      --bg-subtle: #edede8;
+      --bg-elevated: #f8f7f4;
+      --border-default: rgba(17, 17, 17, 0.1);
+      --border-strong: rgba(17, 17, 17, 0.24);
+      --text-primary: #141416;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a93;
+      --primary: #17695b;
+      --primary-hover: #115347;
+      --primary-soft: rgba(23, 105, 91, 0.1);
+      --primary-fg: #ffffff;
+      --accent: #e0521f;
+      --accent-hover: #c54416;
+      --accent-soft: rgba(224, 82, 31, 0.11);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 14px 34px rgba(0, 0, 0, 0.06);
+      --shadow-dock: 0 12px 36px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    html[data-theme="gym"] {
+      --bg-canvas: #131316;
+      --bg-surface: rgba(26, 26, 31, 0.92);
+      --bg-solid: #1b1b20;
+      --bg-subtle: #25252c;
+      --bg-elevated: #202027;
+      --border-default: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a8a8b3;
+      --text-muted: #767684;
+      --primary: #34a88f;
+      --primary-hover: #2c917b;
+      --primary-soft: rgba(52, 168, 143, 0.16);
+      --primary-fg: #0b1916;
+      --accent: #ff6b3d;
+      --accent-hover: #e85a2e;
+      --accent-soft: rgba(255, 107, 61, 0.16);
+      --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.4);
+      --shadow-dock: 0 18px 46px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 200ms ease, color 200ms ease;
+    }
+
+    html[data-theme="cartografia"] body {
+      background-image:
+        radial-gradient(ellipse 72% 58% at 50% 42%, rgba(251, 246, 234, 0.55), transparent 72%),
+        repeating-radial-gradient(ellipse 75% 85% at 12% 20%, rgba(166, 139, 91, 0) 0 40px, rgba(166, 139, 91, 0.07) 40px 41px);
+    }
+
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* ---------- Top Bar ---------- */
+    .topbar {
+      height: 58px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .top-left, .top-center, .top-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 140ms ease;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      transition: all 140ms ease;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    .goal-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0 4px;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      transition: all 140ms ease;
+    }
+    .seg-btn.active {
+      background: var(--bg-solid);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+    }
+
+    .sep { width: 1px; height: 20px; background: var(--border-default); margin: 0 2px; }
+
+    /* ---------- Main Routine Stage ---------- */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 16px 24px 96px;
+      overflow: hidden;
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, filter 240ms ease;
+    }
+
+    body.resting .stage {
+      opacity: 0.14;
+      transform: scale(0.97);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    /* Mode 1: Real Image Viewer */
+    .image-stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+    }
+    .image-stage.hidden { display: none; }
+
+    .image-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    .toolbar-hint {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-solid);
+      color: var(--text-secondary);
+    }
+
+    .image-controls { display: flex; align-items: center; gap: 6px; }
+
+    .viewer-canvas {
+      flex: 1;
+      min-height: 0;
+      max-width: 1180px;
+      width: 100%;
+      margin: 0 auto;
+      border-radius: 20px;
+      border: 1px solid var(--border-default);
+      background: color-mix(in srgb, var(--bg-solid) 65%, var(--bg-canvas));
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      user-select: none;
+    }
+    .viewer-canvas.dragging { cursor: grabbing; }
+    .viewer-canvas.drag-over {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px var(--primary-soft), var(--shadow-card);
+    }
+
+    .viewer-img {
+      max-width: 96%;
+      max-height: 94%;
+      border-radius: 14px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.14);
+      transform-origin: center center;
+      transition: transform 80ms ease-out;
+      pointer-events: none;
+    }
+
+    .thumb-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 0;
+    }
+    .thumb-strip.empty { display: none; }
+
+    .thumb-btn {
+      width: 64px;
+      height: 42px;
+      padding: 0;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 2px solid var(--border-default);
+      background: var(--bg-solid);
+      opacity: 0.72;
+      transition: all 140ms ease;
+    }
+    .thumb-btn.active {
+      border-color: var(--primary);
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    /* Mode 2: Editorial Routine Cards */
+    .editorial-stage {
+      flex: 1;
+      min-height: 0;
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 16px;
+      overflow-y: auto;
+      padding: 4px 2px 12px;
+    }
+    .editorial-stage.active { display: flex; }
+
+    .ed-banner {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 4px 2px 10px;
+      border-bottom: 1.5px solid var(--border-default);
+    }
+    .ed-overline {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 4px;
+    }
+    .ed-heading {
+      font-family: var(--font-display);
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .ed-sub { font-size: 13.5px; color: var(--text-secondary); }
+
+    .ed-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      flex: 1;
+    }
+
+    .ed-card {
+      background: var(--bg-solid);
+      border: 1px solid var(--border-default);
+      border-radius: 18px;
+      padding: 20px 22px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+      transition: border-color 160ms ease, transform 160ms ease;
+    }
+    .ed-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .ed-card::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 18px;
+      bottom: 18px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--primary);
+    }
+
+    .ed-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .ed-index { font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.08em; }
+    .ed-muscle { font-size: 11.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+    .ed-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; line-height: 1.18; letter-spacing: -0.015em; }
+    .ed-cue { font-size: 13.5px; color: var(--text-secondary); line-height: 1.45; margin-top: 6px; }
+
+    .ed-card-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border-default);
+    }
+    .ed-volume { font-family: var(--font-mono); font-size: 17px; font-weight: 700; color: var(--text-primary); }
+    .ed-rest-trigger {
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      transition: all 140ms ease;
+    }
+    .ed-rest-trigger:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+    /* Mode 3: Free Notebook */
+    .note-stage {
+      flex: 1;
+      min-height: 0;
+      max-width: 820px;
+      width: 100%;
+      margin: 0 auto;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .note-stage.active { display: flex; }
+
+    .note-area {
+      flex: 1;
+      width: 100%;
+      resize: none;
+      border-radius: 18px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-solid);
+      color: var(--text-primary);
+      padding: 24px 28px;
+      font-size: 16px;
+      line-height: 1.75;
+      box-shadow: var(--shadow-card);
+      outline: none;
+    }
+    .note-area:focus { border-color: var(--primary); }
+
+    /* ---------- Minimal Bottom Dock (Clean: Saved Presets + Open Clock + Done) ---------- */
+    .rest-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 30;
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-dock);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100vw - 32px);
+      transition: transform 240ms ease, opacity 220ms ease;
+    }
+
+    body.resting .rest-dock {
+      transform: translateX(-50%) translateY(90px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .preset-pills { display: flex; align-items: center; gap: 5px; flex-wrap: nowrap; overflow-x: auto; max-width: 440px; }
+    .preset-pill {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 11px;
+      border-radius: 10px;
+      white-space: nowrap;
+      transition: all 140ms ease;
+    }
+    .preset-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .preset-pill.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .add-preset-btn {
+      border: 1px dashed var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 7px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .add-preset-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    .launch-rest-btn {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 8px 16px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background 140ms ease, transform 120ms ease;
+    }
+    .launch-rest-btn:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+    .done-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 8px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .done-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* ---------- Full-Focus Stopwatch Overlay ---------- */
+    .rest-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: var(--bg-canvas);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(1.02);
+      transition: opacity 240ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .rest-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
+    }
+
+    .rest-topbar {
+      height: 56px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      flex-shrink: 0;
+    }
+
+    .rest-iframe-wrap { flex: 1; min-height: 0; position: relative; display: flex; }
+    .rest-iframe { width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+
+    .rest-bottom-bar {
+      padding: 10px 20px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      flex-shrink: 0;
+    }
+    .rest-bottom-bar.hidden { display: none; }
+
+    .dock-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    /* ---------- Custom Time Popover / Modal ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(12, 10, 8, 0.48);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .custom-card {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: var(--shadow-dock);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .custom-card h3 { font-family: var(--font-display); font-size: 19px; }
+    .custom-sub { font-size: 13px; color: var(--text-secondary); margin-top: 3px; }
+
+    .time-inputs {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .time-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .time-field label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+    .time-field input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+    }
+    .time-field input:focus { border-color: var(--primary); }
+    .time-colon { font-family: var(--font-mono); font-size: 26px; font-weight: 700; padding-top: 18px; color: var(--text-muted); }
+
+    .custom-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+    /* ---------- Obsidian-Style Settings Modal ---------- */
+    .settings-window {
+      width: 100%;
+      max-width: 820px;
+      height: min(560px, 84vh);
+      background: var(--bg-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      box-shadow: var(--shadow-dock);
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      overflow: hidden;
+    }
+
+    .settings-sidebar {
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border-default);
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .settings-group-title {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      padding: 10px 10px 4px;
+    }
+    .settings-nav-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      text-align: left;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .settings-nav-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .settings-nav-btn.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+
+    .settings-body {
+      padding: 22px 26px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .settings-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-default);
+    }
+    .settings-head h2 { font-family: var(--font-display); font-size: 21px; }
+
+    .setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border-default);
+    }
+    .setting-row:last-child { border-bottom: none; }
+    .setting-title { font-size: 14px; font-weight: 700; }
+    .setting-desc { font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; line-height: 1.4; }
+
+    .saved-presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .saved-chip button {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 13px;
+      line-height: 1;
+      padding: 0 2px;
+    }
+    .saved-chip button:hover { color: var(--accent); }
+
+    .settings-pane { display: none; flex-direction: column; gap: 18px; }
+    .settings-pane.active { display: flex; }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--text-primary);
+      color: var(--bg-solid);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms ease;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="pill-btn" onclick="toast('Vuelve a la Red Global (Nivel 1)')">← Mapa</button>
+      <span class="goal-title">Ejercicio</span>
+      <div class="sep"></div>
+      <button class="pill-btn active" data-day="empuje">Lun · Empuje</button>
+      <button class="pill-btn" data-day="pierna">Mié · Pierna</button>
+    </div>
+
+    <div class="top-center">
+      <div class="seg" role="tablist" aria-label="Formato de rutina">
+        <button class="seg-btn active" data-view="image">Imagen</button>
+        <button class="seg-btn" data-view="editorial">Editorial</button>
+        <button class="seg-btn" data-view="note">Nota libre</button>
+      </div>
+    </div>
+
+    <div class="top-right">
+      <button class="pill-btn" data-sec="plan">Plan</button>
+      <button class="pill-btn" data-sec="progress">Progreso</button>
+      <button class="pill-btn" data-sec="links">Conexiones</button>
+      <div class="sep"></div>
+      <button class="icon-btn" id="openSettingsBtn" title="Configuración (estilo Obsidian)" aria-label="Abrir configuración">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <!-- 1. Real Image Viewer -->
+    <section class="image-stage" id="imageStage">
+      <div class="image-toolbar">
+        <div class="toolbar-hint">
+          <span>Pegá una o varias fotos con</span> <kbd>Ctrl+V</kbd> <span>o arrastralas · Rueda para zoom</span>
+        </div>
+        <div class="image-controls">
+          <button class="pill-btn" id="zoomOutBtn">−</button>
+          <button class="pill-btn" id="zoomResetBtn">100%</button>
+          <button class="pill-btn" id="zoomInBtn">+</button>
+          <label class="pill-btn" style="cursor:pointer;">
+            + Subir imágenes
+            <input type="file" id="imgInput" accept="image/*" multiple hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="viewer-canvas" id="viewerCanvas">
+        <img id="viewerImg" class="viewer-img" alt="Rutina visual del día" />
+      </div>
+
+      <div class="thumb-strip empty" id="thumbStrip"></div>
+    </section>
+
+    <!-- 2. Editorial Cards -->
+    <section class="editorial-stage" id="editorialStage">
+      <div class="ed-banner">
+        <div>
+          <div class="ed-overline" id="edOverline">SEMANA 01 · LUNES · EMPUJE</div>
+          <h1 class="ed-heading" id="edHeading">Empuje · Tren Superior</h1>
+        </div>
+        <div class="ed-sub" id="edSub">Tocá un tiempo para abrir el cronómetro listo para iniciar</div>
+      </div>
+      <div class="ed-grid" id="edGrid"></div>
+    </section>
+
+    <!-- 3. Free Notebook -->
+    <section class="note-stage" id="noteStage">
+      <div class="toolbar-hint">
+        <span>Cuaderno libre de la sesión — guardado automáticamente</span>
+      </div>
+      <textarea class="note-area" id="noteArea" spellcheck="false"></textarea>
+    </section>
+  </main>
+
+  <!-- Clean Minimal Bottom Dock (NO watch switcher clutter here!) -->
+  <footer class="rest-dock">
+    <div class="preset-pills" id="dockPresets"></div>
+    <button class="add-preset-btn" id="openCustomFromDockBtn" title="Crear o guardar un tiempo personalizado">+ Tiempo</button>
+
+    <div class="sep"></div>
+
+    <button class="launch-rest-btn" id="openClockBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="13" r="8"></circle>
+        <path d="M12 9v4l2.5 2.5"></path>
+        <path d="M9 2h6"></path>
+      </svg>
+      <span id="openClockLabel">Cronómetro · 2:00</span>
+    </button>
+
+    <button class="done-btn" onclick="toast('Sesión registrada en el ciclo semanal ✓')">✓ Hecho</button>
+  </footer>
+
+  <!-- Full-Focus Stopwatch Takeover (opens READY/PAUSED so YOU decide when to start!) -->
+  <section class="rest-overlay" id="restOverlay" aria-hidden="true">
+    <header class="rest-topbar">
+      <div class="top-left">
+        <button class="pill-btn" id="exitRestBtn">← Volver a la rutina (Esc)</button>
+      </div>
+
+      <div class="top-right">
+        <button class="pill-btn" id="togglePanelBtn">Modos y ajustes del reloj</button>
+        <button class="icon-btn" id="openSettingsFromRestBtn" title="Configuración (cambiar reloj / tema)" aria-label="Configuración">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="rest-iframe-wrap">
+      <iframe id="watchFrame" class="rest-iframe" title="Cronómetro en foco total"></iframe>
+    </div>
+
+    <div class="rest-bottom-bar" id="restBottomBar">
+      <span class="dock-label">Tiempos guardados</span>
+      <div class="preset-pills" id="restPresets"></div>
+      <button class="add-preset-btn" id="openCustomFromRestBtn">+ Personalizado</button>
+    </div>
+  </section>
+
+  <!-- Custom Time Creator Modal (Min + Sec, Use or Save Preset) -->
+  <div class="modal-backdrop" id="customModal">
+    <div class="custom-card">
+      <div>
+        <h3>Tiempo personalizado</h3>
+        <p class="custom-sub">Guardalo como preset para reutilizarlo en tus series sin volver a configurarlo.</p>
+      </div>
+      <div class="time-inputs">
+        <div class="time-field">
+          <label for="customMin">Minutos</label>
+          <input id="customMin" type="number" min="0" max="15" value="2" />
+        </div>
+        <span class="time-colon">:</span>
+        <div class="time-field">
+          <label for="customSec">Segundos</label>
+          <input id="customSec" type="number" min="0" max="59" value="15" />
+        </div>
+      </div>
+      <div class="custom-actions">
+        <button class="pill-btn" onclick="closeCustomModal()">Cancelar</button>
+        <button class="pill-btn" id="useCustomOnceBtn">Usar una vez</button>
+        <button class="pill-btn active" id="saveCustomPresetBtn">Guardar y usar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Obsidian-Style Settings Modal -->
+  <div class="modal-backdrop" id="settingsModal">
+    <div class="settings-window">
+      <aside class="settings-sidebar">
+        <div class="settings-group-title">Opciones</div>
+        <button class="settings-nav-btn active" data-settings-tab="exercise">Módulo · Ejercicio</button>
+        <button class="settings-nav-btn" data-settings-tab="appearance">Apariencia</button>
+        <div class="settings-group-title">Módulos</div>
+        <button class="settings-nav-btn" data-settings-tab="future">Próximos módulos</button>
+      </aside>
+
+      <section class="settings-body">
+        <div class="settings-head">
+          <h2 id="settingsTitle">Módulo · Ejercicio</h2>
+          <button class="pill-btn" onclick="closeSettings()">Cerrar</button>
+        </div>
+
+        <!-- Pane: Exercise -->
+        <div class="settings-pane active" id="pane-exercise">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Estilo de cronómetro</div>
+              <div class="setting-desc">Elegí cuál de los 3 cronómetros de Rumbo se abre en tu vista de descanso.</div>
+            </div>
+            <div class="seg" role="group" aria-label="Tipo de cronómetro">
+              <button class="seg-btn active" data-watch="moderno">Moderno</button>
+              <button class="seg-btn" data-watch="clasico">Clásico</button>
+              <button class="seg-btn" data-watch="deportivo">Deportivo</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Comportamiento al abrir el reloj</div>
+              <div class="setting-desc">Por defecto entra listo en pausa para que vos decidas cuándo darle iniciar.</div>
+            </div>
+            <button class="pill-btn" id="autoStartToggleBtn">Manual (recomendado)</button>
+          </div>
+
+          <div class="setting-row" style="flex-direction:column;align-items:stretch;">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;">
+              <div>
+                <div class="setting-title">Tiempos guardados</div>
+                <div class="setting-desc">Presets rápidos disponibles en tu barra inferior y dentro del cronómetro.</div>
+              </div>
+              <button class="pill-btn active" onclick="openCustomModal()">+ Nuevo tiempo</button>
+            </div>
+            <div class="saved-presets-grid" id="settingsPresetsGrid"></div>
+          </div>
+        </div>
+
+        <!-- Pane: Appearance -->
+        <div class="settings-pane" id="pane-appearance">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Tema visual (ThemePack)</div>
+              <div class="setting-desc">Se aplica sincronizado tanto a tu rutina como al cronómetro en foco total.</div>
+            </div>
+            <div class="seg" role="group" aria-label="Tema visual">
+              <button class="seg-btn active" data-theme-set="cartografia">Cartografía</button>
+              <button class="seg-btn" data-theme-set="atelier">Atelier</button>
+              <button class="seg-btn" data-theme-set="gym">Oscuro</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pane: Future Modules -->
+        <div class="settings-pane" id="pane-future">
+          <div class="setting-row">
+            <div>
+              <div class="setting-title">Módulo de Estudio (próximamente)</div>
+              <div class="setting-desc">Bloques Pomodoro, temario y apuntes conectados a tus metas del grafo.</div>
+            </div>
+            <span class="pill-btn" style="opacity:0.65;pointer-events:none;">En camino</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Secondary Rumbo Views Preview -->
+  <div class="modal-backdrop" id="secModal">
+    <div class="custom-card" style="max-width:460px;">
+      <h3 id="secTitle">Plan semanal</h3>
+      <p id="secDesc" class="custom-sub" style="font-size:14px;line-height:1.55;"></p>
+      <div class="custom-actions">
+        <button class="pill-btn active" onclick="closeSec()">Volver al entrenamiento</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const WATCH_FILES = {
+      moderno: 'cronometro-moderno.html',
+      clasico: 'cronometro-clasico.html',
+      deportivo: 'cronometro-deportivo.html',
+    };
+
+    const STORAGE_KEYS = {
+      presets: 'rumbo:exercise:presets:v1',
+      selectedSec: 'rumbo:exercise:lastSec:v1',
+      watch: 'rumbo:exercise:watch:v1',
+      theme: 'rumbo:exercise:theme:v1',
+      autostart: 'rumbo:exercise:autostart:v1',
+    };
+
+    const DAYS = {
+      empuje: {
+        overline: 'SEMANA 01 · LUNES · EMPUJE',
+        heading: 'Empuje · Tren Superior',
+        sub: 'Tocá un tiempo para abrir el cronómetro precargado y darle play cuando estés listo',
+        images: ['../assets/rutina-empuje.jpg'],
+        note: 'LUNES — EMPUJE\n\n• Bench Press: 4×8 (descanso 3:00)\n• Incline Dumbbell Press: 3×10 (descanso 2:00)\n• Overhead Barbell Press: 3×8 (descanso 2:00)\n• Lateral Raises: 4×15 (descanso 1:30)',
+        cards: [
+          { idx: '01', name: 'Bench Press con barra', muscle: 'Pecho · Tríceps', volume: '4 × 8', rest: 180, cue: 'Escápulas retraídas, bajada controlada y empuje explosivo.' },
+          { idx: '02', name: 'Incline Dumbbell Press', muscle: 'Pecho superior', volume: '3 × 10', rest: 120, cue: 'Banco a 30°, pausa de 1 segundo abajo sin rebotar.' },
+          { idx: '03', name: 'Overhead Barbell Press', muscle: 'Hombro · Core', volume: '3 × 8', rest: 120, cue: 'Glúteos y abdomen firmes, cabeza pasa al bloquear arriba.' },
+          { idx: '04', name: 'Lateral Raises', muscle: 'Deltoides lateral', volume: '4 × 15', rest: 90, cue: 'Codos suaves, subir hasta línea de hombro sin impulso.' },
+        ]
+      },
+      pierna: {
+        overline: 'SEMANA 01 · MIÉRCOLES · PIERNA',
+        heading: 'Pierna y Core',
+        sub: 'Base pesada · Descansos largos en compuestos para sostener técnica',
+        images: ['../assets/rutina-pierna.jpg'],
+        note: 'MIÉRCOLES — PIERNA Y CORE\n\n• Back Squat: 4×6 (descanso 3:00)\n• Romanian Deadlift: 3×10 (descanso 2:30)\n• Bulgarian Split Squat: 3×10 c/pierna (descanso 2:00)\n• Weighted Plank: 3×45s (descanso 1:00)',
+        cards: [
+          { idx: '01', name: 'Back Squat', muscle: 'Cuádriceps · Glúteo', volume: '4 × 6', rest: 180, cue: 'Respiración diafragmática antes de bajar, rodillas alineadas.' },
+          { idx: '02', name: 'Romanian Deadlift', muscle: 'Isquios · Cadena posterior', volume: '3 × 10', rest: 150, cue: 'Cadera atrás con barra pegada a las piernas, espalda neutra.' },
+          { idx: '03', name: 'Bulgarian Split Squat', muscle: 'Unilateral · Glúteo', volume: '3 × 10', rest: 120, cue: 'Torso levemente inclinado, control total en la bajada.' },
+          { idx: '04', name: 'Weighted Plank', muscle: 'Core anti-extensión', volume: '3 × 45s', rest: 60, cue: 'Pelvis en retroversión, respiración constante.' },
+        ]
+      }
+    };
+
+    const SEC_INFO = {
+      plan: ['Plan semanal rotativo', 'Acá configurás tus días activos, rotación de plantillas (Semana A / B) y las imágenes base de cada día.'],
+      progress: ['Progreso de Ejercicio', 'Tu línea de tiempo de peso, fotos de evolución y marcas — separada de la vista de entrenamiento.'],
+      links: ['Conexiones en el Mapa', 'Dormir bien (requiere · Activa) · Comer bien (requiere · Activa).'],
+    };
+
+    function loadSavedPresets() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEYS.presets) || 'null');
+        if (Array.isArray(raw) && raw.length > 0) return raw.filter((n) => Number.isFinite(n) && n >= 5 && n <= 900);
+      } catch {}
+      return [60, 90, 120, 180];
+    }
+
+    // Persisted State
+    let savedPresets = loadSavedPresets();
+    let selectedSec = Number(localStorage.getItem(STORAGE_KEYS.selectedSec)) || 120;
+    let currentWatch = localStorage.getItem(STORAGE_KEYS.watch) || 'moderno';
+    let currentTheme = localStorage.getItem(STORAGE_KEYS.theme) || 'cartografia';
+    let autoStartClock = localStorage.getItem(STORAGE_KEYS.autostart) === '1';
+
+    // UI State
+    let currentDay = 'empuje';
+    let currentView = 'image';
+    let isResting = false;
+    let showWatchPanel = false;
+    let imgIndex = 0;
+
+    // Pan/zoom
+    let zoom = 1, panX = 0, panY = 0, isDragging = false, dragStartX = 0, dragStartY = 0;
+
+    const viewerCanvas = document.getElementById('viewerCanvas');
+    const viewerImg = document.getElementById('viewerImg');
+    const thumbStrip = document.getElementById('thumbStrip');
+    const watchFrame = document.getElementById('watchFrame');
+    const restOverlay = document.getElementById('restOverlay');
+
+    function formatShort(sec) {
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function persistPresets() {
+      savedPresets = [...new Set(savedPresets)].sort((a, b) => a - b);
+      localStorage.setItem(STORAGE_KEYS.presets, JSON.stringify(savedPresets));
+    }
+
+    function renderPresets() {
+      const dock = document.getElementById('dockPresets');
+      const restBar = document.getElementById('restPresets');
+      const settingsGrid = document.getElementById('settingsPresetsGrid');
+
+      const pillHtml = (isLive) => savedPresets.map((sec) => `
+        <button class="preset-pill ${sec === selectedSec ? 'active' : ''}" onclick="${isLive ? `selectLivePreset(${sec})` : `selectDockPreset(${sec})`}">
+          ${formatShort(sec)}
+        </button>
+      `).join('');
+
+      dock.innerHTML = pillHtml(false);
+      restBar.innerHTML = pillHtml(true);
+
+      settingsGrid.innerHTML = savedPresets.map((sec) => `
+        <span class="saved-chip">
+          ${formatShort(sec)}
+          ${savedPresets.length > 1 ? `<button title="Quitar" onclick="removePreset(${sec})">×</button>` : ''}
+        </span>
+      `).join('');
+
+      document.getElementById('openClockLabel').textContent = `Cronómetro · ${formatShort(selectedSec)}`;
+    }
+
+    window.selectDockPreset = (sec) => {
+      selectedSec = sec;
+      localStorage.setItem(STORAGE_KEYS.selectedSec, String(sec));
+      renderPresets();
+    };
+
+    window.selectLivePreset = (sec) => {
+      selectedSec = sec;
+      localStorage.setItem(STORAGE_KEYS.selectedSec, String(sec));
+      renderPresets();
+      // Loads the selected duration READY/PAUSED (or auto-starts only if user enabled that in Settings)
+      postToWatch({ type: 'rumbo:startRest', seconds: sec, autostart: autoStartClock });
+    };
+
+    window.removePreset = (sec) => {
+      if (savedPresets.length <= 1) return;
+      savedPresets = savedPresets.filter((s) => s !== sec);
+      if (selectedSec === sec) selectedSec = savedPresets[0];
+      persistPresets();
+      renderPresets();
+      toast(`Preset ${formatShort(sec)} eliminado`);
+    };
+
+    function applyImgTransform() {
+      viewerImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+      document.getElementById('zoomResetBtn').textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function resetPanZoom() { zoom = 1; panX = 0; panY = 0; applyImgTransform(); }
+
+    function renderDay() {
+      const day = DAYS[currentDay];
+      if (imgIndex >= day.images.length) imgIndex = 0;
+      viewerImg.src = day.images[imgIndex];
+      resetPanZoom();
+
+      if (day.images.length > 1) {
+        thumbStrip.classList.remove('empty');
+        thumbStrip.innerHTML = day.images.map((src, idx) => `
+          <button class="thumb-btn ${idx === imgIndex ? 'active' : ''}" onclick="selectImg(${idx})">
+            <img src="${src}" alt="Foto ${idx + 1}" />
+          </button>
+        `).join('');
+      } else {
+        thumbStrip.classList.add('empty');
+        thumbStrip.innerHTML = '';
+      }
+
+      document.getElementById('edOverline').textContent = day.overline;
+      document.getElementById('edHeading').textContent = day.heading;
+      document.getElementById('edSub').textContent = day.sub;
+      document.getElementById('edGrid').innerHTML = day.cards.map((c) => `
+        <article class="ed-card">
+          <div>
+            <div class="ed-card-top">
+              <span class="ed-index">${c.idx} //</span>
+              <span class="ed-muscle">${c.muscle}</span>
+            </div>
+            <h2 class="ed-name" style="margin-top:10px;">${c.name}</h2>
+            <p class="ed-cue">${c.cue}</p>
+          </div>
+          <div class="ed-card-foot">
+            <span class="ed-volume">${c.volume}</span>
+            <button class="ed-rest-trigger" onclick="openClock(${c.rest})">Cronómetro ${formatShort(c.rest)} →</button>
+          </div>
+        </article>
+      `).join('');
+
+      const savedNote = localStorage.getItem(`rumbo:v2-note:${currentDay}`);
+      document.getElementById('noteArea').value = savedNote ?? day.note;
+    }
+
+    window.selectImg = (idx) => { imgIndex = idx; renderDay(); };
+
+    function addRoutineImage(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      DAYS[currentDay].images.push(URL.createObjectURL(file));
+      imgIndex = DAYS[currentDay].images.length - 1;
+      switchView('image');
+      renderDay();
+      toast('Imagen agregada a la rutina del día');
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll('[data-view]').forEach((b) => b.classList.toggle('active', b.dataset.view === view));
+      document.getElementById('imageStage').classList.toggle('hidden', view !== 'image');
+      document.getElementById('editorialStage').classList.toggle('active', view === 'editorial');
+      document.getElementById('noteStage').classList.toggle('active', view === 'note');
+    }
+
+    function setTheme(theme) {
+      currentTheme = theme;
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      document.documentElement.dataset.theme = theme;
+      document.querySelectorAll('[data-theme-set]').forEach((b) => b.classList.toggle('active', b.dataset.themeSet === theme));
+      postToWatch({ type: 'rumbo:setBackdrop', backdrop: theme });
+    }
+
+    function selectWatch(watchKey) {
+      currentWatch = watchKey;
+      localStorage.setItem(STORAGE_KEYS.watch, watchKey);
+      document.querySelectorAll('[data-watch]').forEach((b) => b.classList.toggle('active', b.dataset.watch === watchKey));
+      if (isResting) loadWatchIframe(selectedSec, autoStartClock);
+    }
+
+    function syncAutoStartUI() {
+      const btn = document.getElementById('autoStartToggleBtn');
+      btn.textContent = autoStartClock ? 'Automático al abrir' : 'Manual (recomendado)';
+      btn.classList.toggle('active', !autoStartClock);
+    }
+
+    function loadWatchIframe(seconds, autostart) {
+      const file = WATCH_FILES[currentWatch] || WATCH_FILES.moderno;
+      const qs = new URLSearchParams({
+        embed: '1',
+        backdrop: currentTheme,
+        mode: 'countdown',
+        seconds: String(seconds),
+        autostart: autostart ? '1' : '0',
+        panel: showWatchPanel ? '1' : '0',
+      });
+      watchFrame.src = `${file}?${qs.toString()}`;
+    }
+
+    function postToWatch(payload) {
+      try { watchFrame.contentWindow?.postMessage(payload, '*'); } catch {}
+    }
+
+    window.openClock = (sec = selectedSec) => {
+      selectedSec = sec;
+      localStorage.setItem(STORAGE_KEYS.selectedSec, String(sec));
+      renderPresets();
+      isResting = true;
+      document.body.classList.add('resting');
+      restOverlay.classList.add('open');
+      restOverlay.setAttribute('aria-hidden', 'false');
+      loadWatchIframe(sec, autoStartClock);
+    };
+
+    function closeRest() {
+      if (!isResting) return;
+      isResting = false;
+      document.body.classList.remove('resting');
+      restOverlay.classList.remove('open');
+      restOverlay.setAttribute('aria-hidden', 'true');
+      postToWatch({ type: 'rumbo:reset' });
+    }
+
+    // Custom time modal
+    window.openCustomModal = () => {
+      document.getElementById('customMin').value = String(Math.floor(selectedSec / 60));
+      document.getElementById('customSec').value = String(selectedSec % 60);
+      document.getElementById('customModal').classList.add('open');
+      document.getElementById('customMin').focus();
+    };
+    window.closeCustomModal = () => document.getElementById('customModal').classList.remove('open');
+
+    function readCustomSeconds() {
+      const m = Math.max(0, Math.min(15, Number(document.getElementById('customMin').value) || 0));
+      const s = Math.max(0, Math.min(59, Number(document.getElementById('customSec').value) || 0));
+      return Math.max(5, Math.min(900, m * 60 + s));
+    }
+
+    function applyCustomTime(saveToPresets) {
+      const sec = readCustomSeconds();
+      selectedSec = sec;
+      localStorage.setItem(STORAGE_KEYS.selectedSec, String(sec));
+      if (saveToPresets && !savedPresets.includes(sec)) {
+        savedPresets.push(sec);
+        persistPresets();
+        toast(`Tiempo ${formatShort(sec)} guardado`);
+      } else {
+        toast(`Tiempo ${formatShort(sec)} cargado`);
+      }
+      renderPresets();
+      closeCustomModal();
+      if (isResting) {
+        postToWatch({ type: 'rumbo:startRest', seconds: sec, autostart: autoStartClock });
+      }
+    }
+
+    // Settings modal (Obsidian style)
+    window.openSettings = () => document.getElementById('settingsModal').classList.add('open');
+    window.closeSettings = () => document.getElementById('settingsModal').classList.remove('open');
+    window.closeSec = () => document.getElementById('secModal').classList.remove('open');
+
+    // Bindings
+    document.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
+      currentDay = b.dataset.day;
+      imgIndex = 0;
+      document.querySelectorAll('[data-day]').forEach((x) => x.classList.toggle('active', x === b));
+      renderDay();
+    }));
+
+    document.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => switchView(b.dataset.view)));
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => setTheme(b.dataset.themeSet)));
+    document.querySelectorAll('[data-watch]').forEach((b) => b.addEventListener('click', () => {
+      selectWatch(b.dataset.watch);
+      toast(`Cronómetro cambiado a ${b.textContent}`);
+    }));
+
+    document.getElementById('openClockBtn').addEventListener('click', () => openClock(selectedSec));
+    document.getElementById('exitRestBtn').addEventListener('click', closeRest);
+
+    document.getElementById('openCustomFromDockBtn').addEventListener('click', openCustomModal);
+    document.getElementById('openCustomFromRestBtn').addEventListener('click', openCustomModal);
+    document.getElementById('useCustomOnceBtn').addEventListener('click', () => applyCustomTime(false));
+    document.getElementById('saveCustomPresetBtn').addEventListener('click', () => applyCustomTime(true));
+
+    document.getElementById('openSettingsBtn').addEventListener('click', openSettings);
+    document.getElementById('openSettingsFromRestBtn').addEventListener('click', openSettings);
+
+    document.getElementById('autoStartToggleBtn').addEventListener('click', () => {
+      autoStartClock = !autoStartClock;
+      localStorage.setItem(STORAGE_KEYS.autostart, autoStartClock ? '1' : '0');
+      syncAutoStartUI();
+    });
+
+    const SETTINGS_TITLES = {
+      exercise: 'Módulo · Ejercicio',
+      appearance: 'Apariencia',
+      future: 'Próximos módulos',
+    };
+    document.querySelectorAll('[data-settings-tab]').forEach((b) => b.addEventListener('click', () => {
+      const tab = b.dataset.settingsTab;
+      document.querySelectorAll('[data-settings-tab]').forEach((x) => x.classList.toggle('active', x === b));
+      document.querySelectorAll('.settings-pane').forEach((p) => p.classList.toggle('active', p.id === `pane-${tab}`));
+      document.getElementById('settingsTitle').textContent = SETTINGS_TITLES[tab];
+    }));
+
+    document.getElementById('togglePanelBtn').addEventListener('click', (e) => {
+      showWatchPanel = !showWatchPanel;
+      e.target.classList.toggle('active', showWatchPanel);
+      document.getElementById('restBottomBar').classList.toggle('hidden', showWatchPanel);
+      postToWatch({ type: 'rumbo:setFocusPure', value: !showWatchPanel });
+    });
+
+    // Zoom & pan
+    document.getElementById('zoomInBtn').addEventListener('click', () => { zoom = Math.min(2.6, +(zoom + 0.2).toFixed(2)); applyImgTransform(); });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => { zoom = Math.max(0.6, +(zoom - 0.2).toFixed(2)); if (zoom <= 1) { panX = 0; panY = 0; } applyImgTransform(); });
+    document.getElementById('zoomResetBtn').addEventListener('click', resetPanZoom);
+
+    viewerCanvas.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const delta = e.deltaY < 0 ? 0.14 : -0.14;
+      zoom = Math.min(2.6, Math.max(0.6, +(zoom + delta).toFixed(2)));
+      if (zoom <= 1) { panX = 0; panY = 0; }
+      applyImgTransform();
+    }, { passive: false });
+
+    viewerCanvas.addEventListener('mousedown', (e) => {
+      if (zoom <= 1) return;
+      isDragging = true;
+      viewerCanvas.classList.add('dragging');
+      dragStartX = e.clientX - panX;
+      dragStartY = e.clientY - panY;
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isDragging) return;
+      panX = e.clientX - dragStartX;
+      panY = e.clientY - dragStartY;
+      applyImgTransform();
+    });
+    window.addEventListener('mouseup', () => { isDragging = false; viewerCanvas.classList.remove('dragging'); });
+
+    // Upload / Drop / Paste
+    document.getElementById('imgInput').addEventListener('change', (e) => { [...(e.target.files || [])].forEach(addRoutineImage); e.target.value = ''; });
+    viewerCanvas.addEventListener('dragover', (e) => { e.preventDefault(); viewerCanvas.classList.add('drag-over'); });
+    viewerCanvas.addEventListener('dragleave', () => viewerCanvas.classList.remove('drag-over'));
+    viewerCanvas.addEventListener('drop', (e) => { e.preventDefault(); viewerCanvas.classList.remove('drag-over'); [...(e.dataTransfer?.files || [])].forEach(addRoutineImage); });
+    window.addEventListener('paste', (e) => {
+      if (document.activeElement?.tagName === 'TEXTAREA') return;
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+      if (item) addRoutineImage(item.getAsFile());
+    });
+
+    document.getElementById('noteArea').addEventListener('input', (e) => localStorage.setItem(`rumbo:v2-note:${currentDay}`, e.target.value));
+
+    document.querySelectorAll('[data-sec]').forEach((b) => b.addEventListener('click', () => {
+      const [title, desc] = SEC_INFO[b.dataset.sec];
+      document.getElementById('secTitle').textContent = title;
+      document.getElementById('secDesc').textContent = desc;
+      document.getElementById('secModal').classList.add('open');
+    }));
+
+    ['customModal', 'settingsModal', 'secModal'].forEach((id) => {
+      document.getElementById(id).addEventListener('click', (e) => {
+        if (e.target.id === id) document.getElementById(id).classList.remove('open');
+      });
+    });
+
+    window.addEventListener('message', (ev) => {
+      if (ev.data?.type === 'rumbo:exitRest') closeRest();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+      if (e.key === 'Escape') {
+        if (document.getElementById('customModal').classList.contains('open')) return closeCustomModal();
+        if (document.getElementById('settingsModal').classList.contains('open')) return closeSettings();
+        if (document.getElementById('secModal').classList.contains('open')) return closeSec();
+        closeRest();
+      } else if (e.code === 'Space' && !isResting) {
+        e.preventDefault();
+        openClock(selectedSec);
+      }
+    });
+
+    let tId = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(tId);
+      tId = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Boot
+    setTheme(currentTheme);
+    selectWatch(currentWatch);
+    syncAutoStartUI();
+    renderPresets();
+    renderDay();
+  </script>
+</body>
+</html>

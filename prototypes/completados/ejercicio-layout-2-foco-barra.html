@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="cartografia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Ejercicio · Layout 2: Foco + Dock Flotante</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      --bg-canvas: #e9dcc0;
+      --bg-surface: rgba(251, 246, 234, 0.92);
+      --bg-solid: #fbf6ea;
+      --bg-subtle: #efe4cb;
+      --border-default: rgba(140, 114, 72, 0.28);
+      --border-strong: rgba(140, 114, 72, 0.55);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #877052;
+
+      --primary: #225e54;
+      --primary-hover: #194941;
+      --primary-soft: #dfeee9;
+      --primary-fg: #fbf6ea;
+
+      --accent: #b84f29;
+      --accent-soft: #f7e4da;
+      --shadow-dock: 0 12px 36px rgba(44, 33, 21, 0.2), 0 2px 8px rgba(44, 33, 21, 0.1);
+    }
+
+    html[data-theme="atelier"] {
+      --bg-canvas: #f3f2ee;
+      --bg-surface: rgba(255, 255, 255, 0.92);
+      --bg-solid: #ffffff;
+      --bg-subtle: #edede8;
+      --border-default: rgba(17, 17, 17, 0.1);
+      --border-strong: rgba(17, 17, 17, 0.22);
+      --text-primary: #141416;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a93;
+      --primary: #17695b;
+      --primary-hover: #115347;
+      --primary-soft: rgba(23, 105, 91, 0.1);
+      --primary-fg: #ffffff;
+      --accent: #e0521f;
+      --accent-soft: rgba(224, 82, 31, 0.11);
+      --shadow-dock: 0 12px 34px rgba(0, 0, 0, 0.11), 0 2px 6px rgba(0, 0, 0, 0.05);
+    }
+
+    html[data-theme="oscuro"] {
+      --bg-canvas: #111114;
+      --bg-surface: rgba(27, 27, 32, 0.92);
+      --bg-solid: #1b1b20;
+      --bg-subtle: #26262d;
+      --border-default: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a8a8b3;
+      --text-muted: #767684;
+      --primary: #34a88f;
+      --primary-hover: #2c917b;
+      --primary-soft: rgba(52, 168, 143, 0.16);
+      --primary-fg: #0b1916;
+      --accent: #ff6b3d;
+      --accent-soft: rgba(255, 107, 61, 0.16);
+      --shadow-dock: 0 16px 42px rgba(0, 0, 0, 0.55);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      overflow: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-theme="cartografia"] body {
+      background-image:
+        radial-gradient(ellipse 70% 60% at 50% 42%, rgba(251, 246, 234, 0.55), transparent 72%),
+        repeating-radial-gradient(ellipse 75% 85% at 12% 20%, rgba(166, 139, 91, 0) 0 40px, rgba(166, 139, 91, 0.07) 40px 41px);
+    }
+
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Minimal Floating Top HUD */
+    .top-hud {
+      position: fixed;
+      top: 16px;
+      left: 18px;
+      right: 18px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+    .top-hud > * { pointer-events: auto; }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      padding: 5px 8px;
+      box-shadow: var(--shadow-dock);
+    }
+
+    .hud-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .hud-btn:hover { background: var(--bg-subtle); color: var(--text-primary); }
+    .hud-btn.active { background: var(--primary); color: var(--primary-fg); }
+
+    .goal-pill-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      padding: 0 8px;
+    }
+
+    .sep { width: 1px; height: 18px; background: var(--border-default); }
+
+    .proto-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Full-Bleed Routine Canvas */
+    .canvas-stage {
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 76px 32px 116px;
+      overflow: auto;
+    }
+
+    .routine-frame {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      max-width: 1120px;
+      width: 100%;
+    }
+
+    .routine-img {
+      max-width: 100%;
+      max-height: calc(100vh - 205px);
+      border-radius: 18px;
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border-default);
+      transition: transform 140ms ease;
+    }
+
+    .routine-checklist {
+      display: none;
+      width: 100%;
+      max-width: 760px;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .routine-checklist.active { display: flex; }
+
+    .check-card {
+      background: var(--bg-solid);
+      border: 1px solid var(--border-default);
+      border-radius: 14px;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+    }
+    .check-card.done { opacity: 0.55; }
+    .check-card.done .c-title { text-decoration: line-through; }
+    .c-left { display: flex; align-items: center; gap: 14px; }
+    .c-box {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      color: var(--primary-fg);
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+    }
+    .check-card.done .c-box { background: var(--primary); border-color: var(--primary); }
+    .c-title { font-size: 16px; font-weight: 700; }
+    .c-sub { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .c-rest {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 6px 12px;
+      border-radius: 999px;
+    }
+    .c-rest:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Floating PiP YouTube Drawer (collapsible, bottom-right above dock) */
+    .yt-pip {
+      position: fixed;
+      right: 22px;
+      bottom: 102px;
+      width: 370px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-default);
+      border-radius: 18px;
+      box-shadow: var(--shadow-dock);
+      padding: 12px;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      transition: transform 200ms ease, opacity 200ms ease;
+    }
+    .yt-pip.collapsed {
+      transform: translateY(18px) scale(0.95);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .pip-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+    .pip-frame {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d0d10;
+    }
+    .pip-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .pip-input-row { display: flex; gap: 6px; }
+    .pip-input {
+      flex: 1;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+    .pip-load {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .pip-chips { display: flex; gap: 5px; flex-wrap: wrap; }
+    .pip-chip {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+    .pip-chip.active { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+
+    /* Floating Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 40;
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      border: 1px solid var(--border-strong);
+      border-radius: 22px;
+      box-shadow: var(--shadow-dock);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .dock-timer {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-digits {
+      font-family: var(--font-mono);
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      min-width: 100px;
+    }
+    .dock-digits.running { color: var(--accent); }
+    .dock-digits.done { color: var(--primary); }
+
+    .dock-presets {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .dock-preset {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 9px;
+      border-radius: 10px;
+    }
+    .dock-preset.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .dock-play {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dock-play.running { background: var(--primary); }
+
+    .dock-icon-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 8px 11px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .dock-icon-btn:hover { border-color: var(--border-strong); }
+
+    .dock-music-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 240px;
+    }
+    .music-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      flex-shrink: 0;
+    }
+    .music-label {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Giant Distance Rest Overlay */
+    .giant-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: color-mix(in srgb, var(--bg-canvas) 94%, transparent);
+      backdrop-filter: blur(18px);
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+    }
+    .giant-overlay.open { display: flex; }
+    .giant-label {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+    }
+    .giant-time {
+      font-family: var(--font-mono);
+      font-size: clamp(92px, 18vw, 190px);
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .giant-actions { display: flex; gap: 10px; }
+
+    .toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: var(--text-primary);
+      color: var(--bg-solid);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 200ms ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  </style>
+</head>
+<body>
+  <header class="top-hud">
+    <div class="hud-group">
+      <button class="hud-btn" onclick="toast('Vuelve a la Red Global')">← Mapa</button>
+      <div class="sep"></div>
+      <span class="goal-pill-title">Ejercicio</span>
+      <div class="sep"></div>
+      <button class="hud-btn active" data-day="a">Lun · Empuje</button>
+      <button class="hud-btn" data-day="b">Mié · Pierna</button>
+      <button class="hud-btn" data-day="c">Vie · Tirón</button>
+    </div>
+
+    <div class="hud-group">
+      <button class="hud-btn active" id="modePhotoBtn">Foto</button>
+      <button class="hud-btn" id="modeTextBtn">Texto</button>
+      <label class="hud-btn" style="cursor:pointer;">
+        Subir foto
+        <input type="file" id="imgUpload" accept="image/*" hidden />
+      </label>
+      <div class="sep"></div>
+      <span class="proto-pill">Layout 2 · Foco + Dock</span>
+      <div class="sep"></div>
+      <button class="hud-btn active" data-theme-set="cartografia">Carto</button>
+      <button class="hud-btn" data-theme-set="atelier">Atelier</button>
+      <button class="hud-btn" data-theme-set="oscuro">Oscuro</button>
+    </div>
+  </header>
+
+  <main class="canvas-stage">
+    <div class="routine-frame">
+      <img id="routineImg" class="routine-img" alt="Rutina del día a pantalla limpia" />
+      <div id="routineChecklist" class="routine-checklist"></div>
+    </div>
+  </main>
+
+  <!-- Collapsible Floating YouTube PiP -->
+  <aside class="yt-pip collapsed" id="ytPip">
+    <div class="pip-head">
+      <span>YouTube · Música / Video</span>
+      <button class="hud-btn" style="padding:2px 8px;font-size:11.5px;" id="closePipBtn">Ocultar (sigue sonando)</button>
+    </div>
+    <div class="pip-frame">
+      <iframe
+        id="ytIframe"
+        src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?rel=0"
+        title="YouTube PiP"
+        referrerpolicy="strict-origin-when-cross-origin"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+    <div class="pip-input-row">
+      <input class="pip-input" id="ytInput" placeholder="Pegá link de YouTube o playlist..." />
+      <button class="pip-load" id="ytLoadBtn">Cargar</button>
+    </div>
+    <div class="pip-chips" id="pipChips"></div>
+  </aside>
+
+  <!-- Bottom Floating Dock -->
+  <footer class="bottom-dock">
+    <div class="dock-timer">
+      <div class="dock-digits" id="dockDigits">02:00</div>
+      <div class="dock-presets">
+        <button class="dock-preset" data-sec="90">1:30</button>
+        <button class="dock-preset active" data-sec="120">2:00</button>
+        <button class="dock-preset" data-sec="180">3:00</button>
+      </div>
+      <button class="dock-play" id="playBtn">Descansar</button>
+      <button class="dock-icon-btn" id="resetBtn" title="Reiniciar (R)">↺</button>
+      <button class="dock-icon-btn" id="giantBtn" title="Ver reloj gigante para leer de lejos">Reloj grande</button>
+    </div>
+
+    <div class="sep" style="height:28px;"></div>
+
+    <button class="dock-music-pill" id="togglePipBtn" title="Mostrar u ocultar ventana flotante de YouTube">
+      <span class="music-dot"></span>
+      <span class="music-label" id="musicLabel">Lofi Radio · YouTube</span>
+      <span style="font-size:11px;opacity:0.7;">▲</span>
+    </button>
+
+    <button class="dock-icon-btn" style="background:var(--primary);color:var(--primary-fg);border-color:var(--primary);" onclick="toast('Sesión registrada en Rumbo ✓')">✓ Hecho</button>
+  </footer>
+
+  <!-- Giant Timer Overlay for reading from across the room -->
+  <div class="giant-overlay" id="giantOverlay">
+    <div class="giant-label" id="giantLabel">Descanso entre series</div>
+    <div class="giant-time" id="giantTime">02:00</div>
+    <div class="giant-actions">
+      <button class="dock-preset" onclick="setPreset(90)">1:30</button>
+      <button class="dock-preset" onclick="setPreset(120)">2:00</button>
+      <button class="dock-preset" onclick="setPreset(180)">3:00</button>
+      <button class="dock-play" id="giantPlayBtn">Pausar</button>
+      <button class="dock-icon-btn" id="closeGiantBtn">Volver a la rutina (Esc)</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ROUTINES = {
+      a: {
+        title: 'DÍA A · EMPUJE (PECHO / HOMBRO / TRÍCEPS)',
+        subtitle: 'Vista limpia a pantalla completa · Ideal para leer desde lejos',
+        accent: '#225e54',
+        exercises: [
+          { name: 'Press banca plano con barra', sets: '4 × 6–8', rest: 180, note: 'Descanso largo 3 min' },
+          { name: 'Press inclinado mancuernas', sets: '3 × 8–10', rest: 120, note: 'Pausa 1s abajo' },
+          { name: 'Press militar de pie', sets: '3 × 8', rest: 120, note: 'Core estable' },
+          { name: 'Elevaciones laterales', sets: '4 × 12–15', rest: 90, note: 'Control excéntrico' },
+          { name: 'Extensión tríceps polea', sets: '3 × 10–12', rest: 90, note: 'Rango completo' },
+        ]
+      },
+      b: {
+        title: 'DÍA B · PIERNA Y CORE',
+        subtitle: 'Base pesada · Descansos 3 min en compuestos',
+        accent: '#b84f29',
+        exercises: [
+          { name: 'Sentadilla trasera', sets: '4 × 6', rest: 180, note: 'Profundidad constante' },
+          { name: 'Peso muerto rumano', sets: '3 × 8–10', rest: 150, note: 'Control en isquios' },
+          { name: 'Prensa inclinada', sets: '3 × 10–12', rest: 120, note: 'Lumbar apoyada' },
+          { name: 'Gemelos de pie', sets: '4 × 15', rest: 60, note: 'Pausa abajo' },
+          { name: 'Plancha con lastre', sets: '3 × 45s', rest: 60, note: 'Respiración estable' },
+        ]
+      },
+      c: {
+        title: 'DÍA C · TIRÓN (ESPALDA / BÍCEPS)',
+        subtitle: 'Volumen moderado · Descansos 2 min',
+        accent: '#3b5998',
+        exercises: [
+          { name: 'Dominadas pronas', sets: '4 × 6–8', rest: 180, note: 'Pecho a la barra' },
+          { name: 'Remo con barra', sets: '4 × 8', rest: 120, note: 'Espalda neutra' },
+          { name: 'Jalón agarre neutro', sets: '3 × 10–12', rest: 90, note: 'Escápulas firmes' },
+          { name: 'Face pull polea', sets: '3 × 15', rest: 60, note: 'Rotación externa' },
+          { name: 'Curl inclinado', sets: '3 × 10–12', rest: 90, note: 'Sin balanceo' },
+        ]
+      }
+    };
+
+    const TRACKS = [
+      { label: 'Lofi Radio', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' },
+      { label: 'Synthwave', url: 'https://www.youtube.com/watch?v=4xDzrJKXOOY' },
+      { label: 'Movilidad 5m', url: 'https://www.youtube.com/watch?v=sTxC3J3gQEU' }
+    ];
+
+    function buildSvg(r) {
+      const rows = r.exercises.map((ex, i) => `
+        <g transform="translate(42, ${142 + i * 94})">
+          <rect width="896" height="78" rx="16" fill="#ffffff" stroke="#d8ccb4" stroke-width="1.5"/>
+          <rect width="9" height="78" rx="4" fill="${r.accent}"/>
+          <text x="30" y="33" font-family="DM Sans, sans-serif" font-size="22" font-weight="700" fill="#221a11">${i + 1}. ${ex.name}</text>
+          <text x="30" y="60" font-family="DM Sans, sans-serif" font-size="15.5" fill="#6b5a45">${ex.note}</text>
+          <rect x="645" y="20" width="132" height="38" rx="19" fill="#f2ead9"/>
+          <text x="711" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="16" font-weight="700" fill="#2c2115">${ex.sets}</text>
+          <rect x="790" y="20" width="88" height="38" rx="19" fill="#f7e4da"/>
+          <text x="834" y="45" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="15" font-weight="700" fill="#b84f29">${Math.floor(ex.rest/60)}:${String(ex.rest%60).padStart(2,'0')}</text>
+        </g>
+      `).join('');
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="980" height="640" viewBox="0 0 980 640">
+        <rect width="980" height="640" rx="24" fill="#faf5e8"/>
+        <rect width="980" height="114" rx="24" fill="${r.accent}"/>
+        <rect y="74" width="980" height="40" fill="${r.accent}"/>
+        <text x="44" y="54" font-family="Fraunces, Georgia, serif" font-size="28" font-weight="700" fill="#fbf6ea">${r.title}</text>
+        <text x="44" y="88" font-family="DM Sans, sans-serif" font-size="16" fill="rgba(251,246,234,0.88)">${r.subtitle}</text>
+        ${rows}
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    let currentDay = 'a';
+    let viewMode = 'photo';
+    let customImgs = {};
+    let done = {};
+
+    let targetSec = 120;
+    let remainingMs = 120000;
+    let running = false;
+    let lastTick = 0;
+    let rafId = null;
+
+    function renderRoutine() {
+      const r = ROUTINES[currentDay];
+      const img = document.getElementById('routineImg');
+      const list = document.getElementById('routineChecklist');
+      img.src = customImgs[currentDay] || buildSvg(r);
+      img.style.display = viewMode === 'photo' ? 'block' : 'none';
+      list.classList.toggle('active', viewMode === 'text');
+      list.innerHTML = r.exercises.map((ex, idx) => {
+        const k = `${currentDay}-${idx}`;
+        const d = !!done[k];
+        return `
+          <div class="check-card ${d ? 'done' : ''}">
+            <div class="c-left">
+              <button class="c-box" onclick="toggleEx('${k}')">${d ? '✓' : ''}</button>
+              <div>
+                <div class="c-title">${ex.name}</div>
+                <div class="c-sub">${ex.sets} · ${ex.note}</div>
+              </div>
+            </div>
+            <button class="c-rest" onclick="launchRest(${ex.rest})">⏱ ${Math.floor(ex.rest/60)}:${String(ex.rest%60).padStart(2,'0')}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    window.toggleEx = (k) => { done[k] = !done[k]; renderRoutine(); };
+    window.launchRest = (sec) => { setPreset(sec); startTimer(); };
+
+    function fmt(ms) {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523, 659, 784].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.13);
+          g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.13 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.13 + 0.3);
+          o.connect(g).connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.13);
+          o.stop(ctx.currentTime + i * 0.13 + 0.32);
+        });
+      } catch {}
+    }
+
+    function renderTimer() {
+      const str = fmt(remainingMs);
+      const isDone = remainingMs <= 0;
+      const d = document.getElementById('dockDigits');
+      d.textContent = str;
+      d.classList.toggle('running', running);
+      d.classList.toggle('done', isDone);
+
+      document.getElementById('giantTime').textContent = str;
+      document.getElementById('giantLabel').textContent = isDone ? '¡Tiempo! Próxima serie' : 'Descanso entre series';
+
+      const p1 = document.getElementById('playBtn');
+      const p2 = document.getElementById('giantPlayBtn');
+      p1.textContent = running ? 'Pausar' : (isDone ? 'Repetir' : 'Descansar');
+      p2.textContent = running ? 'Pausar' : 'Reanudar';
+      p1.classList.toggle('running', running);
+      p2.classList.toggle('running', running);
+    }
+
+    function tick(now) {
+      if (!running) return;
+      const dt = now - lastTick;
+      lastTick = now;
+      remainingMs = Math.max(0, remainingMs - dt);
+      if (remainingMs <= 0) {
+        running = false;
+        beep();
+        toast('¡Descanso terminado!');
+      }
+      renderTimer();
+      if (running) rafId = requestAnimationFrame(tick);
+    }
+
+    function startTimer() {
+      if (remainingMs <= 0) remainingMs = targetSec * 1000;
+      running = true;
+      lastTick = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+      renderTimer();
+    }
+
+    function pauseTimer() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      renderTimer();
+    }
+
+    window.setPreset = (sec) => {
+      pauseTimer();
+      targetSec = sec;
+      remainingMs = sec * 1000;
+      document.querySelectorAll('.dock-preset[data-sec]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.sec) === sec);
+      });
+      renderTimer();
+    };
+
+    function parseYT(raw) {
+      try {
+        const u = new URL(raw.trim());
+        const list = u.searchParams.get('list');
+        let vid = u.hostname.includes('youtu.be') ? u.pathname.slice(1) : u.searchParams.get('v');
+        if (!vid && (u.pathname.startsWith('/shorts/') || u.pathname.startsWith('/embed/'))) vid = u.pathname.split('/')[2];
+        if (vid && list) return `https://www.youtube-nocookie.com/embed/${vid}?list=${encodeURIComponent(list)}&rel=0`;
+        if (vid) return `https://www.youtube-nocookie.com/embed/${vid}?rel=0`;
+        if (list) return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0`;
+      } catch {}
+      return null;
+    }
+
+    let activeTrack = 0;
+    function renderTracks() {
+      document.getElementById('pipChips').innerHTML = TRACKS.map((t, i) => `
+        <button class="pip-chip ${i === activeTrack ? 'active' : ''}" onclick="selectTrack(${i})">${t.label}</button>
+      `).join('');
+      document.getElementById('musicLabel').textContent = TRACKS[activeTrack].label + ' · YouTube';
+    }
+    window.selectTrack = (i) => {
+      activeTrack = i;
+      const url = parseYT(TRACKS[i].url);
+      if (url) document.getElementById('ytIframe').src = url;
+      renderTracks();
+    };
+
+    // Bindings
+    document.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
+      currentDay = b.dataset.day;
+      document.querySelectorAll('[data-day]').forEach((x) => x.classList.toggle('active', x === b));
+      renderRoutine();
+    }));
+
+    document.getElementById('modePhotoBtn').addEventListener('click', () => {
+      viewMode = 'photo';
+      document.getElementById('modePhotoBtn').classList.add('active');
+      document.getElementById('modeTextBtn').classList.remove('active');
+      renderRoutine();
+    });
+    document.getElementById('modeTextBtn').addEventListener('click', () => {
+      viewMode = 'text';
+      document.getElementById('modeTextBtn').classList.add('active');
+      document.getElementById('modePhotoBtn').classList.remove('active');
+      renderRoutine();
+    });
+
+    document.getElementById('imgUpload').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      customImgs[currentDay] = URL.createObjectURL(f);
+      viewMode = 'photo';
+      renderRoutine();
+      toast('Foto de rutina cargada');
+    });
+    window.addEventListener('paste', (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+      if (!item) return;
+      customImgs[currentDay] = URL.createObjectURL(item.getAsFile());
+      viewMode = 'photo';
+      renderRoutine();
+      toast('Imagen pegada con Ctrl+V');
+    });
+
+    document.querySelectorAll('.dock-preset[data-sec]').forEach((b) => b.addEventListener('click', () => setPreset(Number(b.dataset.sec))));
+    document.getElementById('playBtn').addEventListener('click', () => running ? pauseTimer() : startTimer());
+    document.getElementById('giantPlayBtn').addEventListener('click', () => running ? pauseTimer() : startTimer());
+    document.getElementById('resetBtn').addEventListener('click', () => setPreset(targetSec));
+
+    document.getElementById('giantBtn').addEventListener('click', () => document.getElementById('giantOverlay').classList.add('open'));
+    document.getElementById('closeGiantBtn').addEventListener('click', () => document.getElementById('giantOverlay').classList.remove('open'));
+
+    const ytPip = document.getElementById('ytPip');
+    document.getElementById('togglePipBtn').addEventListener('click', () => ytPip.classList.toggle('collapsed'));
+    document.getElementById('closePipBtn').addEventListener('click', () => ytPip.classList.add('collapsed'));
+
+    document.getElementById('ytLoadBtn').addEventListener('click', () => {
+      const raw = document.getElementById('ytInput').value;
+      const embed = parseYT(raw);
+      if (!embed) return toast('Pegá un link válido de YouTube');
+      TRACKS.unshift({ label: 'Custom YT', url: raw });
+      activeTrack = 0;
+      document.getElementById('ytIframe').src = embed;
+      document.getElementById('ytInput').value = '';
+      renderTracks();
+      toast('YouTube actualizado');
+    });
+
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+      document.documentElement.dataset.theme = b.dataset.themeSet;
+      document.querySelectorAll('[data-theme-set]').forEach((x) => x.classList.toggle('active', x === b));
+    }));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); running ? pauseTimer() : startTimer(); }
+      if (e.key.toLowerCase() === 'r') setPreset(targetSec);
+      if (e.key === 'Escape') document.getElementById('giantOverlay').classList.remove('open');
+    });
+
+    let tId = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(tId);
+      tId = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    renderRoutine();
+    renderTracks();
+    renderTimer();
+  </script>
+</body>
+</html>

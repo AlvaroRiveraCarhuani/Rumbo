@@ -1,0 +1,2762 @@
+<!DOCTYPE html>
+<html lang="es" data-backdrop="cartografia" data-shell="obsidian">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Prototipo: Cronómetro Deportivo Digital</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&family=Oswald:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-brand: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --font-print: "Oswald", "Arial Narrow", sans-serif;
+
+      /* Cartografía backdrop */
+      --bg-canvas: #e9dcc0;
+      --bg-surface: rgba(251, 246, 234, 0.92);
+      --bg-subtle: rgba(239, 228, 203, 0.85);
+      --border-default: rgba(166, 139, 91, 0.36);
+      --border-strong: rgba(166, 139, 91, 0.62);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #877052;
+      --primary: #225e54;
+      --primary-hover: #194941;
+      --primary-soft: rgba(34, 94, 84, 0.12);
+      --primary-fg: #fbf6ea;
+      --accent: #b84f29;
+      --accent-soft: rgba(184, 79, 41, 0.14);
+      --danger: #dc2626;
+      --shadow-panel: 0 12px 32px rgba(44, 33, 21, 0.14), 0 2px 6px rgba(44, 33, 21, 0.08);
+
+      /* Shell colors: Obsidian Sport Black (default, XL-008 inspired) */
+      --shell-top: #3e4249;
+      --shell-mid: #272a2f;
+      --shell-bot: #16181c;
+      --shell-stroke: #111316;
+      --shell-highlight: rgba(255, 255, 255, 0.14);
+      --pusher-top: #464b53;
+      --pusher-bot: #1c1e22;
+      --face-ring: #1d2024;
+      --face-plate: #22262c;
+      --face-accent: #e8b339;
+      --cord-base: #181a1d;
+      --cord-weave: #383d46;
+    }
+
+    /* Classic Yellow Sport Shell (YS-802C inspired!) */
+    html[data-shell="yellow"] {
+      --shell-top: #ffe033;
+      --shell-mid: #f5c400;
+      --shell-bot: #c99700;
+      --shell-stroke: #8f6b00;
+      --shell-highlight: rgba(255, 255, 255, 0.48);
+      --pusher-top: #34383e;
+      --pusher-bot: #141619;
+      --face-ring: #181a1d;
+      --face-plate: #121417;
+      --face-accent: #ffd426;
+    }
+
+    /* Cobalt Coach Blue */
+    html[data-shell="cobalt"] {
+      --shell-top: #3b6fd8;
+      --shell-mid: #244da6;
+      --shell-bot: #15316e;
+      --shell-stroke: #0e224d;
+      --shell-highlight: rgba(255, 255, 255, 0.28);
+      --pusher-top: #3b4048;
+      --pusher-bot: #17191d;
+      --face-ring: #161c26;
+      --face-plate: #1b222e;
+      --face-accent: #60a5fa;
+    }
+
+    /* Track Crimson */
+    html[data-shell="crimson"] {
+      --shell-top: #d94141;
+      --shell-mid: #a82424;
+      --shell-bot: #6e1414;
+      --shell-stroke: #4d0d0d;
+      --shell-highlight: rgba(255, 255, 255, 0.25);
+      --pusher-top: #3a3f47;
+      --pusher-bot: #16181c;
+      --face-ring: #1c1819;
+      --face-plate: #211c1d;
+      --face-accent: #fbbf24;
+    }
+
+    html[data-backdrop="gym"] {
+      --bg-canvas: #1a1918;
+      --bg-surface: rgba(34, 32, 30, 0.92);
+      --bg-subtle: rgba(46, 43, 40, 0.86);
+      --border-default: rgba(212, 163, 98, 0.22);
+      --border-strong: rgba(212, 163, 98, 0.48);
+      --text-primary: #f5efe6;
+      --text-secondary: #c9bfb0;
+      --text-muted: #8f8577;
+      --primary: #d4a362;
+      --primary-hover: #e2b577;
+      --primary-soft: rgba(212, 163, 98, 0.16);
+      --primary-fg: #1b1712;
+      --accent: #e06d44;
+      --accent-soft: rgba(224, 109, 68, 0.18);
+      --shadow-panel: 0 14px 36px rgba(0, 0, 0, 0.48), 0 2px 8px rgba(0, 0, 0, 0.3);
+      --cord-base: #23262c;
+      --cord-weave: #525965;
+    }
+
+    html[data-backdrop="atelier"] {
+      --bg-canvas: #f3f2ee;
+      --bg-surface: rgba(255, 255, 255, 0.94);
+      --bg-subtle: rgba(242, 241, 237, 0.94);
+      --border-default: rgba(24, 28, 32, 0.12);
+      --border-strong: rgba(24, 28, 32, 0.25);
+      --text-primary: #1a1f24;
+      --text-secondary: #535d66;
+      --text-muted: #838e97;
+      --primary: #1f7a68;
+      --primary-hover: #176152;
+      --primary-soft: rgba(31, 122, 104, 0.11);
+      --primary-fg: #ffffff;
+      --accent: #c95a32;
+      --accent-soft: rgba(201, 90, 50, 0.13);
+      --shadow-panel: 0 12px 32px rgba(20, 26, 30, 0.08), 0 2px 6px rgba(20, 26, 30, 0.04);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      color: var(--text-primary);
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse 70% 55% at 50% 35%, rgba(255, 255, 255, 0.24) 0%, transparent 72%),
+        repeating-radial-gradient(ellipse 68% 76% at 15% 20%, rgba(166, 139, 91, 0) 0 36px, rgba(166, 139, 91, 0.07) 36px 37px);
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    html[data-backdrop="gym"] body {
+      background-image:
+        radial-gradient(ellipse 58% 48% at 45% 32%, rgba(212, 163, 98, 0.08) 0%, transparent 72%),
+        linear-gradient(180deg, #201e1c 0%, #141312 100%);
+    }
+
+    html[data-backdrop="atelier"] body {
+      background-image: linear-gradient(180deg, #f7f6f2 0%, #eceae3 100%);
+    }
+
+    button { font-family: inherit; cursor: pointer; }
+
+    /* Topbar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 22px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-title {
+      font-family: var(--font-brand);
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      border: 1px solid var(--border-default);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .shell-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      box-shadow: var(--shadow-panel);
+    }
+
+    .shell-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    .shell-dot:hover { transform: scale(1.15); }
+
+    .shell-dot.active {
+      box-shadow: 0 0 0 2px var(--bg-surface), 0 0 0 3.6px var(--text-primary);
+      transform: scale(1.06);
+    }
+
+    .pill-group {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 999px;
+      padding: 3px;
+      box-shadow: var(--shadow-panel);
+    }
+
+    .pill-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      transition: all 160ms ease;
+    }
+
+    .pill-btn:hover { color: var(--text-primary); }
+
+    .pill-btn.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .icon-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-panel);
+      transition: all 160ms ease;
+    }
+
+    .icon-toggle.active {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Main layout */
+    .workspace {
+      flex: 1;
+      display: grid;
+      grid-template-columns: minmax(340px, 470px) minmax(300px, 384px);
+      justify-content: center;
+      align-items: start;
+      gap: 28px;
+      padding: 6px 24px 32px;
+      max-width: 990px;
+      width: 100%;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 880px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        gap: 18px;
+        padding: 6px 16px 28px;
+      }
+    }
+
+    /* Stopwatch + Interactive Lanyard Stage */
+    .watch-column {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: min(100%, 440px);
+      aspect-ratio: 440 / 560;
+      user-select: none;
+      touch-action: none;
+    }
+
+    .sport-svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    /* Watch body group (shakes independently while feeding physics to lanyard!) */
+    .watch-body {
+      transform-origin: 220px 218px;
+      filter: drop-shadow(0 22px 28px rgba(0, 0, 0, 0.34)) drop-shadow(0 5px 10px rgba(0, 0, 0, 0.2));
+    }
+
+    /* Physical pushers */
+    .phys-btn {
+      cursor: pointer;
+      outline: none;
+      transition: transform 85ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .phys-btn:focus-visible {
+      filter: drop-shadow(0 0 6px var(--primary));
+    }
+
+    .btn-left.pressed {
+      transform: translate(4px, 5px);
+    }
+
+    .btn-right.pressed {
+      transform: translate(-4px, 5px);
+    }
+
+    .btn-mode.pressed {
+      transform: translateY(5px);
+    }
+
+    /* Shockwaves */
+    @keyframes sportShock {
+      0% { transform: scale(1); opacity: 0.78; stroke-width: 5; }
+      100% { transform: scale(1.16); opacity: 0; stroke-width: 1; }
+    }
+
+    .shock-ring {
+      transform-origin: 220px 218px;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .shock-ring.ringing {
+      animation: sportShock 720ms cubic-bezier(0.16, 1, 0.3, 1) 2;
+    }
+
+    .shock-ring.ringing-delay {
+      animation: sportShock 720ms cubic-bezier(0.16, 1, 0.3, 1) 160ms 2;
+    }
+
+    /* Lanyard cursor feedback */
+    .lanyard-hit {
+      cursor: grab;
+    }
+
+    .lanyard-hit.grabbing {
+      cursor: grabbing;
+    }
+
+    .watch-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+      max-width: 400px;
+    }
+
+    .kbd {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 0.67rem;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      margin: 0 2px;
+    }
+
+    /* Right Control Panel */
+    .panel {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-default);
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: var(--shadow-panel);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 10px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 4px;
+      border-radius: 14px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+
+    .mode-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 10px;
+      transition: all 160ms ease;
+    }
+
+    .mode-tab:hover { color: var(--text-primary); }
+
+    .mode-tab.active {
+      background: var(--primary);
+      color: var(--primary-fg);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14);
+    }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-primary,
+    .btn-secondary {
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 110ms ease, background-color 150ms ease, border-color 150ms ease;
+    }
+
+    .btn-primary:active,
+    .btn-secondary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-primary.running {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      border: 1.5px solid var(--border-default);
+      background: transparent;
+      color: var(--text-primary);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .btn-secondary:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 0.71rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-chip {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 10px;
+      transition: all 140ms ease;
+    }
+
+    .preset-chip:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .preset-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .stepper-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    .stepper-grid.triple {
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .field-box {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+    }
+
+    .field-box label {
+      font-size: 0.67rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stepper-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    .stepper-controls button {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .stepper-controls button:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .stepper-value {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    /* Laps */
+    .laps-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 165px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .lap-row {
+      display: grid;
+      grid-template-columns: 52px 1fr 1fr;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .lap-row .lap-idx { font-weight: 700; color: var(--text-muted); }
+    .lap-row .lap-delta { color: var(--primary); font-weight: 600; }
+    .lap-row .lap-total { text-align: right; color: var(--text-primary); font-weight: 700; }
+
+    .empty-note {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px dashed var(--border-default);
+      text-align: center;
+      line-height: 1.45;
+    }
+
+    /* Sound personalization */
+    .sound-card {
+      border-top: 1px solid var(--border-default);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sound-row {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .sound-row-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .sound-file-tag {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      font-weight: 600;
+      text-transform: none;
+      letter-spacing: 0;
+      color: var(--primary);
+      max-width: 150px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .sound-control-line {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .sound-select {
+      width: 100%;
+      appearance: none;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background-color: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 0.77rem;
+      font-weight: 600;
+      padding: 7px 26px 7px 10px;
+      background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%),
+                        linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+      background-position: calc(100% - 14px) 50%, calc(100% - 9px) 50%;
+      background-size: 5px 5px, 5px 5px;
+      background-repeat: no-repeat;
+      cursor: pointer;
+    }
+
+    .sound-select:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .mini-icon-btn {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 0.72rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 140ms ease;
+    }
+
+    .mini-icon-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Footer */
+    .mech-footer {
+      border-top: 1px solid var(--border-default);
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      border: none;
+      background: transparent;
+      padding: 3px 0;
+    }
+
+    .switch-track {
+      width: 30px;
+      height: 17px;
+      border-radius: 999px;
+      background: var(--border-default);
+      position: relative;
+      transition: background-color 170ms ease;
+    }
+
+    .switch-track::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+      transition: transform 170ms ease;
+    }
+
+    .mini-switch[aria-pressed="true"] .switch-track {
+      background: var(--primary);
+    }
+
+    .mini-switch[aria-pressed="true"] .switch-track::after {
+      transform: translateX(13px);
+    }
+
+    .hidden { display: none !important; }
+    /* Embedded mode inside Rumbo Exercise Cockpit (standalone untouched) */
+    html.is-embedded .topbar { display: none !important; }
+    html.is-embedded body { min-height: 100vh; justify-content: center; }
+    html.is-embedded .workspace { padding: 14px 24px 22px; margin: auto; }
+    html.is-embedded.focus-pure .workspace {
+      grid-template-columns: 1fr !important;
+      justify-items: center;
+      max-width: 540px;
+    }
+    html.is-embedded.focus-pure .panel { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-title">Rumbo</span>
+      <span class="brand-badge">Prototipo · Deportivo Digital</span>
+    </div>
+
+    <div class="topbar-controls">
+      <div class="shell-dots" role="group" aria-label="Color de carcasa">
+        <button type="button" class="shell-dot active" data-set-shell="obsidian" style="background:#26292e" title="Negro deportivo"></button>
+        <button type="button" class="shell-dot" data-set-shell="yellow" style="background:#f5c400" title="Amarillo clásico"></button>
+        <button type="button" class="shell-dot" data-set-shell="cobalt" style="background:#244da6" title="Azul entrenador"></button>
+        <button type="button" class="shell-dot" data-set-shell="crimson" style="background:#b82525" title="Rojo pista"></button>
+      </div>
+
+      <div class="pill-group" role="group" aria-label="Fondo de prueba">
+        <button type="button" class="pill-btn active" data-set-backdrop="cartografia">Cartografía</button>
+        <button type="button" class="pill-btn" data-set-backdrop="gym">Rutina Oscura</button>
+        <button type="button" class="pill-btn" data-set-backdrop="atelier">Atelier</button>
+      </div>
+
+      <button type="button" id="soundToggle" class="icon-toggle active" aria-pressed="true">
+        <svg id="soundIconOn" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="soundIconOff" class="hidden" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="22" y1="9" x2="16" y2="15"></line>
+          <line x1="16" y1="9" x2="22" y2="15"></line>
+        </svg>
+        <span>Sonido</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left: Interactive Physical Digital Stopwatch + Real Physics Lanyard ("Guato") -->
+    <section class="watch-column" aria-label="Cronómetro deportivo digital con cordón interactivo">
+      <div class="stage-wrap" id="stageWrap">
+        <svg
+          id="sportSvg"
+          class="sport-svg"
+          viewBox="0 0 440 560"
+          role="img"
+          aria-label="Cronómetro deportivo digital interactivo con cordón físico"
+        >
+          <defs>
+            <!-- Molded ABS polymer chassis gradient -->
+            <linearGradient id="shellGrad" x1="18%" y1="4%" x2="82%" y2="96%">
+              <stop offset="0%" stop-color="var(--shell-top)" />
+              <stop offset="48%" stop-color="var(--shell-mid)" />
+              <stop offset="100%" stop-color="var(--shell-bot)" />
+            </linearGradient>
+
+            <!-- Recessed dark faceplate -->
+            <radialGradient id="faceGrad" cx="46%" cy="34%" r="68%">
+              <stop offset="0%" stop-color="#31363f" />
+              <stop offset="68%" stop-color="var(--face-plate)" />
+              <stop offset="100%" stop-color="#111316" />
+            </radialGradient>
+
+            <!-- Tactile rubberized pusher gradient -->
+            <linearGradient id="pusherGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="var(--pusher-top)" />
+              <stop offset="100%" stop-color="var(--pusher-bot)" />
+            </linearGradient>
+
+            <!-- Authentic reflective greenish-grey TN-LCD screen -->
+            <linearGradient id="lcdNormal" x1="0%" y1="0%" x2="18%" y2="100%">
+              <stop offset="0%" stop-color="#c9d2be" />
+              <stop offset="48%" stop-color="#bcc6b0" />
+              <stop offset="100%" stop-color="#aeb8a1" />
+            </linearGradient>
+
+            <!-- Electroluminescent Indiglo LCD backlight -->
+            <linearGradient id="lcdBacklight" x1="0%" y1="0%" x2="18%" y2="100%">
+              <stop offset="0%" stop-color="#8ff3d7" />
+              <stop offset="50%" stop-color="#6ce2c5" />
+              <stop offset="100%" stop-color="#53cdb0" />
+            </linearGradient>
+
+            <!-- LCD glass diagonal reflection -->
+            <linearGradient id="lcdGlass" x1="0%" y1="0%" x2="70%" y2="85%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28" />
+              <stop offset="38%" stop-color="#ffffff" stop-opacity="0.06" />
+              <stop offset="42%" stop-color="#ffffff" stop-opacity="0" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.08" />
+            </linearGradient>
+
+            <!-- Subtle inset shadow for LCD screen -->
+            <filter id="lcdInset" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow dx="0" dy="2" stdDeviation="2.2" flood-color="#000000" flood-opacity="0.45" />
+            </filter>
+
+            <!-- Soft shadow for braided cord -->
+            <filter id="cordShadow" x="-25%" y="-25%" width="150%" height="150%">
+              <feDropShadow dx="3" dy="8" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.3" />
+            </filter>
+
+            <!-- Clasp metallic/matte polymer gradient -->
+            <linearGradient id="claspGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#3c4048" />
+              <stop offset="50%" stop-color="#22252b" />
+              <stop offset="100%" stop-color="#131518" />
+            </linearGradient>
+          </defs>
+
+          <!-- Finish alarm shockwaves -->
+          <circle id="shockRing1" class="shock-ring" cx="220" cy="218" r="165" fill="none" stroke="#dc2626" />
+          <circle id="shockRing2" class="shock-ring" cx="220" cy="218" r="165" fill="none" stroke="#f59e0b" />
+
+          <!-- ==================== INTERACTIVE PHYSICS LANYARD ("GUATO") ==================== -->
+          <g id="lanyardLayer" filter="url(#cordShadow)">
+            <!-- Invisible wide grab-zone hit target along the cord -->
+            <path id="cordHitPath" class="lanyard-hit" fill="none" stroke="transparent" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" />
+
+            <!-- Main braided nylon cord (3-layer realistic weave) -->
+            <path id="cordBase" fill="none" stroke="var(--cord-base)" stroke-width="11.5" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" />
+            <path id="cordWeaveA" fill="none" stroke="var(--cord-weave)" stroke-width="8.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.6 5.2" pointer-events="none" />
+            <path id="cordWeaveB" fill="none" stroke="#0c0d0f" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="2.2 5.6" stroke-dashoffset="3.2" pointer-events="none" />
+
+            <!-- Dangling knot tails off the bottom of the braid (like the XL-008 photo!) -->
+            <path id="cordTailA" fill="none" stroke="var(--cord-base)" stroke-width="7.5" stroke-linecap="round" pointer-events="none" />
+            <path id="cordTailAWeave" fill="none" stroke="var(--cord-weave)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 4.2" pointer-events="none" />
+            <path id="cordTailB" fill="none" stroke="var(--cord-base)" stroke-width="7.5" stroke-linecap="round" pointer-events="none" />
+            <path id="cordTailBWeave" fill="none" stroke="var(--cord-weave)" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 4.2" pointer-events="none" />
+
+            <!-- Sliding molded plastic clasp riding the lanyard -->
+            <g id="lanyardClasp" class="lanyard-hit" transform="translate(220, 442)">
+              <rect x="-24" y="-17" width="48" height="34" rx="7" fill="url(#claspGrad)" stroke="#0d0f12" stroke-width="1.3" />
+              <rect x="-21" y="-14" width="42" height="28" rx="5" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+              <!-- Subtle embossed emblem on clasp -->
+              <circle cx="0" cy="0" r="10.5" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.1" />
+              <path d="M -6 -2 Q -3 -5 0 -2 T 6 -2 M -6 3 Q -3 0 0 3 T 6 3" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- ==================== PHYSICAL STOPWATCH BODY ==================== -->
+          <g id="watchBody" class="watch-body">
+            <!-- Top Center Button: MODE -->
+            <g id="btnMode" class="phys-btn btn-mode" role="button" tabindex="0" aria-label="Cambiar modo (Cronómetro, Regresiva, Ejercicio)">
+              <rect x="200" y="34" width="40" height="22" rx="6" fill="url(#pusherGrad)" stroke="#111316" stroke-width="1.2" />
+              <line x1="208" y1="39" x2="232" y2="39" stroke="rgba(255,255,255,0.28)" stroke-width="1.5" stroke-linecap="round" />
+            </g>
+
+            <!-- Left Shoulder Angled Pusher: LAP / RESET -->
+            <g id="btnLeft" class="phys-btn btn-left" role="button" tabindex="0" aria-label="Botón izquierdo: vuelta o reiniciar">
+              <g transform="translate(108, 72) rotate(-38)">
+                <rect x="-28" y="-11" width="56" height="24" rx="7" fill="url(#pusherGrad)" stroke="#101215" stroke-width="1.3" />
+                <!-- Molded grip ridges -->
+                <line x1="-18" y1="-6" x2="-18" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="-9" y1="-6" x2="-9" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="0" y1="-6" x2="0" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="9" y1="-6" x2="9" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="18" y1="-6" x2="18" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Right Shoulder Angled Pusher: START / STOP -->
+            <g id="btnRight" class="phys-btn btn-right" role="button" tabindex="0" aria-label="Botón derecho: iniciar o pausar">
+              <g transform="translate(332, 72) rotate(38)">
+                <rect x="-28" y="-11" width="56" height="24" rx="7" fill="url(#pusherGrad)" stroke="#101215" stroke-width="1.3" />
+                <line x1="-18" y1="-6" x2="-18" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="-9" y1="-6" x2="-9" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="0" y1="-6" x2="0" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="9" y1="-6" x2="9" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+                <line x1="18" y1="-6" x2="18" y2="2" stroke="rgba(255,255,255,0.2)" stroke-width="1.6" stroke-linecap="round" />
+              </g>
+            </g>
+
+            <!-- Bottom Molded Lanyard Lug / Eyelet -->
+            <path
+              d="M 185 362 L 255 362 L 248 394 C 246 402, 238 406, 220 406 C 202 406, 194 402, 192 394 Z"
+              fill="url(#shellGrad)"
+              stroke="var(--shell-stroke)"
+              stroke-width="1.5"
+            />
+            <!-- Eyelet slot opening where the cord loops through -->
+            <rect x="200" y="384" width="40" height="11" rx="5.5" fill="#0d0f12" stroke="rgba(255,255,255,0.12)" stroke-width="0.9" />
+
+            <!-- Ergonomic Sport Stopwatch Pear-Shield Chassis -->
+            <path
+              d="M 220 48
+                 C 256 48, 280 54, 304 64
+                 C 334 76, 360 100, 372 134
+                 C 386 174, 384 226, 366 276
+                 C 350 322, 316 358, 274 374
+                 C 256 381, 240 384, 220 384
+                 C 200 384, 184 381, 166 374
+                 C 124 358, 90 322, 74 276
+                 C 56 226, 54 174, 68 134
+                 C 80 100, 106 76, 136 64
+                 C 160 54, 184 48, 220 48 Z"
+              fill="url(#shellGrad)"
+              stroke="var(--shell-stroke)"
+              stroke-width="2"
+            />
+
+            <!-- Molded side ergonomic rubber grip indentations -->
+            <path
+              d="M 76 168 C 68 202, 72 240, 86 274"
+              fill="none"
+              stroke="var(--shell-highlight)"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+            <path
+              d="M 364 168 C 372 202, 368 240, 354 274"
+              fill="none"
+              stroke="rgba(0,0,0,0.26)"
+              stroke-width="3.5"
+              stroke-linecap="round"
+            />
+
+            <!-- Top shoulder embossed bevel sheen -->
+            <path
+              d="M 132 69 C 164 56, 192 52, 220 52 C 248 52, 276 56, 308 69"
+              fill="none"
+              stroke="var(--shell-highlight)"
+              stroke-width="2.6"
+              stroke-linecap="round"
+            />
+
+            <!-- Outer Circular Bezel Well -->
+            <circle cx="220" cy="212" r="134" fill="var(--face-ring)" stroke="rgba(0,0,0,0.45)" stroke-width="2.5" />
+            <!-- Inner Circular Faceplate -->
+            <circle cx="220" cy="212" r="126" fill="url(#faceGrad)" stroke="rgba(255,255,255,0.09)" stroke-width="1" />
+
+            <!-- Fine 60-second bezel ticks (inspired by photo 2!) -->
+            <g id="bezelTicks"></g>
+
+            <!-- Iconic 3-color sporty top arc (blue / amber / red — XL-008 homage!) -->
+            <path d="M 118 190 A 104 104 0 0 1 176 118" fill="none" stroke="#3b82f6" stroke-width="5.5" stroke-linecap="round" opacity="0.88" />
+            <path d="M 186 114 A 104 104 0 0 1 254 114" fill="none" stroke="#eab308" stroke-width="5.5" stroke-linecap="round" opacity="0.9" />
+            <path d="M 264 118 A 104 104 0 0 1 322 190" fill="none" stroke="#ef4444" stroke-width="5.5" stroke-linecap="round" opacity="0.88" />
+
+            <!-- Dynamic LED progress track right around the inner bezel (shows 60s sweep / countdown!) -->
+            <circle
+              id="bezelProgressTrack"
+              cx="220"
+              cy="212"
+              r="114"
+              fill="none"
+              stroke="rgba(255,255,255,0.08)"
+              stroke-width="3.2"
+            />
+            <circle
+              id="bezelProgressArc"
+              cx="220"
+              cy="212"
+              r="114"
+              fill="none"
+              stroke="var(--face-accent)"
+              stroke-width="3.2"
+              stroke-linecap="round"
+              transform="rotate(-90 220 212)"
+            />
+
+            <!-- Printed Faceplate Legends -->
+            <g font-family="var(--font-print)" fill="#e8ecef" text-anchor="middle" pointer-events="none">
+              <text x="220" y="131" font-size="10" font-weight="600" letter-spacing="1.2" fill="var(--face-accent)">MODE</text>
+              <text x="155" y="148" font-size="9" font-weight="600" letter-spacing="0.6" transform="rotate(-34 155 148)">LAP / RESET</text>
+              <text x="285" y="148" font-size="9" font-weight="600" letter-spacing="0.6" transform="rotate(34 285 148)">START / STOP</text>
+
+              <!-- Brand signature above LCD -->
+              <text x="220" y="158" font-family="var(--font-brand)" font-size="14" font-weight="700" letter-spacing="0.8" fill="var(--face-accent)">Rumbo</text>
+              <text x="220" y="170" font-family="var(--font-mono)" font-size="7.2" letter-spacing="1.2" fill="rgba(255,255,255,0.52)">CHRONO 1/100 · PRO</text>
+
+              <!-- Bottom legends -->
+              <text x="220" y="286" font-size="9.5" font-weight="600" letter-spacing="1.5" fill="rgba(255,255,255,0.72)">WATER ◆ RESIST</text>
+              <text x="220" y="302" font-family="var(--font-mono)" font-size="8.5" font-weight="700" letter-spacing="1.4" fill="var(--face-accent)">RS-60</text>
+            </g>
+
+            <!-- Tactile Indiglo Light micro-button on lower faceplate (clickable!) -->
+            <g id="backlightBtn" class="phys-btn" role="button" tabindex="0" aria-label="Encender o apagar luz LCD">
+              <rect x="190" y="310" width="60" height="17" rx="8.5" fill="#14171b" stroke="rgba(255,255,255,0.16)" stroke-width="0.9" />
+              <text x="220" y="321.5" text-anchor="middle" font-family="var(--font-mono)" font-size="7.5" font-weight="700" letter-spacing="1" fill="rgba(255,255,255,0.68)">LUZ LCD</text>
+            </g>
+
+            <!-- ==================== RECESSED 7-SEGMENT LCD SCREEN ==================== -->
+            <!-- Outer bezel frame around LCD -->
+            <rect x="115" y="178" width="210" height="86" rx="11" fill="#0d0f12" stroke="rgba(255,255,255,0.12)" stroke-width="1" />
+            <!-- LCD glass plate -->
+            <rect id="lcdPlate" x="121" y="183" width="198" height="76" rx="7" fill="url(#lcdNormal)" filter="url(#lcdInset)" />
+
+            <!-- LCD Top Status Indicators (dark LCD ink) -->
+            <g font-family="var(--font-mono)" font-size="7.5" font-weight="700" fill="#1a2118" pointer-events="none">
+              <text id="lcdIndStopw" x="131" y="195" opacity="0.92">STOPW</text>
+              <text id="lcdIndTimer" x="167" y="195" opacity="0.16">TIMER</text>
+              <text id="lcdIndIntrv" x="203" y="195" opacity="0.16">INTRV</text>
+              <text id="lcdIndPhase" x="242" y="195" opacity="0.16">WORK</text>
+              <text id="lcdIndSound" x="309" y="195" text-anchor="end" opacity="0.88">♪</text>
+            </g>
+
+            <!-- Thin LCD divider hairline -->
+            <line x1="128" y1="199" x2="312" y2="199" stroke="#1a2118" stroke-width="0.6" opacity="0.22" />
+
+            <!-- Real Procedural Skewed 7-Segment SVG Digits: MM:SS cc -->
+            <g id="lcdDigitsLayer" transform="translate(128, 206)"></g>
+
+            <!-- LCD Bottom Micro Strip -->
+            <g font-family="var(--font-mono)" font-size="7.2" font-weight="700" fill="#1a2118" pointer-events="none">
+              <text id="lcdStateText" x="131" y="253" opacity="0.78">LISTO</text>
+              <text id="lcdExtraText" x="309" y="253" text-anchor="end" opacity="0.78">1/100S</text>
+            </g>
+
+            <!-- Glass diagonal sheen over LCD -->
+            <rect x="121" y="183" width="198" height="76" rx="7" fill="url(#lcdGlass)" pointer-events="none" />
+          </g>
+        </svg>
+      </div>
+
+      <p class="watch-hint">
+        Agarra y mueve el <strong>cordón de abajo</strong> con el mouse ·
+        Botones físicos arriba o <span class="kbd">Espacio</span> / <span class="kbd">L</span> / <span class="kbd">R</span> / <span class="kbd">B</span> luz
+      </p>
+    </section>
+
+    <!-- Right: Multi-mode Control Deck -->
+    <aside class="panel" aria-label="Controles del cronómetro deportivo">
+      <div class="mode-tabs" role="tablist" aria-label="Modo de tiempo">
+        <button type="button" class="mode-tab active" role="tab" aria-selected="true" data-mode="stopwatch">
+          Cronómetro
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="countdown">
+          Regresiva
+        </button>
+        <button type="button" class="mode-tab" role="tab" aria-selected="false" data-mode="interval">
+          Ejercicio
+        </button>
+      </div>
+
+      <div class="action-row">
+        <button type="button" id="primaryBtn" class="btn-primary">Iniciar</button>
+        <button type="button" id="secondaryBtn" class="btn-secondary">Reiniciar</button>
+      </div>
+
+      <!-- STOPWATCH -->
+      <div id="panelStopwatch" class="section-block">
+        <div class="section-label">
+          <span>Vueltas (Split)</span>
+          <span id="lapCountLabel">0 registros</span>
+        </div>
+        <div id="lapsList" class="laps-list">
+          <div class="empty-note">
+            Presiona el botón derecho (o <span class="kbd">Espacio</span>) para iniciar, y el izquierdo (o <span class="kbd">L</span>) para marcar vueltas.
+          </div>
+        </div>
+      </div>
+
+      <!-- COUNTDOWN -->
+      <div id="panelCountdown" class="section-block hidden">
+        <div class="section-label">
+          <span>Descansos y tiempos rápidos</span>
+        </div>
+        <div class="preset-grid" id="countdownPresets">
+          <button type="button" class="preset-chip" data-seconds="30">30 s</button>
+          <button type="button" class="preset-chip" data-seconds="45">45 s</button>
+          <button type="button" class="preset-chip active" data-seconds="60">60 s</button>
+          <button type="button" class="preset-chip" data-seconds="90">90 s</button>
+          <button type="button" class="preset-chip" data-seconds="120">2:00</button>
+          <button type="button" class="preset-chip" data-seconds="150">2:30</button>
+          <button type="button" class="preset-chip" data-seconds="180">3:00</button>
+        </div>
+
+        <div class="section-label" style="margin-top: 2px;">
+          <span>Ajuste manual</span>
+        </div>
+        <div class="stepper-grid">
+          <div class="field-box">
+            <label>Minutos</label>
+            <div class="stepper-controls">
+              <button type="button" data-step="cdMin" data-delta="-1" aria-label="Restar minuto">−</button>
+              <span id="cdMinVal" class="stepper-value">01</span>
+              <button type="button" data-step="cdMin" data-delta="1" aria-label="Sumar minuto">+</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label>Segundos</label>
+            <div class="stepper-controls">
+              <button type="button" data-step="cdSec" data-delta="-5" aria-label="Restar 5 segundos">−</button>
+              <span id="cdSecVal" class="stepper-value">00</span>
+              <button type="button" data-step="cdSec" data-delta="5" aria-label="Sumar 5 segundos">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERVAL / EXERCISE -->
+      <div id="panelInterval" class="section-block hidden">
+        <div class="section-label">
+          <span>Plantillas de ejercicio</span>
+        </div>
+        <div class="preset-grid" id="intervalPresets">
+          <button type="button" class="preset-chip active" data-work="45" data-rest="60" data-sets="3">
+            Plancha 45s / 60s ×3
+          </button>
+          <button type="button" class="preset-chip" data-work="40" data-rest="75" data-sets="3">
+            Maleta 40s / 75s ×3
+          </button>
+          <button type="button" class="preset-chip" data-work="20" data-rest="10" data-sets="8">
+            Tabata 20s / 10s ×8
+          </button>
+          <button type="button" class="preset-chip" data-work="30" data-rest="30" data-sets="5">
+            30s / 30s ×5
+          </button>
+        </div>
+
+        <div class="stepper-grid triple" style="margin-top: 2px;">
+          <div class="field-box">
+            <label>Trabajo</label>
+            <div class="stepper-controls">
+              <button type="button" data-step="ivWork" data-delta="-5" aria-label="Restar trabajo">−</button>
+              <span id="ivWorkVal" class="stepper-value">45s</span>
+              <button type="button" data-step="ivWork" data-delta="5" aria-label="Sumar trabajo">+</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label>Descanso</label>
+            <div class="stepper-controls">
+              <button type="button" data-step="ivRest" data-delta="-5" aria-label="Restar descanso">−</button>
+              <span id="ivRestVal" class="stepper-value">60s</span>
+              <button type="button" data-step="ivRest" data-delta="5" aria-label="Sumar descanso">+</button>
+            </div>
+          </div>
+          <div class="field-box">
+            <label>Series</label>
+            <div class="stepper-controls">
+              <button type="button" data-step="ivSets" data-delta="-1" aria-label="Restar serie">−</button>
+              <span id="ivSetsVal" class="stepper-value">3</span>
+              <button type="button" data-step="ivSets" data-delta="1" aria-label="Sumar serie">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sound personalization -->
+      <div class="sound-card">
+        <div class="sound-row">
+          <div class="sound-row-header">
+            <label for="tickSoundSelect">Sonido por segundo</label>
+            <span id="tickFileTag" class="sound-file-tag"></span>
+          </div>
+          <div class="sound-control-line">
+            <select id="tickSoundSelect" class="sound-select">
+              <option value="none">Silencio</option>
+              <option value="beep" selected>Bip digital deportivo</option>
+              <option value="mechanical">Mecánico clásico (1/s)</option>
+              <option value="wood">Metrónomo madera</option>
+              <option value="custom" disabled>Archivo propio…</option>
+            </select>
+            <button type="button" id="previewTickBtn" class="mini-icon-btn" title="Probar sonido por segundo" aria-label="Probar sonido por segundo">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </button>
+            <button type="button" id="uploadTickBtn" class="mini-icon-btn" title="Subir tu propio audio (.mp3, .wav, .ogg)">
+              Subir
+            </button>
+            <input type="file" id="tickFileInput" class="hidden" accept="audio/*" />
+          </div>
+        </div>
+
+        <div class="sound-row">
+          <div class="sound-row-header">
+            <label for="alarmSoundSelect">Al terminar (zumbido / chicharra)</label>
+            <span id="alarmFileTag" class="sound-file-tag"></span>
+          </div>
+          <div class="sound-control-line">
+            <select id="alarmSoundSelect" class="sound-select">
+              <option value="buzzer" selected>Chicharra gym (zumbido)</option>
+              <option value="triple_beep">Triple bip deportivo</option>
+              <option value="boxing_bell">Campana de boxeo</option>
+              <option value="alarm_bell">Despertador metálico</option>
+              <option value="vintage_chime">Timbre suave</option>
+              <option value="custom" disabled>Archivo propio…</option>
+            </select>
+            <button type="button" id="previewAlarmBtn" class="mini-icon-btn" title="Probar zumbido y agitación" aria-label="Probar zumbido y agitación">
+              <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
+            </button>
+            <button type="button" id="uploadAlarmBtn" class="mini-icon-btn" title="Subir tu propio audio (.mp3, .wav, .ogg)">
+              Subir
+            </button>
+            <input type="file" id="alarmFileInput" class="hidden" accept="audio/*" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mech-footer">
+        <button type="button" id="backlightSwitch" class="mini-switch" aria-pressed="false">
+          <span class="switch-track"></span>
+          <span>Luz LCD retro</span>
+        </button>
+
+        <button type="button" id="shakeToggle" class="mini-switch" aria-pressed="true">
+          <span class="switch-track"></span>
+          <span>Agitar al terminar</span>
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    /* =========================================================================
+     * 1. SOUND ENGINE (Web Audio API + custom uploads, shared localStorage)
+     * ========================================================================= */
+    const AUDIO_STORAGE_KEY = 'rumbo:prototype:classic-timer-audio:v1';
+
+    class SportSoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+        this.tickPreset = 'beep';
+        this.alarmPreset = 'buzzer';
+        this.customTick = null;
+        this.customAlarm = null;
+        this.activeAlarmAudio = null;
+        this.loadSaved();
+      }
+
+      loadSaved() {
+        try {
+          const raw = window.localStorage.getItem(AUDIO_STORAGE_KEY);
+          if (!raw) return;
+          const saved = JSON.parse(raw);
+          if (saved.tickPreset && ['none', 'beep', 'mechanical', 'wood', 'custom'].includes(saved.tickPreset)) {
+            this.tickPreset = saved.tickPreset;
+          }
+          if (saved.alarmPreset) this.alarmPreset = saved.alarmPreset;
+          if (saved.customTick?.dataUrl) {
+            this.customTick = {
+              name: saved.customTick.name || 'audio-segundo',
+              dataUrl: saved.customTick.dataUrl,
+              audioEl: new Audio(saved.customTick.dataUrl),
+            };
+          }
+          if (saved.customAlarm?.dataUrl) {
+            this.customAlarm = {
+              name: saved.customAlarm.name || 'audio-alarma',
+              dataUrl: saved.customAlarm.dataUrl,
+              audioEl: new Audio(saved.customAlarm.dataUrl),
+            };
+          }
+          if (this.tickPreset === 'custom' && !this.customTick) this.tickPreset = 'beep';
+          if (this.alarmPreset === 'custom' && !this.customAlarm) this.alarmPreset = 'buzzer';
+        } catch {
+          // Ignore storage error
+        }
+      }
+
+      persist() {
+        try {
+          const payload = {
+            tickPreset: this.tickPreset,
+            alarmPreset: this.alarmPreset,
+            customTick:
+              this.customTick && this.customTick.dataUrl.length < 1_800_000
+                ? { name: this.customTick.name, dataUrl: this.customTick.dataUrl }
+                : null,
+            customAlarm:
+              this.customAlarm && this.customAlarm.dataUrl.length < 1_800_000
+                ? { name: this.customAlarm.name, dataUrl: this.customAlarm.dataUrl }
+                : null,
+          };
+          window.localStorage.setItem(AUDIO_STORAGE_KEY, JSON.stringify(payload));
+        } catch {
+          // Ignore quota
+        }
+      }
+
+      setCustomAudio(slot, fileName, dataUrl) {
+        const entry = { name: fileName, dataUrl, audioEl: new Audio(dataUrl) };
+        if (slot === 'tick') {
+          this.customTick = entry;
+          this.tickPreset = 'custom';
+        } else {
+          this.customAlarm = entry;
+          this.alarmPreset = 'custom';
+        }
+        this.persist();
+      }
+
+      stopAlarm() {
+        if (this.activeAlarmAudio) {
+          this.activeAlarmAudio.pause();
+          this.activeAlarmAudio.currentTime = 0;
+          this.activeAlarmAudio = null;
+        }
+      }
+
+      ensureContext() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') void this.ctx.resume();
+        return this.ctx;
+      }
+
+      /** Authentic digital stopwatch crisp piezo button beep */
+      playButtonBeep(freq = 2400) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.065, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.042);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.046);
+      }
+
+      playTick() {
+        if (!this.enabled || this.tickPreset === 'none') return;
+        if (this.tickPreset === 'custom' && this.customTick) {
+          const clone = this.customTick.audioEl.cloneNode(true);
+          clone.volume = 0.72;
+          void clone.play().catch(() => {});
+          return;
+        }
+
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (this.tickPreset === 'wood') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(860, now);
+          osc.frequency.exponentialRampToValueAtTime(320, now + 0.032);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.038);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.04);
+          return;
+        }
+
+        if (this.tickPreset === 'mechanical') {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(2350, now);
+          osc.frequency.exponentialRampToValueAtTime(580, now + 0.011);
+          gain.gain.setValueAtTime(0.085, now);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.014);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.016);
+          return;
+        }
+
+        // Authentic Casio-style subtle piezo second tick
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(1950, now);
+        gain.gain.setValueAtTime(0.032, now);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.024);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.026);
+      }
+
+      playCountdownBeep() {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(2048, now);
+        gain.gain.setValueAtTime(0.075, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.075);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.08);
+      }
+
+      playPhaseSwitch(nextPhase) {
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const freqs = nextPhase === 'work' ? [1568, 2093] : [1318, 988];
+        freqs.forEach((freq, idx) => {
+          const t = now + idx * 0.1;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'square';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.08, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.15);
+        });
+      }
+
+      playFinishAlarm() {
+        if (!this.enabled) return;
+        this.stopAlarm();
+
+        if (this.alarmPreset === 'custom' && this.customAlarm) {
+          const el = this.customAlarm.audioEl;
+          el.currentTime = 0;
+          el.volume = 0.9;
+          this.activeAlarmAudio = el;
+          void el.play().catch(() => {});
+          return;
+        }
+
+        const ctx = this.ensureContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        if (this.alarmPreset === 'buzzer') {
+          [0, 0.72].forEach((offset, idx) => {
+            const dur = idx === 1 ? 0.72 : 0.48;
+            const t = now + offset;
+            const filter = ctx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(920, t);
+            filter.Q.setValueAtTime(1.5, t);
+
+            const master = ctx.createGain();
+            master.gain.setValueAtTime(0.001, t);
+            master.gain.linearRampToValueAtTime(0.28, t + 0.02);
+            master.gain.setValueAtTime(0.26, t + dur - 0.06);
+            master.gain.exponentialRampToValueAtTime(0.001, t + dur);
+
+            filter.connect(master);
+            master.connect(ctx.destination);
+
+            [148, 222, 296].forEach((freq, oscIdx) => {
+              const osc = ctx.createOscillator();
+              osc.type = oscIdx === 0 ? 'sawtooth' : 'square';
+              osc.frequency.setValueAtTime(freq, t);
+              const g = ctx.createGain();
+              g.gain.setValueAtTime(oscIdx === 0 ? 0.55 : 0.24, t);
+              osc.connect(g);
+              g.connect(filter);
+              osc.start(t);
+              osc.stop(t + dur + 0.02);
+            });
+          });
+          return;
+        }
+
+        if (this.alarmPreset === 'alarm_bell') {
+          [0, 0.85].forEach((burstStart) => {
+            for (let hit = 0; hit < 10; hit++) {
+              const t = now + burstStart + hit * 0.055;
+              [1520, 2960, 4280].forEach((freq, pIdx) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, t);
+                gain.gain.setValueAtTime(pIdx === 0 ? 0.13 : 0.065, t);
+                gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.08);
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.start(t);
+                osc.stop(t + 0.085);
+              });
+            }
+          });
+          return;
+        }
+
+        if (this.alarmPreset === 'boxing_bell') {
+          [0, 0.34, 0.68].forEach((offset) => {
+            const t = now + offset;
+            [790, 1575, 2240, 3190].forEach((freq, i) => {
+              const osc = ctx.createOscillator();
+              const gain = ctx.createGain();
+              osc.type = i === 0 ? 'triangle' : 'sine';
+              osc.frequency.setValueAtTime(freq, t);
+              gain.gain.setValueAtTime(0.22 / (i + 1), t);
+              gain.gain.exponentialRampToValueAtTime(0.0006, t + 1.05);
+              osc.connect(gain);
+              gain.connect(ctx.destination);
+              osc.start(t);
+              osc.stop(t + 1.1);
+            });
+          });
+          return;
+        }
+
+        if (this.alarmPreset === 'triple_beep') {
+          [
+            { offset: 0, dur: 0.1 },
+            { offset: 0.16, dur: 0.1 },
+            { offset: 0.32, dur: 0.42 },
+            { offset: 0.92, dur: 0.1 },
+            { offset: 1.08, dur: 0.1 },
+            { offset: 1.24, dur: 0.42 },
+          ].forEach(({ offset, dur }) => {
+            const t = now + offset;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(2048, t);
+            gain.gain.setValueAtTime(0.11, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.01);
+          });
+          return;
+        }
+
+        [1046.5, 1318.5, 1567.98].forEach((freq, i) => {
+          const t = now + i * 0.13;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.2, t);
+          gain.gain.exponentialRampToValueAtTime(0.0008, t + 0.65);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(t);
+          osc.stop(t + 0.68);
+        });
+      }
+    }
+
+    /* =========================================================================
+     * 2. REAL SVG 7-SEGMENT LCD RENDERER (with ghost segments!)
+     * ========================================================================= */
+    const DIGIT_SEGMENTS = {
+      0: [1, 1, 1, 1, 1, 1, 0],
+      1: [0, 1, 1, 0, 0, 0, 0],
+      2: [1, 1, 0, 1, 1, 0, 1],
+      3: [1, 1, 1, 1, 0, 0, 1],
+      4: [0, 1, 1, 0, 0, 1, 1],
+      5: [1, 0, 1, 1, 0, 1, 1],
+      6: [1, 0, 1, 1, 1, 1, 1],
+      7: [1, 1, 1, 0, 0, 0, 0],
+      8: [1, 1, 1, 1, 1, 1, 1],
+      9: [1, 1, 1, 1, 0, 1, 1],
+    };
+
+    // Crisp chamfered hexagonal 7-segment polygon coordinates (24 x 40 unit box)
+    const SEG_POLYS = [
+      '4,2 20,2 17,6 7,6',          // a (top)
+      '21,3 23,5 21,18 19,19 17,17 18,7',  // b (top-right)
+      '19,21 21,22 19,35 17,37 15,33 17,23', // c (bottom-right)
+      '4,38 16,38 14,34 6,34',      // d (bottom)
+      '3,21 5,23 4,33 1,36 0,34 1,22', // e (bottom-left)
+      '5,3 7,7 6,17 3,19 1,18 3,5', // f (top-left)
+      '4,20 7,17.8 16,17.8 18.5,20 15.8,22.2 6.8,22.2', // g (middle)
+    ];
+
+    const lcdDigitGroups = [];
+    let lcdColonTop = null;
+    let lcdColonBot = null;
+
+    function buildFaceplateAndLCD() {
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+      const el = (tag, attrs = {}) => {
+        const node = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+        return node;
+      };
+
+      // Bezel 60-second printed sports ticks
+      const bezelTicks = document.getElementById('bezelTicks');
+      const cx = 220;
+      const cy = 212;
+      for (let i = 0; i < 60; i++) {
+        const deg = i * 6;
+        const rad = ((deg - 90) * Math.PI) / 180;
+        const isFive = i % 5 === 0;
+        const r1 = 124;
+        const r2 = isFive ? 117.5 : 120.2;
+        bezelTicks.appendChild(el('line', {
+          x1: (cx + r1 * Math.cos(rad)).toFixed(2),
+          y1: (cy + r1 * Math.sin(rad)).toFixed(2),
+          x2: (cx + r2 * Math.cos(rad)).toFixed(2),
+          y2: (cy + r2 * Math.sin(rad)).toFixed(2),
+          stroke: isFive ? 'rgba(255,255,255,0.48)' : 'rgba(255,255,255,0.2)',
+          'stroke-width': isFive ? '1.6' : '0.9',
+          'stroke-linecap': 'round',
+        }));
+      }
+
+      // Initialize bezel progress arc
+      const progressArc = document.getElementById('bezelProgressArc');
+      const circum = 2 * Math.PI * 114;
+      progressArc.setAttribute('stroke-dasharray', circum.toFixed(2));
+      progressArc.setAttribute('stroke-dashoffset', circum.toFixed(2));
+
+      // Build 6 skewed 7-segment digits: M1 M2 : S1 S2  c1 c2
+      const container = document.getElementById('lcdDigitsLayer');
+      const slots = [
+        { x: 4,   y: 0, scale: 0.96 }, // M1
+        { x: 31,  y: 0, scale: 0.96 }, // M2
+        { x: 69,  y: 0, scale: 0.96 }, // S1
+        { x: 96,  y: 0, scale: 0.96 }, // S2
+        { x: 132, y: 12, scale: 0.66 }, // c1
+        { x: 151, y: 12, scale: 0.66 }, // c2
+      ];
+
+      slots.forEach((slot) => {
+        const g = el('g', {
+          transform: `translate(${slot.x}, ${slot.y}) scale(${slot.scale}) skewX(-5)`,
+        });
+        const segNodes = SEG_POLYS.map((pts) => {
+          const poly = el('polygon', {
+            points: pts,
+            fill: '#182016',
+            opacity: '0.1',
+          });
+          g.appendChild(poly);
+          return poly;
+        });
+        container.appendChild(g);
+        lcdDigitGroups.push(segNodes);
+      });
+
+      // Colon dots between MM and SS
+      lcdColonTop = el('rect', { x: 59.5, y: 11, width: 4.5, height: 4.5, rx: 1, fill: '#182016', opacity: '0.92' });
+      lcdColonBot = el('rect', { x: 59.5, y: 24, width: 4.5, height: 4.5, rx: 1, fill: '#182016', opacity: '0.92' });
+      container.appendChild(lcdColonTop);
+      container.appendChild(lcdColonBot);
+    }
+
+    function setLcdDigits(m1, m2, s1, s2, c1, c2, colonVisible = true) {
+      const vals = [m1, m2, s1, s2, c1, c2];
+      vals.forEach((digit, idx) => {
+        const pattern = DIGIT_SEGMENTS[digit] || DIGIT_SEGMENTS[0];
+        const segs = lcdDigitGroups[idx];
+        for (let s = 0; s < 7; s++) {
+          segs[s].setAttribute('opacity', pattern[s] ? '0.93' : '0.10');
+        }
+      });
+      const colonOp = colonVisible ? '0.92' : '0.16';
+      lcdColonTop.setAttribute('opacity', colonOp);
+      lcdColonBot.setAttribute('opacity', colonOp);
+    }
+
+    /* =========================================================================
+     * 3. REAL-TIME VERLET ROPE PHYSICS FOR THE LANYARD ("GUATO")
+     *    Draggable with mouse/touch + reacts to hover brush & alarm shaking!
+     * ========================================================================= */
+    class LanyardPhysics {
+      constructor(svgEl) {
+        this.svg = svgEl;
+        this.numPoints = 19; // Loop from left eyelet -> bottom loop -> right eyelet
+        this.segLen = 18.5;
+        this.gravity = 0.62;
+        this.damping = 0.986;
+
+        // Anchor points at bottom eyelet of watch (shifted dynamically during alarm shake!)
+        this.anchorOffset = { x: 0, y: 0 };
+        this.baseLeft = { x: 205, y: 392 };
+        this.baseRight = { x: 235, y: 392 };
+
+        // Main loop points
+        this.pts = [];
+        for (let i = 0; i < this.numPoints; i++) {
+          const t = i / (this.numPoints - 1);
+          const angle = Math.PI * t;
+          // Initial organic hanging drape slightly curved left like the photo
+          const x = 220 - Math.cos(angle) * 28 - Math.sin(angle) * 32;
+          const y = 392 + Math.sin(angle) * 124;
+          this.pts.push({ x, y, ox: x, oy: y });
+        }
+
+        // Two short braided tail strands hanging off the left/bottom bend of the loop
+        this.tailA = this.makeChain(this.pts[6].x, this.pts[6].y, 6, 11);
+        this.tailB = this.makeChain(this.pts[6].x, this.pts[6].y, 5, 10.5);
+
+        this.grabbed = null; // { list, index }
+        this.pointerSvg = { x: 220, y: 460 };
+        this.prevPointerSvg = { x: 220, y: 460 };
+
+        this.dom = {
+          hit: document.getElementById('cordHitPath'),
+          base: document.getElementById('cordBase'),
+          weaveA: document.getElementById('cordWeaveA'),
+          weaveB: document.getElementById('cordWeaveB'),
+          tailA: document.getElementById('cordTailA'),
+          tailAWeave: document.getElementById('cordTailAWeave'),
+          tailB: document.getElementById('cordTailB'),
+          tailBWeave: document.getElementById('cordTailBWeave'),
+          clasp: document.getElementById('lanyardClasp'),
+        };
+
+        this.bindPointerEvents();
+      }
+
+      makeChain(sx, sy, count, len) {
+        const arr = [];
+        for (let i = 0; i < count; i++) {
+          arr.push({ x: sx - i * 4, y: sy + i * len, ox: sx - i * 4, oy: sy + i * len });
+        }
+        return arr;
+      }
+
+      clientToSvg(clientX, clientY) {
+        const pt = this.svg.createSVGPoint();
+        pt.x = clientX;
+        pt.y = clientY;
+        const ctm = this.svg.getScreenCTM();
+        if (!ctm) return { x: 220, y: 450 };
+        const res = pt.matrixTransform(ctm.inverse());
+        return { x: res.x, y: res.y };
+      }
+
+      findClosestNode(x, y, maxDist = 42) {
+        let best = null;
+        let bestD = maxDist;
+        for (let i = 1; i < this.pts.length - 1; i++) {
+          const d = Math.hypot(this.pts[i].x - x, this.pts[i].y - y);
+          if (d < bestD) {
+            bestD = d;
+            best = { list: this.pts, index: i };
+          }
+        }
+        for (let i = 1; i < this.tailA.length; i++) {
+          const d = Math.hypot(this.tailA[i].x - x, this.tailA[i].y - y);
+          if (d < bestD) {
+            bestD = d;
+            best = { list: this.tailA, index: i };
+          }
+        }
+        return best;
+      }
+
+      bindPointerEvents() {
+        const startGrab = (e) => {
+          const pos = this.clientToSvg(e.clientX, e.clientY);
+          const hit = this.findClosestNode(pos.x, pos.y, 48);
+          if (!hit) return;
+          e.preventDefault();
+          this.grabbed = hit;
+          this.pointerSvg = pos;
+          this.dom.hit.classList.add('grabbing');
+          this.dom.clasp.classList.add('grabbing');
+        };
+
+        this.dom.hit.addEventListener('pointerdown', startGrab);
+        this.dom.clasp.addEventListener('pointerdown', startGrab);
+
+        window.addEventListener('pointermove', (e) => {
+          const pos = this.clientToSvg(e.clientX, e.clientY);
+          const vx = pos.x - this.prevPointerSvg.x;
+          const vy = pos.y - this.prevPointerSvg.y;
+          this.prevPointerSvg = pos;
+          this.pointerSvg = pos;
+
+          if (this.grabbed) return;
+
+          // Subtle brush/nudge when moving cursor quickly across the lanyard!
+          const speed = Math.hypot(vx, vy);
+          if (speed > 1.5 && pos.y > 380) {
+            for (let i = 2; i < this.pts.length - 2; i++) {
+              const p = this.pts[i];
+              const d = Math.hypot(p.x - pos.x, p.y - pos.y);
+              if (d < 34) {
+                const factor = (1 - d / 34) * 0.22;
+                p.ox -= Math.max(-9, Math.min(9, vx * factor));
+                p.oy -= Math.max(-9, Math.min(9, vy * factor));
+              }
+            }
+          }
+        });
+
+        const releaseGrab = () => {
+          if (!this.grabbed) return;
+          this.grabbed = null;
+          this.dom.hit.classList.remove('grabbing');
+          this.dom.clasp.classList.remove('grabbing');
+        };
+
+        window.addEventListener('pointerup', releaseGrab);
+        window.addEventListener('pointercancel', releaseGrab);
+      }
+
+      /** Inject physical impulse when the stopwatch buzzes/shakes! */
+      kick(impulseX, impulseY = 0) {
+        for (let i = 2; i < this.pts.length - 2; i++) {
+          const weight = Math.sin((i / (this.pts.length - 1)) * Math.PI);
+          this.pts[i].ox -= impulseX * weight * (0.6 + Math.random() * 0.5);
+          this.pts[i].oy -= impulseY * weight;
+        }
+      }
+
+      step() {
+        const leftAnchorX = this.baseLeft.x + this.anchorOffset.x;
+        const leftAnchorY = this.baseLeft.y + this.anchorOffset.y;
+        const rightAnchorX = this.baseRight.x + this.anchorOffset.x;
+        const rightAnchorY = this.baseRight.y + this.anchorOffset.y;
+
+        // 1. Integrate main loop Verlet motion
+        for (let i = 1; i < this.pts.length - 1; i++) {
+          const p = this.pts[i];
+          const vx = (p.x - p.ox) * this.damping;
+          const vy = (p.y - p.oy) * this.damping;
+          p.ox = p.x;
+          p.oy = p.y;
+          p.x += vx;
+          p.y += vy + this.gravity;
+        }
+
+        // Integrate dangling tails
+        [this.tailA, this.tailB].forEach((chain) => {
+          for (let i = 1; i < chain.length; i++) {
+            const p = chain[i];
+            const vx = (p.x - p.ox) * 0.978;
+            const vy = (p.y - p.oy) * 0.978;
+            p.ox = p.x;
+            p.oy = p.y;
+            p.x += vx;
+            p.y += vy + this.gravity * 0.72;
+          }
+        });
+
+        // 2. Constraint relaxation passes
+        for (let iter = 0; iter < 8; iter++) {
+          // Pin both loop ends to the stopwatch lug
+          this.pts[0].x = leftAnchorX;
+          this.pts[0].y = leftAnchorY;
+          this.pts[this.pts.length - 1].x = rightAnchorX;
+          this.pts[this.pts.length - 1].y = rightAnchorY;
+
+          // Pull grabbed node smoothly to cursor
+          if (this.grabbed) {
+            const gp = this.grabbed.list[this.grabbed.index];
+            gp.x = this.pointerSvg.x;
+            gp.y = Math.max(360, Math.min(552, this.pointerSvg.y));
+          }
+
+          // Distance constraints along main loop
+          for (let i = 0; i < this.pts.length - 1; i++) {
+            const a = this.pts[i];
+            const b = this.pts[i + 1];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy) || 0.001;
+            const diff = (dist - this.segLen) / dist;
+
+            const aPinned = i === 0 || (this.grabbed && this.grabbed.list === this.pts && this.grabbed.index === i);
+            const bPinned = i + 1 === this.pts.length - 1 || (this.grabbed && this.grabbed.list === this.pts && this.grabbed.index === i + 1);
+
+            if (!aPinned && !bPinned) {
+              a.x += dx * diff * 0.5;
+              a.y += dy * diff * 0.5;
+              b.x -= dx * diff * 0.5;
+              b.y -= dy * diff * 0.5;
+            } else if (!aPinned) {
+              a.x += dx * diff;
+              a.y += dy * diff;
+            } else if (!bPinned) {
+              b.x -= dx * diff;
+              b.y -= dy * diff;
+            }
+          }
+
+          // Clasp pinch constraint: softly holds pts[2] and pts[numPoints-3] near each other (sliding clasp!)
+          const cLeft = this.pts[2];
+          const cRight = this.pts[this.pts.length - 3];
+          const cdx = cRight.x - cLeft.x;
+          const cdy = cRight.y - cLeft.y;
+          const cdist = Math.hypot(cdx, cdy) || 0.001;
+          const targetClaspWidth = 18;
+          if (cdist > targetClaspWidth) {
+            const cdiff = ((cdist - targetClaspWidth) / cdist) * 0.42;
+            cLeft.x += cdx * cdiff;
+            cLeft.y += cdy * cdiff;
+            cRight.x -= cdx * cdiff;
+            cRight.y -= cdy * cdiff;
+          }
+
+          // Keep cord below the bottom of the watch chassis & inside stage bounds
+          for (let i = 1; i < this.pts.length - 1; i++) {
+            const p = this.pts[i];
+            if (p.y > 548) p.y = 548;
+            if (p.x < 16) p.x = 16;
+            if (p.x > 424) p.x = 424;
+          }
+
+          // Pin tails to left-bottom knot point (pts[6])
+          const knot = this.pts[6];
+          this.solveTail(this.tailA, knot.x, knot.y, 11);
+          this.solveTail(this.tailB, knot.x + 3, knot.y - 2, 10);
+        }
+
+        this.render();
+      }
+
+      solveTail(chain, rootX, rootY, segLen) {
+        chain[0].x = rootX;
+        chain[0].y = rootY;
+        for (let i = 0; i < chain.length - 1; i++) {
+          const a = chain[i];
+          const b = chain[i + 1];
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 0.001;
+          const diff = (dist - segLen) / dist;
+          const aPinned = i === 0;
+          const bPinned = this.grabbed && this.grabbed.list === chain && this.grabbed.index === i + 1;
+          if (!aPinned && !bPinned) {
+            a.x += dx * diff * 0.5;
+            a.y += dy * diff * 0.5;
+            b.x -= dx * diff * 0.5;
+            b.y -= dy * diff * 0.5;
+          } else if (!bPinned) {
+            b.x -= dx * diff;
+            b.y -= dy * diff;
+          }
+          if (b.y > 550) b.y = 550;
+        }
+      }
+
+      buildSmoothPath(points) {
+        if (points.length < 2) return '';
+        let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+        for (let i = 1; i < points.length - 1; i++) {
+          const xc = (points[i].x + points[i + 1].x) * 0.5;
+          const yc = (points[i].y + points[i + 1].y) * 0.5;
+          d += ` Q ${points[i].x.toFixed(1)} ${points[i].y.toFixed(1)}, ${xc.toFixed(1)} ${yc.toFixed(1)}`;
+        }
+        const last = points[points.length - 1];
+        d += ` L ${last.x.toFixed(1)} ${last.y.toFixed(1)}`;
+        return d;
+      }
+
+      render() {
+        const dLoop = this.buildSmoothPath(this.pts);
+        this.dom.hit.setAttribute('d', dLoop);
+        this.dom.base.setAttribute('d', dLoop);
+        this.dom.weaveA.setAttribute('d', dLoop);
+        this.dom.weaveB.setAttribute('d', dLoop);
+
+        const dA = this.buildSmoothPath(this.tailA);
+        this.dom.tailA.setAttribute('d', dA);
+        this.dom.tailAWeave.setAttribute('d', dA);
+
+        const dB = this.buildSmoothPath(this.tailB);
+        this.dom.tailB.setAttribute('d', dB);
+        this.dom.tailBWeave.setAttribute('d', dB);
+
+        // Position & orient sliding clasp between pts[2] and pts[numPoints-3]
+        const cLeft = this.pts[2];
+        const cRight = this.pts[this.pts.length - 3];
+        const cx = (cLeft.x + cRight.x) * 0.5;
+        const cy = (cLeft.y + cRight.y) * 0.5;
+        const angle = (Math.atan2(cRight.y - cLeft.y, cRight.x - cLeft.x) * 180) / Math.PI;
+        this.dom.clasp.setAttribute('transform', `translate(${cx.toFixed(1)}, ${cy.toFixed(1)}) rotate(${angle.toFixed(1)})`);
+      }
+    }
+
+    /* =========================================================================
+     * 4. MULTI-MODE TIMESTAMP TIMER ENGINE + ALARM SHAKE COUPLED TO LANYARD
+     * ========================================================================= */
+    const sound = new SportSoundEngine();
+    const BEZEL_CIRCUMFERENCE = 2 * Math.PI * 114;
+
+    const state = {
+      mode: 'stopwatch',
+      status: 'idle',
+      startedAt: 0,
+      accumulatedMs: 0,
+      laps: [],
+
+      countdownDurationMs: 60_000,
+      intervalWorkMs: 45_000,
+      intervalRestMs: 60_000,
+      intervalTotalSets: 3,
+      intervalCurrentSet: 1,
+      intervalPhase: 'work',
+
+      backlightOn: false,
+      shakeOnFinish: true,
+      shakeUntil: 0,
+      lastWholeSecond: -1,
+      lastTickSecond: -1,
+    };
+
+    function getCurrentElapsedMs(now = Date.now()) {
+      return state.status === 'running' ? state.accumulatedMs + (now - state.startedAt) : state.accumulatedMs;
+    }
+
+    function getCurrentPhaseDurationMs() {
+      if (state.mode === 'countdown') return state.countdownDurationMs;
+      if (state.mode === 'interval') {
+        return state.intervalPhase === 'work' ? state.intervalWorkMs : state.intervalRestMs;
+      }
+      return 60_000;
+    }
+
+    function getDisplayMs(now = Date.now()) {
+      const elapsed = getCurrentElapsedMs(now);
+      if (state.mode === 'stopwatch') return elapsed;
+      return Math.max(0, getCurrentPhaseDurationMs() - elapsed);
+    }
+
+    function formatTimeParts(ms) {
+      const safe = Math.max(0, Math.floor(ms));
+      const totalSeconds = Math.floor(safe / 1000);
+      const mins = Math.floor(totalSeconds / 60);
+      const secs = totalSeconds % 60;
+      const centis = Math.floor((safe % 1000) / 10);
+      return {
+        mins,
+        secs,
+        centis,
+        main: `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`,
+        centisStr: `.${String(centis).padStart(2, '0')}`,
+      };
+    }
+
+    const dom = {
+      sportSvg: document.getElementById('sportSvg'),
+      watchBody: document.getElementById('watchBody'),
+      btnLeft: document.getElementById('btnLeft'),
+      btnRight: document.getElementById('btnRight'),
+      btnMode: document.getElementById('btnMode'),
+      backlightBtn: document.getElementById('backlightBtn'),
+      lcdPlate: document.getElementById('lcdPlate'),
+
+      lcdIndStopw: document.getElementById('lcdIndStopw'),
+      lcdIndTimer: document.getElementById('lcdIndTimer'),
+      lcdIndIntrv: document.getElementById('lcdIndIntrv'),
+      lcdIndPhase: document.getElementById('lcdIndPhase'),
+      lcdIndSound: document.getElementById('lcdIndSound'),
+      lcdStateText: document.getElementById('lcdStateText'),
+      lcdExtraText: document.getElementById('lcdExtraText'),
+      bezelProgressArc: document.getElementById('bezelProgressArc'),
+      shockRing1: document.getElementById('shockRing1'),
+      shockRing2: document.getElementById('shockRing2'),
+
+      primaryBtn: document.getElementById('primaryBtn'),
+      secondaryBtn: document.getElementById('secondaryBtn'),
+
+      panelStopwatch: document.getElementById('panelStopwatch'),
+      panelCountdown: document.getElementById('panelCountdown'),
+      panelInterval: document.getElementById('panelInterval'),
+      lapsList: document.getElementById('lapsList'),
+      lapCountLabel: document.getElementById('lapCountLabel'),
+
+      cdMinVal: document.getElementById('cdMinVal'),
+      cdSecVal: document.getElementById('cdSecVal'),
+      ivWorkVal: document.getElementById('ivWorkVal'),
+      ivRestVal: document.getElementById('ivRestVal'),
+      ivSetsVal: document.getElementById('ivSetsVal'),
+
+      soundToggle: document.getElementById('soundToggle'),
+      soundIconOn: document.getElementById('soundIconOn'),
+      soundIconOff: document.getElementById('soundIconOff'),
+      backlightSwitch: document.getElementById('backlightSwitch'),
+      shakeToggle: document.getElementById('shakeToggle'),
+
+      tickSoundSelect: document.getElementById('tickSoundSelect'),
+      alarmSoundSelect: document.getElementById('alarmSoundSelect'),
+      tickFileTag: document.getElementById('tickFileTag'),
+      alarmFileTag: document.getElementById('alarmFileTag'),
+      previewTickBtn: document.getElementById('previewTickBtn'),
+      previewAlarmBtn: document.getElementById('previewAlarmBtn'),
+      uploadTickBtn: document.getElementById('uploadTickBtn'),
+      uploadAlarmBtn: document.getElementById('uploadAlarmBtn'),
+      tickFileInput: document.getElementById('tickFileInput'),
+      alarmFileInput: document.getElementById('alarmFileInput'),
+    };
+
+    let lanyard = null;
+
+    function pressVisual(el, beepFreq = 2400) {
+      el.classList.add('pressed');
+      sound.playButtonBeep(beepFreq);
+      window.setTimeout(() => el.classList.remove('pressed'), 105);
+    }
+
+    function stopFinishAlert() {
+      sound.stopAlarm();
+      state.shakeUntil = 0;
+      dom.watchBody.setAttribute('transform', '');
+      if (lanyard) lanyard.anchorOffset = { x: 0, y: 0 };
+      dom.shockRing1.classList.remove('ringing');
+      dom.shockRing2.classList.remove('ringing-delay');
+    }
+
+    function triggerFinishAlert() {
+      stopFinishAlert();
+      sound.playFinishAlarm();
+      void dom.watchBody.getBoundingClientRect();
+      dom.shockRing1.classList.add('ringing');
+      dom.shockRing2.classList.add('ringing-delay');
+
+      if (state.shakeOnFinish) {
+        state.shakeUntil = performance.now() + 1450;
+        if (lanyard) lanyard.kick(5.5, -1.5);
+        if (navigator.vibrate) navigator.vibrate([140, 80, 180]);
+      }
+    }
+
+    function toggleBacklight() {
+      state.backlightOn = !state.backlightOn;
+      dom.lcdPlate.setAttribute('fill', state.backlightOn ? 'url(#lcdBacklight)' : 'url(#lcdNormal)');
+      dom.backlightSwitch.setAttribute('aria-pressed', String(state.backlightOn));
+      sound.playButtonBeep(1800);
+    }
+
+    function syncSoundSelectors() {
+      const tickCustomOpt = dom.tickSoundSelect.querySelector('option[value="custom"]');
+      if (sound.customTick) {
+        tickCustomOpt.disabled = false;
+        tickCustomOpt.textContent = `Propio: ${sound.customTick.name}`;
+        dom.tickFileTag.textContent = sound.customTick.name;
+      } else {
+        tickCustomOpt.disabled = true;
+        tickCustomOpt.textContent = 'Archivo propio…';
+        dom.tickFileTag.textContent = '';
+      }
+      dom.tickSoundSelect.value = sound.tickPreset;
+
+      const alarmCustomOpt = dom.alarmSoundSelect.querySelector('option[value="custom"]');
+      if (sound.customAlarm) {
+        alarmCustomOpt.disabled = false;
+        alarmCustomOpt.textContent = `Propio: ${sound.customAlarm.name}`;
+        dom.alarmFileTag.textContent = sound.customAlarm.name;
+      } else {
+        alarmCustomOpt.disabled = true;
+        alarmCustomOpt.textContent = 'Archivo propio…';
+        dom.alarmFileTag.textContent = '';
+      }
+      dom.alarmSoundSelect.value = sound.alarmPreset;
+      dom.lcdIndSound.setAttribute('opacity', sound.enabled ? '0.88' : '0.14');
+    }
+
+    function updateStaticControls() {
+      dom.panelStopwatch.classList.toggle('hidden', state.mode !== 'stopwatch');
+      dom.panelCountdown.classList.toggle('hidden', state.mode !== 'countdown');
+      dom.panelInterval.classList.toggle('hidden', state.mode !== 'interval');
+
+      document.querySelectorAll('.mode-tab').forEach((tab) => {
+        const active = tab.dataset.mode === state.mode;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      if (state.status === 'running') {
+        dom.primaryBtn.textContent = 'Pausar';
+        dom.primaryBtn.classList.add('running');
+        dom.secondaryBtn.textContent = state.mode === 'stopwatch' ? 'Vuelta' : 'Reiniciar';
+        dom.secondaryBtn.disabled = false;
+      } else if (state.status === 'paused') {
+        dom.primaryBtn.textContent = 'Reanudar';
+        dom.primaryBtn.classList.remove('running');
+        dom.secondaryBtn.textContent = 'Reiniciar';
+        dom.secondaryBtn.disabled = false;
+      } else if (state.status === 'finished') {
+        dom.primaryBtn.textContent = 'Repetir';
+        dom.primaryBtn.classList.remove('running');
+        dom.secondaryBtn.textContent = 'Reiniciar';
+        dom.secondaryBtn.disabled = false;
+      } else {
+        dom.primaryBtn.textContent = 'Iniciar';
+        dom.primaryBtn.classList.remove('running');
+        dom.secondaryBtn.textContent = 'Reiniciar';
+        dom.secondaryBtn.disabled = state.mode === 'stopwatch' && state.laps.length === 0;
+      }
+
+      // LCD micro-indicators
+      dom.lcdIndStopw.setAttribute('opacity', state.mode === 'stopwatch' ? '0.94' : '0.14');
+      dom.lcdIndTimer.setAttribute('opacity', state.mode === 'countdown' ? '0.94' : '0.14');
+      dom.lcdIndIntrv.setAttribute('opacity', state.mode === 'interval' ? '0.94' : '0.14');
+
+      if (state.mode === 'interval') {
+        dom.lcdIndPhase.textContent = state.intervalPhase === 'work' ? 'WORK' : 'REST';
+        dom.lcdIndPhase.setAttribute('opacity', '0.94');
+      } else {
+        dom.lcdIndPhase.textContent = state.status === 'running' ? 'RUN' : 'STOP';
+        dom.lcdIndPhase.setAttribute('opacity', '0.68');
+      }
+
+      if (state.status === 'finished') {
+        dom.lcdStateText.textContent = 'TIEMPO CUMPLIDO';
+      } else if (state.status === 'running') {
+        dom.lcdStateText.textContent = state.mode === 'interval'
+          ? (state.intervalPhase === 'work' ? 'TRABAJO' : 'DESCANSO')
+          : 'EN CURSO';
+      } else if (state.status === 'paused') {
+        dom.lcdStateText.textContent = 'PAUSA';
+      } else {
+        dom.lcdStateText.textContent = 'LISTO';
+      }
+
+      if (state.mode === 'interval') {
+        dom.lcdExtraText.textContent = `SET ${state.intervalCurrentSet}/${state.intervalTotalSets}`;
+      } else if (state.mode === 'stopwatch' && state.laps.length > 0) {
+        dom.lcdExtraText.textContent = `LAP ${String(state.laps.length).padStart(2, '0')}`;
+      } else {
+        dom.lcdExtraText.textContent = '1/100S';
+      }
+
+      // Config steppers
+      const cdTotalSec = Math.round(state.countdownDurationMs / 1000);
+      dom.cdMinVal.textContent = String(Math.floor(cdTotalSec / 60)).padStart(2, '0');
+      dom.cdSecVal.textContent = String(cdTotalSec % 60).padStart(2, '0');
+      dom.ivWorkVal.textContent = `${Math.round(state.intervalWorkMs / 1000)}s`;
+      dom.ivRestVal.textContent = `${Math.round(state.intervalRestMs / 1000)}s`;
+      dom.ivSetsVal.textContent = String(state.intervalTotalSets);
+    }
+
+    function renderLaps() {
+      dom.lapCountLabel.textContent =
+        state.laps.length === 1 ? '1 registro' : `${state.laps.length} registros`;
+
+      if (state.laps.length === 0) {
+        dom.lapsList.innerHTML =
+          '<div class="empty-note">Presiona el botón derecho (o <span class="kbd">Espacio</span>) para iniciar, y el izquierdo (o <span class="kbd">L</span>) para marcar vueltas.</div>';
+        return;
+      }
+
+      dom.lapsList.innerHTML = state.laps
+        .slice()
+        .reverse()
+        .map((lap) => {
+          const delta = formatTimeParts(lap.deltaMs);
+          const total = formatTimeParts(lap.totalMs);
+          return `
+            <div class="lap-row">
+              <span class="lap-idx">#${String(lap.index).padStart(2, '0')}</span>
+              <span class="lap-delta">+${delta.main}${delta.centisStr}</span>
+              <span class="lap-total">${total.main}${total.centisStr}</span>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderWatchFrame(now = Date.now(), perfNow = performance.now()) {
+      const displayMs = getDisplayMs(now);
+      const p = formatTimeParts(displayMs);
+
+      const m1 = Math.floor((p.mins % 100) / 10);
+      const m2 = p.mins % 10;
+      const s1 = Math.floor(p.secs / 10);
+      const s2 = p.secs % 10;
+      const c1 = Math.floor(p.centis / 10);
+      const c2 = p.centis % 10;
+      const colonBlink = state.status !== 'running' || (displayMs % 1000) < 550;
+
+      setLcdDigits(m1, m2, s1, s2, c1, c2, colonBlink);
+
+      // Update bezel progress arc (1 turn = 60s in stopwatch, 100% -> 0% in countdown/interval)
+      let ratio = 0;
+      let arcColor = 'var(--face-accent)';
+      if (state.mode === 'stopwatch') {
+        ratio = ((displayMs / 1000) % 60) / 60;
+        if (displayMs > 0 && ratio === 0) ratio = 1;
+      } else {
+        const total = Math.max(1, getCurrentPhaseDurationMs());
+        ratio = Math.min(1, Math.max(0, displayMs / total));
+        if (state.status === 'finished' || (state.status === 'running' && displayMs <= 5000)) {
+          arcColor = '#ef4444';
+        } else if (state.mode === 'interval' && state.intervalPhase === 'rest') {
+          arcColor = '#f59e0b';
+        }
+      }
+      dom.bezelProgressArc.setAttribute('stroke', arcColor);
+      dom.bezelProgressArc.setAttribute('stroke-dashoffset', (BEZEL_CIRCUMFERENCE * (1 - ratio)).toFixed(2));
+
+      // Controlled crisp alarm buzz coupled gently into the lanyard anchor
+      if (state.shakeUntil > perfNow) {
+        const remaining = state.shakeUntil - perfNow;
+        const burst = Math.sin(perfNow * 0.009) > -0.2 ? 1 : 0.12;
+        const env = Math.min(1, remaining / 320) * burst;
+        const tx = Math.sin(perfNow * 0.092) * 3.8 * env;
+        const ty = Math.cos(perfNow * 0.115) * 1.6 * env;
+        const rot = Math.sin(perfNow * 0.085) * 2.8 * env;
+
+        dom.watchBody.setAttribute(
+          'transform',
+          `translate(${tx.toFixed(1)}, ${ty.toFixed(1)}) rotate(${rot.toFixed(2)} 220 218)`,
+        );
+        if (lanyard) {
+          lanyard.anchorOffset = { x: tx * 0.85, y: ty * 0.7 };
+        }
+      } else if (state.shakeUntil !== 0) {
+        state.shakeUntil = 0;
+        dom.watchBody.setAttribute('transform', '');
+        if (lanyard) lanyard.anchorOffset = { x: 0, y: 0 };
+      }
+    }
+
+    /* =========================================================================
+     * 5. ACTIONS & MAIN 60FPS LOOP (Timer + Lanyard Physics)
+     * ========================================================================= */
+    function handlePrimaryAction() {
+      stopFinishAlert();
+      pressVisual(dom.btnRight, 2400);
+
+      if (state.status === 'running') {
+        state.accumulatedMs = getCurrentElapsedMs();
+        state.status = 'paused';
+      } else if (state.status === 'finished') {
+        resetTimer(false);
+        state.startedAt = Date.now();
+        state.status = 'running';
+      } else {
+        state.startedAt = Date.now();
+        state.status = 'running';
+        state.lastWholeSecond = -1;
+        state.lastTickSecond = Math.floor(state.accumulatedMs / 1000);
+      }
+
+      updateStaticControls();
+      renderWatchFrame();
+    }
+
+    function recordLap() {
+      if (state.mode !== 'stopwatch' || state.status !== 'running') return;
+      const totalMs = getCurrentElapsedMs();
+      const prevTotal = state.laps.length > 0 ? state.laps[state.laps.length - 1].totalMs : 0;
+      state.laps.push({
+        index: state.laps.length + 1,
+        totalMs,
+        deltaMs: totalMs - prevTotal,
+      });
+      renderLaps();
+      updateStaticControls();
+    }
+
+    function resetTimer(withPress = true) {
+      stopFinishAlert();
+      if (withPress) pressVisual(dom.btnLeft, 1900);
+      state.status = 'idle';
+      state.startedAt = 0;
+      state.accumulatedMs = 0;
+      state.laps = [];
+      state.intervalCurrentSet = 1;
+      state.intervalPhase = 'work';
+      state.lastWholeSecond = -1;
+      state.lastTickSecond = -1;
+      renderLaps();
+      updateStaticControls();
+      renderWatchFrame();
+    }
+
+    function handleSecondaryAction() {
+      if (state.mode === 'stopwatch' && state.status === 'running') {
+        pressVisual(dom.btnLeft, 2100);
+        recordLap();
+      } else {
+        resetTimer(true);
+      }
+    }
+
+    function switchMode(nextMode) {
+      if (nextMode === state.mode) return;
+      state.mode = nextMode;
+      resetTimer(false);
+    }
+
+    function cycleModeFromHardwareButton() {
+      pressVisual(dom.btnMode, 1650);
+      const order = ['stopwatch', 'countdown', 'interval'];
+      const next = order[(order.indexOf(state.mode) + 1) % order.length];
+      switchMode(next);
+    }
+
+    function mainLoop(perfNow) {
+      if (state.status === 'running') {
+        const now = Date.now();
+        const elapsedNow = getCurrentElapsedMs(now);
+        const displayMs = getDisplayMs(now);
+
+        const secIndex = Math.floor(elapsedNow / 1000);
+        if (secIndex !== state.lastTickSecond && secIndex > 0) {
+          state.lastTickSecond = secIndex;
+          sound.playTick();
+        }
+
+        if (state.mode !== 'stopwatch') {
+          const remainingWholeSec = Math.ceil(displayMs / 1000);
+          if (remainingWholeSec !== state.lastWholeSecond) {
+            state.lastWholeSecond = remainingWholeSec;
+            if (remainingWholeSec > 0 && remainingWholeSec <= 3) {
+              sound.playCountdownBeep();
+            }
+          }
+
+          if (displayMs <= 0) {
+            if (state.mode === 'countdown') {
+              state.status = 'finished';
+              state.accumulatedMs = state.countdownDurationMs;
+              triggerFinishAlert();
+              updateStaticControls();
+            } else {
+              if (state.intervalPhase === 'work') {
+                if (state.intervalCurrentSet >= state.intervalTotalSets) {
+                  state.status = 'finished';
+                  state.accumulatedMs = state.intervalWorkMs;
+                  triggerFinishAlert();
+                  updateStaticControls();
+                } else {
+                  state.intervalPhase = 'rest';
+                  state.accumulatedMs = 0;
+                  state.startedAt = now;
+                  state.lastWholeSecond = -1;
+                  state.lastTickSecond = 0;
+                  sound.playPhaseSwitch('rest');
+                  updateStaticControls();
+                }
+              } else {
+                state.intervalPhase = 'work';
+                state.intervalCurrentSet += 1;
+                state.accumulatedMs = 0;
+                state.startedAt = now;
+                state.lastWholeSecond = -1;
+                state.lastTickSecond = 0;
+                sound.playPhaseSwitch('work');
+                updateStaticControls();
+              }
+            }
+          }
+        }
+      }
+
+      renderWatchFrame(Date.now(), perfNow);
+      if (lanyard) lanyard.step();
+      window.requestAnimationFrame(mainLoop);
+    }
+
+    /* =========================================================================
+     * 6. EVENT WIRING
+     * ========================================================================= */
+    function bindEvents() {
+      dom.btnRight.addEventListener('click', handlePrimaryAction);
+      dom.btnLeft.addEventListener('click', handleSecondaryAction);
+      dom.btnMode.addEventListener('click', cycleModeFromHardwareButton);
+      dom.backlightBtn.addEventListener('click', toggleBacklight);
+
+      dom.primaryBtn.addEventListener('click', handlePrimaryAction);
+      dom.secondaryBtn.addEventListener('click', handleSecondaryAction);
+
+      document.querySelectorAll('.mode-tab').forEach((btn) => {
+        btn.addEventListener('click', () => switchMode(btn.dataset.mode));
+      });
+
+      document.querySelectorAll('[data-set-shell]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.documentElement.dataset.shell = btn.dataset.setShell;
+          document.querySelectorAll('[data-set-shell]').forEach((other) => {
+            other.classList.toggle('active', other === btn);
+          });
+        });
+      });
+
+      document.querySelectorAll('[data-set-backdrop]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.documentElement.dataset.backdrop = btn.dataset.setBackdrop;
+          document.querySelectorAll('[data-set-backdrop]').forEach((other) => {
+            other.classList.toggle('active', other === btn);
+          });
+        });
+      });
+
+      dom.soundToggle.addEventListener('click', () => {
+        sound.enabled = !sound.enabled;
+        dom.soundToggle.classList.toggle('active', sound.enabled);
+        dom.soundToggle.setAttribute('aria-pressed', String(sound.enabled));
+        dom.soundIconOn.classList.toggle('hidden', !sound.enabled);
+        dom.soundIconOff.classList.toggle('hidden', sound.enabled);
+        dom.lcdIndSound.setAttribute('opacity', sound.enabled ? '0.88' : '0.14');
+        if (sound.enabled) sound.playButtonBeep(2200);
+      });
+
+      dom.backlightSwitch.addEventListener('click', toggleBacklight);
+
+      dom.shakeToggle.addEventListener('click', () => {
+        state.shakeOnFinish = !state.shakeOnFinish;
+        dom.shakeToggle.setAttribute('aria-pressed', String(state.shakeOnFinish));
+      });
+
+      dom.tickSoundSelect.addEventListener('change', () => {
+        sound.tickPreset = dom.tickSoundSelect.value;
+        sound.persist();
+        if (sound.enabled && sound.tickPreset !== 'none') sound.playTick();
+      });
+
+      dom.alarmSoundSelect.addEventListener('change', () => {
+        sound.alarmPreset = dom.alarmSoundSelect.value;
+        sound.persist();
+        if (sound.enabled) triggerFinishAlert();
+      });
+
+      dom.previewTickBtn.addEventListener('click', () => {
+        if (!sound.enabled) return;
+        sound.playTick();
+      });
+
+      dom.previewAlarmBtn.addEventListener('click', triggerFinishAlert);
+
+      const handleAudioUpload = (slot, inputEl) => {
+        const file = inputEl.files && inputEl.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (typeof reader.result !== 'string') return;
+          sound.setCustomAudio(slot, file.name, reader.result);
+          syncSoundSelectors();
+          if (slot === 'tick') sound.playTick();
+          else triggerFinishAlert();
+        };
+        reader.readAsDataURL(file);
+        inputEl.value = '';
+      };
+
+      dom.uploadTickBtn.addEventListener('click', () => dom.tickFileInput.click());
+      dom.uploadAlarmBtn.addEventListener('click', () => dom.alarmFileInput.click());
+      dom.tickFileInput.addEventListener('change', () => handleAudioUpload('tick', dom.tickFileInput));
+      dom.alarmFileInput.addEventListener('change', () => handleAudioUpload('alarm', dom.alarmFileInput));
+
+      document.querySelectorAll('#countdownPresets .preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const secs = Number(chip.dataset.seconds);
+          state.countdownDurationMs = secs * 1000;
+          document.querySelectorAll('#countdownPresets .preset-chip').forEach((c) => {
+            c.classList.toggle('active', c === chip);
+          });
+          resetTimer(false);
+        });
+      });
+
+      document.querySelectorAll('#intervalPresets .preset-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.intervalWorkMs = Number(chip.dataset.work) * 1000;
+          state.intervalRestMs = Number(chip.dataset.rest) * 1000;
+          state.intervalTotalSets = Number(chip.dataset.sets);
+          document.querySelectorAll('#intervalPresets .preset-chip').forEach((c) => {
+            c.classList.toggle('active', c === chip);
+          });
+          resetTimer(false);
+        });
+      });
+
+      document.querySelectorAll('[data-step]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const field = btn.dataset.step;
+          const delta = Number(btn.dataset.delta);
+
+          if (field === 'cdMin' || field === 'cdSec') {
+            const totalSec = Math.round(state.countdownDurationMs / 1000);
+            const nextSec = Math.min(900, Math.max(5, totalSec + (field === 'cdMin' ? delta * 60 : delta)));
+            state.countdownDurationMs = nextSec * 1000;
+            document.querySelectorAll('#countdownPresets .preset-chip').forEach((c) => {
+              c.classList.toggle('active', Number(c.dataset.seconds) === nextSec);
+            });
+            resetTimer(false);
+          } else if (field === 'ivWork') {
+            state.intervalWorkMs = Math.min(600, Math.max(5, Math.round(state.intervalWorkMs / 1000) + delta)) * 1000;
+            resetTimer(false);
+          } else if (field === 'ivRest') {
+            state.intervalRestMs = Math.min(600, Math.max(5, Math.round(state.intervalRestMs / 1000) + delta)) * 1000;
+            resetTimer(false);
+          } else if (field === 'ivSets') {
+            state.intervalTotalSets = Math.min(20, Math.max(1, state.intervalTotalSets + delta));
+            resetTimer(false);
+          }
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.target instanceof HTMLElement && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+        if (e.key === 'Escape' && document.documentElement.classList.contains('is-embedded')) {
+          e.preventDefault();
+          window.parent.postMessage({ type: 'rumbo:exitRest' }, '*');
+          return;
+        }
+        if (e.code === 'Space') {
+          e.preventDefault();
+          handlePrimaryAction();
+        } else if (e.key.toLowerCase() === 'l' && state.mode === 'stopwatch' && state.status === 'running') {
+          e.preventDefault();
+          pressVisual(dom.btnLeft, 2100);
+          recordLap();
+        } else if (e.key.toLowerCase() === 'r') {
+          e.preventDefault();
+          resetTimer(true);
+        } else if (e.key.toLowerCase() === 'b') {
+          e.preventDefault();
+          toggleBacklight();
+        }
+      });
+    }
+
+    function initEmbedBridge() {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('embed') !== '1') return;
+      document.documentElement.classList.add('is-embedded');
+      if (params.get('panel') !== '1') document.documentElement.classList.add('focus-pure');
+      const backdrop = params.get('backdrop');
+      if (backdrop) document.documentElement.dataset.backdrop = backdrop;
+      const mode = params.get('mode');
+      if (mode && ['stopwatch', 'countdown', 'interval'].includes(mode)) state.mode = mode;
+      const secs = Number(params.get('seconds'));
+      if (secs >= 5 && secs <= 900) {
+        state.countdownDurationMs = secs * 1000;
+        document.querySelectorAll('#countdownPresets .preset-chip').forEach((c) => {
+          c.classList.toggle('active', Number(c.dataset.seconds) === secs);
+        });
+      }
+      resetTimer(false);
+      if (params.get('autostart') === '1') handlePrimaryAction();
+
+      window.addEventListener('message', (ev) => {
+        const msg = ev.data;
+        if (!msg || typeof msg !== 'object') return;
+        if (msg.type === 'rumbo:setBackdrop' && msg.backdrop) {
+          document.documentElement.dataset.backdrop = msg.backdrop;
+        } else if (msg.type === 'rumbo:setFocusPure') {
+          document.documentElement.classList.toggle('focus-pure', !!msg.value);
+        } else if (msg.type === 'rumbo:startRest') {
+          state.mode = 'countdown';
+          if (msg.seconds >= 5 && msg.seconds <= 900) {
+            state.countdownDurationMs = msg.seconds * 1000;
+            document.querySelectorAll('#countdownPresets .preset-chip').forEach((c) => {
+              c.classList.toggle('active', Number(c.dataset.seconds) === msg.seconds);
+            });
+          }
+          resetTimer(false);
+          if (msg.autostart !== false) handlePrimaryAction();
+        } else if (msg.type === 'rumbo:setMode' && ['stopwatch', 'countdown', 'interval'].includes(msg.mode)) {
+          switchMode(msg.mode);
+        } else if (msg.type === 'rumbo:togglePlay') {
+          handlePrimaryAction();
+        } else if (msg.type === 'rumbo:reset') {
+          resetTimer(false);
+        } else if (msg.type === 'rumbo:addSeconds' && state.mode === 'countdown') {
+          const deltaMs = (Number(msg.seconds) || 30) * 1000;
+          state.countdownDurationMs = Math.min(900_000, state.countdownDurationMs + deltaMs);
+          updateStaticControls();
+          renderWatchFrame();
+        }
+      });
+    }
+
+    // Boot
+    buildFaceplateAndLCD();
+    lanyard = new LanyardPhysics(dom.sportSvg);
+    syncSoundSelectors();
+    bindEvents();
+    renderLaps();
+    updateStaticControls();
+    initEmbedBridge();
+    window.requestAnimationFrame(mainLoop);
+  </script>
+</body>
+</html>

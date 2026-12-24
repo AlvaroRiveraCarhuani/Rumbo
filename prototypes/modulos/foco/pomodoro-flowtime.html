@@ -1,0 +1,2599 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="noche" data-phase="focus" data-face="ring">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Santuario de Foco</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,400&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-serif: "Fraunces", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      /* Default: Noche Estrellada (Dark Sanctuary) */
+      --bg-base: #0d1226;
+      --bg-gradient: radial-gradient(circle at 50% 18%, #1d2754 0%, #101633 52%, #0a0e20 100%);
+      --surface-glass: rgba(16, 22, 46, 0.68);
+      --surface-solid: #151c38;
+      --surface-subtle: rgba(255, 255, 255, 0.06);
+      --border-subtle: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.22);
+
+      --text-primary: #f5f6fa;
+      --text-secondary: rgba(245, 246, 250, 0.72);
+      --text-muted: rgba(245, 246, 250, 0.45);
+
+      --focus-accent: #9b87f5;
+      --focus-accent-hover: #ad9cf8;
+      --focus-accent-fg: #110e24;
+      --focus-soft: rgba(155, 135, 245, 0.18);
+
+      --rest-accent: #4ecdc4;
+      --rest-accent-hover: #64ddd5;
+      --rest-accent-fg: #0b2220;
+      --rest-soft: rgba(78, 205, 196, 0.18);
+
+      --warn-accent: #f0b454;
+      --warn-soft: rgba(240, 180, 84, 0.18);
+      --danger-accent: #f06a6a;
+      --danger-soft: rgba(240, 106, 106, 0.16);
+
+      --active-accent: var(--focus-accent);
+      --active-accent-hover: var(--focus-accent-hover);
+      --active-accent-fg: var(--focus-accent-fg);
+      --active-soft: var(--focus-soft);
+
+      /* Physical instruments */
+      --ring-track: rgba(255, 255, 255, 0.12);
+      --case-bg: rgba(20, 27, 54, 0.85);
+      --dial-face: #121833;
+      --tick-minor: rgba(255, 255, 255, 0.16);
+      --tick-major: rgba(255, 255, 255, 0.5);
+      --knob-bg: #26315e;
+      --glass-stroke: rgba(245, 246, 250, 0.34);
+      --glass-fill: rgba(255, 255, 255, 0.05);
+      --frame-metal: rgba(245, 246, 250, 0.52);
+      --flip-bg: #182042;
+      --flip-text: #f5f6fa;
+      --shadow-float: 0 18px 48px rgba(0, 0, 0, 0.42);
+    }
+
+    /* Theme 2: Atelier (Braun / Minimal Matte Light) */
+    html[data-theme="atelier"] {
+      --bg-base: #f4f3ef;
+      --bg-gradient: radial-gradient(circle at 50% 22%, #ffffff 0%, #f4f3ef 60%, #eae8e1 100%);
+      --surface-glass: rgba(255, 255, 255, 0.78);
+      --surface-solid: #ffffff;
+      --surface-subtle: rgba(17, 17, 17, 0.05);
+      --border-subtle: rgba(17, 17, 17, 0.09);
+      --border-strong: rgba(17, 17, 17, 0.2);
+
+      --text-primary: #141413;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a90;
+
+      --focus-accent: #e85525;
+      --focus-accent-hover: #cf4619;
+      --focus-accent-fg: #ffffff;
+      --focus-soft: rgba(232, 85, 37, 0.12);
+
+      --rest-accent: #167964;
+      --rest-accent-hover: #116251;
+      --rest-accent-fg: #ffffff;
+      --rest-soft: rgba(22, 121, 100, 0.13);
+
+      --warn-accent: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.12);
+      --danger-accent: #c8332b;
+      --danger-soft: rgba(200, 51, 43, 0.11);
+
+      --ring-track: rgba(17, 17, 17, 0.09);
+      --case-bg: #ffffff;
+      --dial-face: #faf9f6;
+      --tick-minor: rgba(17, 17, 17, 0.16);
+      --tick-major: rgba(17, 17, 17, 0.48);
+      --knob-bg: #1e1e1d;
+      --glass-stroke: rgba(20, 20, 19, 0.28);
+      --glass-fill: rgba(255, 255, 255, 0.58);
+      --frame-metal: #2d2d2b;
+      --flip-bg: #1d1d1c;
+      --flip-text: #f6f5f0;
+      --shadow-float: 0 16px 40px rgba(0, 0, 0, 0.09);
+    }
+
+    /* Theme 3: Cartografía (Rumbo Warm Parchment) */
+    html[data-theme="cartografia"] {
+      --bg-base: #e9dcc0;
+      --bg-gradient: radial-gradient(circle at 50% 24%, #f5ebd4 0%, #e9dcc0 62%, #dcc9a3 100%);
+      --surface-glass: rgba(251, 246, 234, 0.8);
+      --surface-solid: #fbf6ea;
+      --surface-subtle: rgba(95, 76, 52, 0.08);
+      --border-subtle: rgba(128, 102, 62, 0.24);
+      --border-strong: rgba(128, 102, 62, 0.46);
+
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #8a7356;
+
+      --focus-accent: #b84f29;
+      --focus-accent-hover: #993f1f;
+      --focus-accent-fg: #fbf6ea;
+      --focus-soft: rgba(184, 79, 41, 0.14);
+
+      --rest-accent: #225e54;
+      --rest-accent-hover: #194840;
+      --rest-accent-fg: #fbf6ea;
+      --rest-soft: rgba(34, 94, 84, 0.14);
+
+      --ring-track: rgba(95, 76, 52, 0.14);
+      --case-bg: #f7efdc;
+      --dial-face: #fdf9ef;
+      --tick-minor: rgba(95, 76, 52, 0.22);
+      --tick-major: rgba(44, 33, 21, 0.56);
+      --knob-bg: #3b2d1d;
+      --glass-stroke: rgba(95, 76, 52, 0.42);
+      --glass-fill: rgba(255, 250, 238, 0.62);
+      --frame-metal: #5c4327;
+      --flip-bg: #2c2115;
+      --flip-text: #f7efdc;
+      --shadow-float: 0 18px 42px rgba(44, 33, 21, 0.15);
+    }
+
+    /* Theme 4: Bosque de Niebla (Calm Dark Pine) */
+    html[data-theme="bosque"] {
+      --bg-base: #0f1b18;
+      --bg-gradient: linear-gradient(180deg, #162b26 0%, #10201c 55%, #0a1412 100%);
+      --surface-glass: rgba(18, 34, 30, 0.72);
+      --surface-solid: #152823;
+      --surface-subtle: rgba(255, 255, 255, 0.06);
+      --border-subtle: rgba(210, 235, 226, 0.12);
+      --border-strong: rgba(210, 235, 226, 0.24);
+
+      --text-primary: #eef5f1;
+      --text-secondary: rgba(238, 245, 241, 0.72);
+      --text-muted: rgba(238, 245, 241, 0.45);
+
+      --focus-accent: #e08e45;
+      --focus-accent-hover: #ec9d56;
+      --focus-accent-fg: #1b130a;
+      --focus-soft: rgba(224, 142, 69, 0.18);
+
+      --rest-accent: #68c49f;
+      --rest-accent-hover: #7dd3b0;
+      --rest-accent-fg: #0c1f18;
+      --rest-soft: rgba(104, 196, 159, 0.18);
+
+      --ring-track: rgba(238, 245, 241, 0.12);
+      --case-bg: rgba(22, 42, 37, 0.88);
+      --dial-face: #12221e;
+      --tick-minor: rgba(238, 245, 241, 0.16);
+      --tick-major: rgba(238, 245, 241, 0.48);
+      --knob-bg: #27443c;
+      --glass-stroke: rgba(238, 245, 241, 0.34);
+      --glass-fill: rgba(255, 255, 255, 0.05);
+      --frame-metal: #7fa395;
+      --flip-bg: #182e28;
+      --flip-text: #eef5f1;
+      --shadow-float: 0 20px 48px rgba(0, 0, 0, 0.45);
+    }
+
+    html[data-phase="short-rest"],
+    html[data-phase="long-rest"] {
+      --active-accent: var(--rest-accent);
+      --active-accent-hover: var(--rest-accent-hover);
+      --active-accent-fg: var(--rest-accent-fg);
+      --active-soft: var(--rest-soft);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background: var(--bg-base);
+      background-image: var(--bg-gradient);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      transition: color 0.4s ease, background 0.6s ease;
+    }
+
+    /* ============================================================
+       ATMOSPHERIC SANCTUARY BACKDROP (THEME-AWARE)
+    ============================================================ */
+    .scenery {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .scenery-layer {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+    }
+
+    html[data-theme="noche"] .scenery-noche,
+    html[data-theme="bosque"] .scenery-bosque {
+      opacity: 1;
+    }
+
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      border-radius: 50%;
+      background: #ffffff;
+      opacity: 0.55;
+      animation: twinkle 4.5s ease-in-out infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; transform: scale(0.9); }
+      50% { opacity: 0.85; transform: scale(1.25); }
+    }
+
+    .rest-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      background: radial-gradient(circle at 50% 45%, var(--rest-soft), transparent 64%);
+      transition: opacity 0.9s ease;
+    }
+
+    html[data-phase="short-rest"] .rest-aura,
+    html[data-phase="long-rest"] .rest-aura {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       ZEN AUTO-HIDE (IDLE MODE)
+    ============================================================ */
+    .zen-chrome {
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.zen-idle .zen-chrome {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    body.zen-idle .bottom-dock.zen-chrome {
+      transform: translate(-50%, 12px);
+    }
+
+    body.zen-idle .left-rail.zen-chrome {
+      transform: translate(-10px, -50%);
+    }
+
+    body.zen-idle {
+      cursor: none;
+    }
+
+    /* ============================================================
+       MINIMAL BRAND MARK (TOP LEFT)
+    ============================================================ */
+    .corner-brand {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      color: var(--text-primary);
+      opacity: 0.88;
+    }
+
+    .corner-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--active-accent);
+      transition: background-color 0.4s ease;
+    }
+
+    /* ============================================================
+       LEFT FLOATING ICON RAIL (PROGRESSIVE DISCLOSURE)
+    ============================================================ */
+    .left-rail {
+      position: fixed;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 18px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(14px);
+      box-shadow: var(--shadow-float);
+    }
+
+    .rail-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      position: relative;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .rail-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .rail-btn.active {
+      background: var(--active-soft);
+      color: var(--active-accent);
+    }
+
+    .rail-badge {
+      position: absolute;
+      top: 4px;
+      right: 4px;
+      min-width: 15px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 999px;
+      background: var(--active-accent);
+      color: var(--active-accent-fg);
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rail-badge.visible {
+      display: inline-flex;
+    }
+
+    @media (max-width: 720px) {
+      .left-rail {
+        top: 16px;
+        right: 16px;
+        left: auto;
+        transform: none;
+        flex-direction: row;
+        padding: 5px;
+      }
+      body.zen-idle .left-rail.zen-chrome {
+        transform: translateY(-10px);
+      }
+    }
+
+    /* ============================================================
+       CENTER SANCTUARY STAGE
+    ============================================================ */
+    main {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 72px 24px 120px;
+      gap: 24px;
+      text-align: center;
+    }
+
+    /* Phase Tabs (Top Center) */
+    .phase-tabs {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .phase-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      padding: 6px 2px 9px;
+      cursor: pointer;
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.2s ease;
+    }
+
+    .phase-tab:hover {
+      color: var(--text-secondary);
+    }
+
+    .phase-tab.active {
+      color: var(--text-primary);
+    }
+
+    .phase-tab.active::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--active-accent);
+    }
+
+    .tab-count {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.7;
+    }
+
+    /* ============================================================
+       THE 4 INTERCHANGEABLE CLOCK FACES
+    ============================================================ */
+    .clock-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 290px;
+    }
+
+    .face-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    html[data-face="ring"] .face-panel[data-face-view="ring"],
+    html[data-face="dial"] .face-panel[data-face-view="dial"],
+    html[data-face="hourglass"] .face-panel[data-face-view="hourglass"],
+    html[data-face="flip"] .face-panel[data-face-view="flip"] {
+      display: flex;
+    }
+
+    /* FACE 1: ANILLO MINIMALISTA (DEFAULT) */
+    .ring-wrap {
+      position: relative;
+      width: 280px;
+      height: 280px;
+      display: grid;
+      place-items: center;
+    }
+
+    .ring-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .ring-time {
+      font-family: var(--font-ui);
+      font-variant-numeric: tabular-nums;
+      font-size: 68px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text-primary);
+    }
+
+    .ring-sub {
+      position: absolute;
+      bottom: 52px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    /* FACE 2: DIAL MECÁNICO (TIME TIMER) */
+    .dial-housing {
+      width: 278px;
+      height: 278px;
+      border-radius: 40px;
+      background: var(--case-bg);
+      border: 1px solid var(--border-subtle);
+      box-shadow: var(--shadow-float);
+      padding: 16px;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(12px);
+    }
+
+    .face-readout {
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      letter-spacing: 0.04em;
+    }
+
+    /* FACE 3: RELOJ DE ARENA */
+    .hourglass-housing {
+      width: 204px;
+      height: 268px;
+      display: grid;
+      place-items: center;
+      transition: transform 0.75s cubic-bezier(0.34, 1.25, 0.64, 1);
+      filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.22));
+    }
+
+    .hourglass-housing.flipping {
+      transform: rotate(180deg);
+    }
+
+    .sand-stream {
+      stroke-dasharray: 4 4;
+      animation: sandFall 0.45s linear infinite;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .sand-stream.flowing {
+      opacity: 1;
+    }
+
+    @keyframes sandFall {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: -16; }
+    }
+
+    /* FACE 4: FLIP CLOCK */
+    .flip-case {
+      background: var(--case-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 24px;
+      padding: 24px 28px;
+      box-shadow: var(--shadow-float);
+      backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .flip-group {
+      display: flex;
+      gap: 7px;
+    }
+
+    .flip-colon {
+      font-family: var(--font-mono);
+      font-size: 44px;
+      font-weight: 700;
+      color: var(--active-accent);
+      padding-bottom: 5px;
+    }
+
+    .flip-card {
+      position: relative;
+      width: 64px;
+      height: 98px;
+      border-radius: 12px;
+      background: var(--flip-bg);
+      color: var(--flip-text);
+      font-family: var(--font-mono);
+      font-size: 58px;
+      font-weight: 700;
+      line-height: 98px;
+      text-align: center;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+    }
+
+    .flip-card::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      background: rgba(0, 0, 0, 0.5);
+    }
+
+    .flip-card.tick-anim span {
+      display: block;
+      animation: flipTick 0.26s ease;
+    }
+
+    @keyframes flipTick {
+      0% { transform: rotateX(55deg); opacity: 0.5; }
+      100% { transform: rotateX(0deg); opacity: 1; }
+    }
+
+    /* Cycle tally dots */
+    .cycle-tally {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: -6px;
+    }
+
+    .tally-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      transition: all 0.3s ease;
+    }
+
+    .tally-dot.done {
+      background: var(--active-accent);
+      border-color: var(--active-accent);
+      box-shadow: 0 0 10px var(--active-soft);
+    }
+
+    /* Quiet Task Intent Line (Layer 2 inline) */
+    .intent-area {
+      max-width: 480px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .intent-display {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 16.5px;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      max-width: 100%;
+    }
+
+    .intent-display:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .intent-display.has-task {
+      font-style: normal;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .intent-input {
+      display: none;
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      font-family: var(--font-serif);
+      font-size: 16.5px;
+      color: var(--text-primary);
+      background: var(--surface-glass);
+      border: 1px solid var(--active-accent);
+      border-radius: 999px;
+      padding: 8px 18px;
+      outline: none;
+      backdrop-filter: blur(10px);
+    }
+
+    .intent-input.open {
+      display: block;
+    }
+
+    .quiet-toast {
+      font-size: 12.5px;
+      color: var(--text-primary);
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(12px);
+      padding: 8px 16px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      max-width: 480px;
+    }
+
+    .quiet-toast.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       BOTTOM FLOATING CAPSULE DOCK (INSPIRED BY REFERENCE 1)
+    ============================================================ */
+    .bottom-dock {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border-subtle);
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow-float);
+      max-width: calc(100vw - 24px);
+    }
+
+    .dock-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .dock-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .dock-btn.active {
+      background: var(--active-soft);
+      color: var(--active-accent);
+    }
+
+    .dock-primary {
+      border: none;
+      background: var(--active-accent);
+      color: var(--active-accent-fg);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .dock-primary:hover {
+      background: var(--active-accent-hover);
+    }
+
+    .dock-primary:active {
+      transform: scale(0.97);
+    }
+
+    .dock-danger {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+
+    .dock-danger:hover {
+      background: var(--danger-soft);
+      color: var(--danger-accent);
+    }
+
+    /* Inline Interruption Capture Popover (above dock, never stops timer) */
+    .floating-popover {
+      position: fixed;
+      bottom: 92px;
+      left: 50%;
+      transform: translateX(-50%) translateY(10px);
+      z-index: 30;
+      width: min(440px, calc(100vw - 32px));
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-float);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .floating-popover.open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .popover-title {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .inline-form input {
+      flex: 1;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 9px 12px;
+      border-radius: 11px;
+      outline: none;
+    }
+
+    .inline-form input:focus {
+      border-color: var(--active-accent);
+    }
+
+    /* Ambient Sound Grid inside Popover */
+    .sound-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sound-card {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.16s ease;
+    }
+
+    .sound-card:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .sound-card.active {
+      border-color: var(--active-accent);
+      background: var(--active-soft);
+      color: var(--active-accent);
+    }
+
+    .volume-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .volume-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--active-accent);
+    }
+
+    /* ============================================================
+       SLIDE-OVER DRAWERS (LAYERS 3 & 4 — ZERO CLUTTER ON MAIN)
+    ============================================================ */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(0, 0, 0, 0.32);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 14px;
+      bottom: 14px;
+      right: 14px;
+      width: min(390px, calc(100vw - 28px));
+      z-index: 40;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-subtle);
+      border-radius: 22px;
+      box-shadow: var(--shadow-float);
+      display: flex;
+      flex-direction: column;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow: hidden;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      padding: 18px 20px 14px;
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .drawer-title {
+      font-family: var(--font-serif);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .close-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+
+    .close-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .option-tile {
+      text-align: left;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+      padding: 11px 12px;
+      border-radius: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+
+    .option-tile:hover {
+      border-color: var(--border-strong);
+    }
+
+    .option-tile.active {
+      border-color: var(--active-accent);
+      background: var(--active-soft);
+    }
+
+    .option-tile-title {
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .option-tile-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .pill-switch {
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .pill-switch.on {
+      border-color: var(--active-accent);
+      background: var(--active-soft);
+      color: var(--active-accent);
+    }
+
+    /* Task List & Parking Lot inside Drawer */
+    .drawer-tabs {
+      display: flex;
+      gap: 6px;
+      background: var(--surface-subtle);
+      padding: 4px;
+      border-radius: 11px;
+    }
+
+    .drawer-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .drawer-tab.active {
+      background: var(--surface-solid);
+      color: var(--text-primary);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.14);
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 13px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .task-item:hover {
+      border-color: var(--border-strong);
+    }
+
+    .task-item.active {
+      border-color: var(--active-accent);
+      background: var(--active-soft);
+    }
+
+    .task-item-title {
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+
+    .task-item-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .stat-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stat-num {
+      font-family: var(--font-mono);
+      font-size: 24px;
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    .ratio-bar {
+      height: 8px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      overflow: hidden;
+      display: flex;
+      margin-top: 8px;
+    }
+
+    /* Fallback mini floating timer if browser blocks PiP */
+    .mini-float {
+      position: fixed;
+      top: 20px;
+      right: 22px;
+      z-index: 45;
+      background: var(--surface-solid);
+      border: 1px solid var(--active-accent);
+      border-radius: 14px;
+      padding: 10px 14px;
+      box-shadow: var(--shadow-float);
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .mini-float.visible {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <!-- ============================================================
+       ATMOSPHERIC SANCTUARY BACKDROP
+  ============================================================ -->
+  <div class="scenery" aria-hidden="true">
+    <!-- Noche Estrellada -->
+    <div class="scenery-layer scenery-noche" id="sceneryNoche">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%">
+        <!-- Crescent Moon -->
+        <path d="M 220 120 A 42 42 0 1 0 264 176 A 33 33 0 1 1 220 120 Z" fill="#efe6c8" opacity="0.82" />
+        <!-- Far Mountains -->
+        <path d="M0 680 L210 540 L410 640 L650 510 L920 630 L1180 520 L1440 650 L1440 900 L0 900 Z" fill="#141c3b" opacity="0.7" />
+        <!-- Near Hills -->
+        <path d="M0 740 Q320 660 680 730 T1440 710 L1440 900 L0 900 Z" fill="#0d132b" opacity="0.92" />
+      </svg>
+    </div>
+
+    <!-- Bosque de Niebla -->
+    <div class="scenery-layer scenery-bosque">
+      <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMax slice" style="width:100%;height:100%">
+        <path d="M0 650 Q360 540 740 630 T1440 590 L1440 900 L0 900 Z" fill="#18322c" opacity="0.55" />
+        <path d="M0 740 Q420 650 860 725 T1440 695 L1440 900 L0 900 Z" fill="#0c1916" opacity="0.9" />
+      </svg>
+    </div>
+  </div>
+  <div class="rest-aura" aria-hidden="true"></div>
+
+  <!-- Minimal Top-Left Brand -->
+  <div class="corner-brand zen-chrome">
+    <span class="corner-dot"></span>
+    <span>Rumbo</span>
+  </div>
+
+  <!-- ============================================================
+       LEFT MINIMAL ICON RAIL (PROGRESSIVE DISCLOSURE)
+  ============================================================ -->
+  <aside class="left-rail zen-chrome" aria-label="Herramientas">
+    <button type="button" class="rail-btn" data-open-drawer="stats" title="Estadísticas y diagnóstico de foco">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/>
+      </svg>
+      <span class="rail-badge" id="statsBadge">0</span>
+    </button>
+
+    <button type="button" class="rail-btn" data-open-drawer="appearance" title="Carátulas y atmósferas">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+        <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>
+      </svg>
+    </button>
+
+    <button type="button" class="rail-btn" data-open-drawer="settings" title="Ritmo (Pomodoro / Flowtime) y ajustes">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </aside>
+
+  <!-- ============================================================
+       CENTER SANCTUARY STAGE (ZERO FORM CLUTTER)
+  ============================================================ -->
+  <main>
+    <!-- Phase Tabs -->
+    <nav class="phase-tabs zen-chrome" id="phaseTabs" aria-label="Fase">
+      <button type="button" class="phase-tab active" data-set-phase="focus">
+        <span id="focusTabText">Concentración</span>
+        <span class="tab-count" id="focusTabCount">0</span>
+      </button>
+      <button type="button" class="phase-tab" data-set-phase="short-rest">
+        <span id="shortRestTabText">Descanso corto</span>
+      </button>
+      <button type="button" class="phase-tab" data-set-phase="long-rest" id="longRestTab">
+        <span>Descanso largo</span>
+      </button>
+    </nav>
+
+    <!-- Physical Clock Mount (4 interchangeable faces) -->
+    <div class="clock-stage">
+      <!-- FACE 1: ANILLO MINIMALISTA (DEFAULT) -->
+      <div class="face-panel" data-face-view="ring">
+        <div class="ring-wrap">
+          <svg class="ring-svg" viewBox="0 0 280 280" aria-hidden="true">
+            <circle cx="140" cy="140" r="128" fill="none" stroke="var(--ring-track)" stroke-width="5" />
+            <circle
+              id="ringProgress"
+              cx="140"
+              cy="140"
+              r="128"
+              fill="none"
+              stroke="var(--active-accent)"
+              stroke-width="5"
+              stroke-linecap="round"
+              stroke-dasharray="804.25"
+              stroke-dashoffset="0"
+            />
+          </svg>
+          <div class="ring-time" id="ringTime">25:00</div>
+          <div class="ring-sub" id="ringSub"></div>
+        </div>
+      </div>
+
+      <!-- FACE 2: DIAL MECÁNICO (TIME TIMER) -->
+      <div class="face-panel" data-face-view="dial">
+        <div class="dial-housing">
+          <svg viewBox="0 0 260 260" style="width:100%;height:100%">
+            <circle cx="130" cy="130" r="118" fill="var(--dial-face)" stroke="var(--border-subtle)" stroke-width="1.5" />
+            <path id="dialWedge" d="" fill="var(--active-accent)" opacity="0.88" />
+            <g id="dialTicks"></g>
+            <g id="dialNumerals"></g>
+            <circle cx="130" cy="130" r="22" fill="var(--knob-bg)" />
+            <line id="dialNeedle" x1="130" y1="130" x2="130" y2="110" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="face-readout" id="dialReadout">25:00</div>
+      </div>
+
+      <!-- FACE 3: RELOJ DE ARENA -->
+      <div class="face-panel" data-face-view="hourglass">
+        <div class="hourglass-housing" id="hourglassHousing">
+          <svg width="190" height="258" viewBox="0 0 210 286">
+            <defs>
+              <clipPath id="clipTop">
+                <path d="M 48 34 L 162 34 C 162 96 116 126 108 140 L 102 140 C 94 126 48 96 48 34 Z" />
+              </clipPath>
+              <clipPath id="clipBot">
+                <path d="M 102 146 L 108 146 C 116 160 162 190 162 252 L 48 252 C 48 190 94 160 102 146 Z" />
+              </clipPath>
+            </defs>
+            <rect x="26" y="16" width="158" height="14" rx="5" fill="var(--frame-metal)" />
+            <rect x="26" y="256" width="158" height="14" rx="5" fill="var(--frame-metal)" />
+            <rect x="35" y="30" width="5" height="226" rx="2.5" fill="var(--frame-metal)" opacity="0.7" />
+            <rect x="170" y="30" width="5" height="226" rx="2.5" fill="var(--frame-metal)" opacity="0.7" />
+            <path d="M 48 34 L 162 34 C 162 96 116 126 108 140 L 108 146 C 116 160 162 190 162 252 L 48 252 C 48 190 94 160 102 146 L 102 140 C 94 126 48 96 48 34 Z" fill="var(--glass-fill)" stroke="var(--glass-stroke)" stroke-width="2.2" />
+            <g clip-path="url(#clipTop)">
+              <rect id="sandTop" x="40" y="42" width="130" height="100" fill="var(--active-accent)" />
+            </g>
+            <line id="sandStream" class="sand-stream" x1="105" y1="140" x2="105" y2="250" stroke="var(--active-accent)" stroke-width="2.4" stroke-linecap="round" />
+            <g clip-path="url(#clipBot)">
+              <path id="sandBot" d="M 40 252 Q 105 248 170 252 L 170 260 L 40 260 Z" fill="var(--active-accent)" />
+            </g>
+          </svg>
+        </div>
+        <div class="face-readout" id="hourglassReadout">25:00</div>
+      </div>
+
+      <!-- FACE 4: FLIP CLOCK -->
+      <div class="face-panel" data-face-view="flip">
+        <div class="flip-case">
+          <div class="flip-group">
+            <div class="flip-card" id="flipM1"><span>2</span></div>
+            <div class="flip-card" id="flipM2"><span>5</span></div>
+          </div>
+          <div class="flip-colon">:</div>
+          <div class="flip-group">
+            <div class="flip-card" id="flipS1"><span>0</span></div>
+            <div class="flip-card" id="flipS2"><span>0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Subtle Cycle Tally -->
+    <div class="cycle-tally" id="cycleTally" title="Bloques completados en el ciclo"></div>
+
+    <!-- Quiet Single-Line Intent (Click to set task inline) -->
+    <div class="intent-area">
+      <button type="button" class="intent-display" id="intentDisplay">
+        «¿En qué te vas a enfocar hoy?»
+      </button>
+      <input
+        type="text"
+        class="intent-input"
+        id="intentInput"
+        placeholder="Escribe una sola tarea y pulsa Enter..."
+        autocomplete="off"
+      />
+    </div>
+
+    <!-- Quiet Status Toast -->
+    <div class="quiet-toast" id="quietToast"></div>
+  </main>
+
+  <!-- ============================================================
+       BOTTOM FLOATING CAPSULE DOCK
+  ============================================================ -->
+  <div class="bottom-dock zen-chrome" id="bottomDock">
+    <!-- Idle / Ready State -->
+    <button type="button" class="dock-btn" id="btnSoundPopover" title="Sonido ambiente">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>
+      </svg>
+      <span id="ambientLabel">Ambiente</span>
+    </button>
+
+    <!-- Active-only interruption controls (shown while running focus) -->
+    <button type="button" class="dock-btn" id="btnIntInternal" style="display:none" title="Registrar interrupción interna sin frenar el reloj">
+      ⚡ Interna
+    </button>
+    <button type="button" class="dock-btn" id="btnIntExternal" style="display:none" title="Registrar interrupción externa sin frenar el reloj">
+      🔔 Externa
+    </button>
+
+    <!-- Primary Action -->
+    <button type="button" class="dock-primary" id="btnPrimary">Empezar</button>
+
+    <!-- Active-only annulment (Pomodoro honesty) -->
+    <button type="button" class="dock-danger" id="btnAnnul" style="display:none" title="Anular bloque (no cuenta como completado)">
+      Anular
+    </button>
+
+    <!-- PiP Floating Timer -->
+    <button type="button" class="dock-btn" id="btnPiP" title="Ventana flotante (Picture-in-Picture)">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/>
+      </svg>
+    </button>
+
+    <!-- Tasks & Parking Lot Drawer -->
+    <button type="button" class="dock-btn" data-open-drawer="tasks" title="Tareas y bandeja de estacionamiento">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <span>Tareas</span>
+    </button>
+  </div>
+
+  <!-- ============================================================
+       FLOATING POPOVERS (AMBIENT SOUND, INTERRUPTION CAPTURE, ANNUL)
+  ============================================================ -->
+  <!-- 1. Ambient Sound Popover -->
+  <div class="floating-popover" id="popoverAmbient">
+    <div class="popover-title">
+      <span>Sonido ambiente (sintetizado)</span>
+      <button type="button" class="close-btn" data-close-popovers>×</button>
+    </div>
+    <div class="sound-grid">
+      <button type="button" class="sound-card" data-ambient="rain">🌧️ Lluvia suave</button>
+      <button type="button" class="sound-card" data-ambient="brown">🌊 Ruido marrón</button>
+      <button type="button" class="sound-card" data-ambient="wind">🌲 Bosque / viento</button>
+      <button type="button" class="sound-card" data-ambient="fire">🔥 Chimenea</button>
+    </div>
+    <div class="volume-row">
+      <span>Volumen</span>
+      <input type="range" id="ambientVolume" min="0" max="100" value="35" />
+      <button type="button" class="pill-switch" id="ambientStopBtn">Silenciar</button>
+    </div>
+  </div>
+
+  <!-- 2. Interruption Capture Popover (never stops clock) -->
+  <div class="floating-popover" id="popoverInterrupt">
+    <div class="popover-title">
+      <span id="interruptPopTitle">⚡ Estacionar interrupción interna</span>
+      <button type="button" class="close-btn" data-close-popovers>×</button>
+    </div>
+    <form class="inline-form" id="interruptForm">
+      <input type="text" id="interruptInput" placeholder="Anota en 3 palabras y vuelve al foco..." autocomplete="off" />
+      <button type="submit" class="dock-primary" style="padding:9px 16px;font-size:13px">Guardar</button>
+    </form>
+  </div>
+
+  <!-- 3. Annul Block Popover (Pomodoro atomicity) -->
+  <div class="floating-popover" id="popoverAnnul">
+    <div class="popover-title">
+      <span>Anular bloque (medición honesta)</span>
+      <button type="button" class="close-btn" data-close-popovers>×</button>
+    </div>
+    <p style="font-size:12.5px;color:var(--text-secondary);margin-bottom:12px;line-height:1.45">
+      No suma como bloque completado, pero registrar qué te cortó ayuda a mejorar tu foco.
+    </p>
+    <div class="option-grid">
+      <button type="button" class="option-tile" data-annul-reason="Interrupción interna">
+        <div class="option-tile-title">⚡ Interna</div>
+        <div class="option-tile-sub">Me distraje o cambié de tema</div>
+      </button>
+      <button type="button" class="option-tile" data-annul-reason="Interrupción externa">
+        <div class="option-tile-title">🔔 Externa</div>
+        <div class="option-tile-sub">Alguien me llamó o urgencia</div>
+      </button>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       SLIDE-OVER DRAWERS (LAYERS 3 & 4)
+  ============================================================ -->
+  <div class="drawer-backdrop" id="drawerBackdrop"></div>
+
+  <!-- DRAWER: TAREAS Y ESTACIONAMIENTO -->
+  <aside class="drawer" id="drawerTasks" aria-label="Tareas y estacionamiento">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Tareas y foco</h2>
+      <button type="button" class="close-btn" data-close-drawers>×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="drawer-tabs">
+        <button type="button" class="drawer-tab active" data-tasks-tab="list">Tareas</button>
+        <button type="button" class="drawer-tab" data-tasks-tab="parking">Estacionamiento (<span id="parkingTabCount">0</span>)</button>
+      </div>
+
+      <div id="tasksTabList" style="display:flex;flex-direction:column;gap:10px">
+        <form class="inline-form" id="addTaskForm">
+          <input type="text" id="newTaskInput" placeholder="Nueva tarea..." autocomplete="off" />
+          <input type="number" id="newTaskEst" min="1" max="12" value="2" title="Estimación en bloques" style="width:54px;text-align:center" />
+          <button type="submit" class="dock-primary" style="padding:9px 14px;font-size:13px">+</button>
+        </form>
+        <div id="taskListContainer" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+
+      <div id="tasksTabParking" style="display:none;flex-direction:column;gap:8px">
+        <p style="font-size:12.5px;color:var(--text-secondary);line-height:1.45">
+          Ideas e interrupciones capturadas durante tus bloques para no perder el hilo.
+        </p>
+        <div id="parkingListContainer" style="display:flex;flex-direction:column;gap:8px"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- DRAWER: APARIENCIA (CARÁTULAS + ATMÓSFERAS) -->
+  <aside class="drawer" id="drawerAppearance" aria-label="Apariencia">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Apariencia</h2>
+      <button type="button" class="close-btn" data-close-drawers>×</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="section-label">Estilo del reloj</div>
+        <div class="option-grid">
+          <button type="button" class="option-tile active" data-set-face="ring">
+            <div class="option-tile-title">Anillo</div>
+            <div class="option-tile-sub">Minimalista y limpio</div>
+          </button>
+          <button type="button" class="option-tile" data-set-face="dial">
+            <div class="option-tile-title">Dial mecánico</div>
+            <div class="option-tile-sub">Masa visual tipo Braun</div>
+          </button>
+          <button type="button" class="option-tile" data-set-face="hourglass">
+            <div class="option-tile-title">Reloj de arena</div>
+            <div class="option-tile-sub">Contemplativo · gira 180°</div>
+          </button>
+          <button type="button" class="option-tile" data-set-face="flip">
+            <div class="option-tile-title">Flip Clock</div>
+            <div class="option-tile-sub">Placas abatibles</div>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Atmósfera de Rumbo</div>
+        <div class="option-grid">
+          <button type="button" class="option-tile active" data-set-theme="noche">
+            <div class="option-tile-title">Noche</div>
+            <div class="option-tile-sub">Cielo sereno oscuro</div>
+          </button>
+          <button type="button" class="option-tile" data-set-theme="atelier">
+            <div class="option-tile-title">Atelier</div>
+            <div class="option-tile-sub">Papel mate claro</div>
+          </button>
+          <button type="button" class="option-tile" data-set-theme="cartografia">
+            <div class="option-tile-title">Cartografía</div>
+            <div class="option-tile-sub">Pergamino cálido</div>
+          </button>
+          <button type="button" class="option-tile" data-set-theme="bosque">
+            <div class="option-tile-title">Bosque</div>
+            <div class="option-tile-sub">Pino y niebla</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- DRAWER: RITMO Y AJUSTES (AQUI VIVEN 25/5, 50/10, 90/20, FLOWTIME) -->
+  <aside class="drawer" id="drawerSettings" aria-label="Ritmo y ajustes">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Ritmo y ajustes</h2>
+      <button type="button" class="close-btn" data-close-drawers>×</button>
+    </div>
+    <div class="drawer-body">
+      <div>
+        <div class="section-label">Modo de trabajo</div>
+        <div class="option-grid">
+          <button type="button" class="option-tile active" data-set-mode="25-5">
+            <div class="option-tile-title">Clásico (25 / 5)</div>
+            <div class="option-tile-sub">Ideal para empezar</div>
+          </button>
+          <button type="button" class="option-tile" data-set-mode="50-10">
+            <div class="option-tile-title">Inmersión (50 / 10)</div>
+            <div class="option-tile-sub">Código o estudio denso</div>
+          </button>
+          <button type="button" class="option-tile" data-set-mode="90-20">
+            <div class="option-tile-title">Profundo (90 / 20)</div>
+            <div class="option-tile-sub">Ciclos largos</div>
+          </button>
+          <button type="button" class="option-tile" data-set-mode="flowtime">
+            <div class="option-tile-title">Flowtime (Libre)</div>
+            <div class="option-tile-sub">Sin corte · descanso ~1/5</div>
+          </button>
+        </div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div class="section-label">Comportamiento</div>
+        <div class="toggle-row">
+          <span>Ocultar botones al no mover el mouse</span>
+          <button type="button" class="pill-switch on" id="settingAutoHide">Activo</button>
+        </div>
+        <div class="toggle-row">
+          <span>Campana suave al cambiar de fase</span>
+          <button type="button" class="pill-switch on" id="settingChime">Activo</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label">Velocidad de prueba (solo prototipo)</div>
+        <div class="option-grid" style="grid-template-columns:repeat(3,1fr)">
+          <button type="button" class="option-tile active" data-set-speed="1"><div class="option-tile-title" style="text-align:center">1× real</div></button>
+          <button type="button" class="option-tile" data-set-speed="30"><div class="option-tile-title" style="text-align:center">30×</div></button>
+          <button type="button" class="option-tile" data-set-speed="120"><div class="option-tile-title" style="text-align:center">120×</div></button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- DRAWER: ESTADÍSTICAS Y DIAGNÓSTICO -->
+  <aside class="drawer" id="drawerStats" aria-label="Estadísticas de foco">
+    <div class="drawer-header">
+      <h2 class="drawer-title">Diagnóstico de foco</h2>
+      <button type="button" class="close-btn" data-close-drawers>×</button>
+    </div>
+    <div class="drawer-body">
+      <div class="option-grid">
+        <div class="stat-card">
+          <div class="section-label" style="margin:0">Bloques válidos</div>
+          <div class="stat-num" id="statBlocks">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="section-label" style="margin:0">Foco real</div>
+          <div class="stat-num" id="statMinutes">0 m</div>
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="section-label" style="margin:0">Estimado vs. Real (tarea activa)</div>
+        <div class="stat-num" id="statCalibration" style="font-size:18px">—</div>
+        <div style="font-size:12px;color:var(--text-secondary);margin-top:4px" id="statCalibrationSub">
+          Completa bloques para calibrar tus estimaciones.
+        </div>
+      </div>
+
+      <div class="stat-card">
+        <div class="section-label" style="margin:0">Interrupciones (internas vs. externas)</div>
+        <div style="font-size:13px;color:var(--text-secondary);margin-top:6px" id="statIntSummary">0 internas · 0 externas</div>
+        <div class="ratio-bar">
+          <div id="statBarInt" style="background:var(--warn-accent);width:0%"></div>
+          <div id="statBarExt" style="background:var(--focus-accent);width:0%"></div>
+        </div>
+      </div>
+
+      <div id="statAnnulledBox" class="stat-card" style="display:none">
+        <div class="section-label" style="margin:0">Bloques anulados (dato honesto)</div>
+        <div id="statAnnulledList" style="display:flex;flex-direction:column;gap:6px;margin-top:8px;font-size:12.5px;color:var(--text-secondary)"></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Fallback Mini Floating Timer -->
+  <div class="mini-float" id="miniFloat">
+    <span style="font-family:var(--font-mono);font-weight:700;font-size:15px" id="miniFloatTime">25:00</span>
+    <span style="font-size:12px;color:var(--text-secondary)" id="miniFloatPhase">Foco</span>
+    <button type="button" class="close-btn" id="closeMiniFloat" style="width:24px;height:24px;font-size:13px">×</button>
+  </div>
+
+  <!-- Hidden Canvas & Video for Real Picture-in-Picture -->
+  <canvas id="pipCanvas" width="360" height="200" style="display:none"></canvas>
+  <video id="pipVideo" muted playsinline style="display:none"></video>
+
+  <script>
+    (() => {
+      const MODES = {
+        "25-5": { id: "25-5", focusMin: 25, shortMin: 5, longMin: 15, flowtime: false },
+        "50-10": { id: "50-10", focusMin: 50, shortMin: 10, longMin: 20, flowtime: false },
+        "90-20": { id: "90-20", focusMin: 90, shortMin: 20, longMin: 30, flowtime: false },
+        flowtime: { id: "flowtime", focusMin: 0, shortMin: 5, longMin: 15, flowtime: true },
+      };
+
+      const state = {
+        theme: "noche",
+        face: "ring",
+        modeId: "25-5",
+        phase: "focus", // "focus" | "short-rest" | "long-rest"
+        running: false,
+        elapsedSec: 0,
+        targetSec: 25 * 60,
+        speed: 1,
+        autoHide: true,
+        chimeEnabled: true,
+
+        completedToday: 0,
+        cycleCount: 0,
+        totalFocusSec: 0,
+
+        tasks: [
+          { id: "t1", title: "Diseñar motor de sesiones en @rumbo/core", est: 3, done: 0 },
+          { id: "t2", title: "Estudiar Arquitectura Hexagonal", est: 2, done: 0 },
+          { id: "t3", title: "Revisar presupuesto mensual", est: 1, done: 0 },
+        ],
+        activeTaskId: null, // starts clean & optional!
+        interruptions: [], // { id, type, note, status }
+        annulled: [], // { reason, elapsedSec }
+
+        activeDrawer: null,
+        activePopover: null,
+        captureType: null,
+        ambientType: null,
+        ambientVolume: 0.35,
+
+        rafId: null,
+        lastTick: 0,
+        idleTimer: null,
+        lastFlip: ["", "", "", ""],
+        pipActive: false,
+      };
+
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+
+      // Elements
+      const ringProgress = document.getElementById("ringProgress");
+      const ringTime = document.getElementById("ringTime");
+      const ringSub = document.getElementById("ringSub");
+      const dialWedge = document.getElementById("dialWedge");
+      const dialNeedle = document.getElementById("dialNeedle");
+      const dialReadout = document.getElementById("dialReadout");
+      const hourglassHousing = document.getElementById("hourglassHousing");
+      const sandTop = document.getElementById("sandTop");
+      const sandBot = document.getElementById("sandBot");
+      const sandStream = document.getElementById("sandStream");
+      const hourglassReadout = document.getElementById("hourglassReadout");
+      const flipCards = ["flipM1", "flipM2", "flipS1", "flipS2"].map((id) => document.getElementById(id));
+
+      const cycleTally = document.getElementById("cycleTally");
+      const intentDisplay = document.getElementById("intentDisplay");
+      const intentInput = document.getElementById("intentInput");
+      const quietToast = document.getElementById("quietToast");
+
+      const btnPrimary = document.getElementById("btnPrimary");
+      const btnIntInternal = document.getElementById("btnIntInternal");
+      const btnIntExternal = document.getElementById("btnIntExternal");
+      const btnAnnul = document.getElementById("btnAnnul");
+      const btnSoundPopover = document.getElementById("btnSoundPopover");
+      const ambientLabel = document.getElementById("ambientLabel");
+
+      const focusTabText = document.getElementById("focusTabText");
+      const focusTabCount = document.getElementById("focusTabCount");
+      const shortRestTabText = document.getElementById("shortRestTabText");
+      const longRestTab = document.getElementById("longRestTab");
+
+      const drawerBackdrop = document.getElementById("drawerBackdrop");
+      const drawers = {
+        tasks: document.getElementById("drawerTasks"),
+        appearance: document.getElementById("drawerAppearance"),
+        settings: document.getElementById("drawerSettings"),
+        stats: document.getElementById("drawerStats"),
+      };
+      const popovers = {
+        ambient: document.getElementById("popoverAmbient"),
+        interrupt: document.getElementById("popoverInterrupt"),
+        annul: document.getElementById("popoverAnnul"),
+      };
+
+      /* ============================================================
+         SCENERY STARS & DIAL TICKS
+      ============================================================ */
+      function initScenery() {
+        const container = document.getElementById("sceneryNoche");
+        for (let i = 0; i < 65; i++) {
+          const s = document.createElement("span");
+          s.className = "star";
+          s.style.left = `${(Math.random() * 100).toFixed(2)}%`;
+          s.style.top = `${(Math.random() * 62).toFixed(2)}%`;
+          s.style.animationDelay = `${(Math.random() * 5).toFixed(2)}s`;
+          s.style.width = s.style.height = Math.random() > 0.82 ? "3px" : "2px";
+          container.appendChild(s);
+        }
+
+        const ticks = document.getElementById("dialTicks");
+        const nums = document.getElementById("dialNumerals");
+        for (let i = 0; i < 60; i++) {
+          const a = (i * 6 - 90) * (Math.PI / 180);
+          const maj = i % 5 === 0;
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("x1", (130 + (maj ? 100 : 106) * Math.cos(a)).toFixed(1));
+          l.setAttribute("y1", (130 + (maj ? 100 : 106) * Math.sin(a)).toFixed(1));
+          l.setAttribute("x2", (130 + 112 * Math.cos(a)).toFixed(1));
+          l.setAttribute("y2", (130 + 112 * Math.sin(a)).toFixed(1));
+          l.setAttribute("stroke", maj ? "var(--tick-major)" : "var(--tick-minor)");
+          l.setAttribute("stroke-width", maj ? "2" : "1.1");
+          ticks.appendChild(l);
+          if (maj) {
+            const t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            t.setAttribute("x", (130 + 88 * Math.cos(a)).toFixed(1));
+            t.setAttribute("y", (130 + 88 * Math.sin(a) + 4).toFixed(1));
+            t.setAttribute("text-anchor", "middle");
+            t.setAttribute("font-size", "10");
+            t.setAttribute("font-weight", "700");
+            t.setAttribute("font-family", "var(--font-mono)");
+            t.setAttribute("fill", "var(--text-secondary)");
+            t.textContent = String(i);
+            nums.appendChild(t);
+          }
+        }
+      }
+
+      /* ============================================================
+         PROCEDURAL AMBIENT SOUND ENGINE (WEB AUDIO API)
+      ============================================================ */
+      let audioCtx = null;
+      let ambientNodes = null;
+
+      function ensureAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playChime() {
+        if (!state.chimeEnabled) return;
+        try {
+          const ctx = ensureAudio();
+          [523.25, 659.25].forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const t0 = ctx.currentTime + idx * 0.16;
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(0.055, t0 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.48);
+            osc.connect(g).connect(ctx.destination);
+            osc.start(t0);
+            osc.stop(t0 + 0.5);
+          });
+        } catch {}
+      }
+
+      function stopAmbient() {
+        if (ambientNodes) {
+          try {
+            ambientNodes.source.stop();
+            ambientNodes.gain.disconnect();
+          } catch {}
+          ambientNodes = null;
+        }
+        state.ambientType = null;
+        document.querySelectorAll("[data-ambient]").forEach((b) => b.classList.remove("active"));
+        btnSoundPopover.classList.remove("active");
+        ambientLabel.textContent = "Ambiente";
+      }
+
+      function startAmbient(type) {
+        if (state.ambientType === type) {
+          stopAmbient();
+          return;
+        }
+        stopAmbient();
+        try {
+          const ctx = ensureAudio();
+          const bufferSize = ctx.sampleRate * 3;
+          const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+
+          let lastOut = 0;
+          for (let i = 0; i < bufferSize; i++) {
+            const white = Math.random() * 2 - 1;
+            if (type === "brown" || type === "fire") {
+              data[i] = (lastOut + 0.025 * white) / 1.025;
+              lastOut = data[i];
+              data[i] *= 3.2;
+              if (type === "fire" && Math.random() > 0.9986) {
+                data[i] += (Math.random() - 0.5) * 0.65;
+              }
+            } else {
+              // Pink-ish rain / wind
+              lastOut = 0.96 * lastOut + 0.04 * white;
+              data[i] = type === "rain" ? white * 0.35 + lastOut * 0.9 : lastOut * 2.4;
+            }
+          }
+
+          const source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.loop = true;
+
+          const filter = ctx.createBiquadFilter();
+          if (type === "rain") {
+            filter.type = "bandpass";
+            filter.frequency.value = 1100;
+            filter.Q.value = 0.6;
+          } else if (type === "wind") {
+            filter.type = "bandpass";
+            filter.frequency.value = 420;
+            filter.Q.value = 1.4;
+          } else if (type === "fire") {
+            filter.type = "lowpass";
+            filter.frequency.value = 650;
+          } else {
+            filter.type = "lowpass";
+            filter.frequency.value = 340;
+          }
+
+          const gain = ctx.createGain();
+          gain.gain.value = state.ambientVolume * 0.25;
+
+          source.connect(filter).connect(gain).connect(ctx.destination);
+          source.start();
+
+          ambientNodes = { source, filter, gain };
+          state.ambientType = type;
+
+          const names = { rain: "Lluvia", brown: "Marrón", wind: "Bosque", fire: "Chimenea" };
+          document.querySelectorAll("[data-ambient]").forEach((b) => b.classList.toggle("active", b.dataset.ambient === type));
+          btnSoundPopover.classList.add("active");
+          ambientLabel.textContent = names[type];
+        } catch {
+          showToast("No se pudo iniciar el audio en este navegador.");
+        }
+      }
+
+      /* ============================================================
+         REAL PICTURE-IN-PICTURE (CANVAS STREAM + FALLBACK)
+      ============================================================ */
+      const pipCanvas = document.getElementById("pipCanvas");
+      const pipCtx = pipCanvas.getContext("2d");
+      const pipVideo = document.getElementById("pipVideo");
+      const miniFloat = document.getElementById("miniFloat");
+
+      function drawPiPFrame(timeStr, phaseStr) {
+        const bg = getComputedStyle(htmlEl).getPropertyValue("--bg-base").trim() || "#0d1226";
+        const fg = getComputedStyle(htmlEl).getPropertyValue("--text-primary").trim() || "#ffffff";
+        const acc = getComputedStyle(htmlEl).getPropertyValue("--active-accent").trim() || "#9b87f5";
+
+        pipCtx.fillStyle = bg;
+        pipCtx.fillRect(0, 0, 360, 200);
+        pipCtx.fillStyle = acc;
+        pipCtx.fillRect(0, 0, 360, 6);
+
+        pipCtx.fillStyle = fg;
+        pipCtx.font = "600 72px Inter, sans-serif";
+        pipCtx.textAlign = "center";
+        pipCtx.textBaseline = "middle";
+        pipCtx.fillText(timeStr, 180, 98);
+
+        pipCtx.fillStyle = acc;
+        pipCtx.font = "600 18px Inter, sans-serif";
+        pipCtx.fillText(phaseStr, 180, 158);
+      }
+
+      async function togglePiP() {
+        if (document.pictureInPictureElement) {
+          await document.exitPictureInPicture();
+          state.pipActive = false;
+          document.getElementById("btnPiP").classList.remove("active");
+          return;
+        }
+        try {
+          drawPiPFrame(getFormattedDisplay(), getPhaseHumanName());
+          if (!pipVideo.srcObject && pipCanvas.captureStream) {
+            pipVideo.srcObject = pipCanvas.captureStream(2);
+          }
+          await pipVideo.play();
+          await pipVideo.requestPictureInPicture();
+          state.pipActive = true;
+          document.getElementById("btnPiP").classList.add("active");
+        } catch {
+          // Graceful fallback mini widget inside page
+          miniFloat.classList.toggle("visible");
+          document.getElementById("btnPiP").classList.toggle("active", miniFloat.classList.contains("visible"));
+        }
+      }
+
+      pipVideo.addEventListener("leavepictureinpicture", () => {
+        state.pipActive = false;
+        document.getElementById("btnPiP").classList.remove("active");
+      });
+
+      /* ============================================================
+         HELPERS & ZEN IDLE
+      ============================================================ */
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function calcFlowtimeRestMin(focusSec) {
+        return Math.min(30, Math.max(3, Math.round(focusSec / 60 / 5)));
+      }
+
+      function getActiveTask() {
+        return state.tasks.find((t) => t.id === state.activeTaskId) || null;
+      }
+
+      function getPhaseHumanName() {
+        const mode = MODES[state.modeId];
+        if (state.phase === "focus") return mode.flowtime ? "Flowtime · Foco" : "Concentración";
+        if (state.phase === "long-rest") return "Descanso largo";
+        return mode.flowtime ? "Descanso proporcional" : "Descanso corto";
+      }
+
+      function getFormattedDisplay() {
+        const mode = MODES[state.modeId];
+        if (state.phase === "focus" && mode.flowtime) return formatMMSS(state.elapsedSec);
+        return formatMMSS(Math.max(0, state.targetSec - state.elapsedSec));
+      }
+
+      function showToast(msg, ms = 3600) {
+        quietToast.textContent = msg;
+        quietToast.classList.add("visible");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => quietToast.classList.remove("visible"), ms);
+      }
+
+      function wakeControls() {
+        bodyEl.classList.remove("zen-idle");
+        clearTimeout(state.idleTimer);
+        if (
+          state.running &&
+          state.phase === "focus" &&
+          state.autoHide &&
+          !state.activeDrawer &&
+          !state.activePopover &&
+          !intentInput.classList.contains("open")
+        ) {
+          state.idleTimer = setTimeout(() => {
+            if (state.running && state.phase === "focus" && state.autoHide && !state.activeDrawer && !state.activePopover) {
+              bodyEl.classList.add("zen-idle");
+            }
+          }, 3500);
+        }
+      }
+
+      ["mousemove", "mousedown", "wheel", "scroll", "keydown", "touchstart"].forEach((e) =>
+        window.addEventListener(e, wakeControls, { passive: true })
+      );
+
+      /* ============================================================
+         RENDER CLOCK FACES & UI
+      ============================================================ */
+      function describeWedge(cx, cy, r, endDeg) {
+        if (endDeg <= 0.1) return "";
+        if (endDeg >= 359.9) return `M ${cx} ${cy - r} A ${r} ${r} 0 1 1 ${cx - 0.01} ${cy - r} Z`;
+        const rad = (endDeg - 90) * (Math.PI / 180);
+        const x = cx + r * Math.cos(rad);
+        const y = cy + r * Math.sin(rad);
+        return `M ${cx} ${cy} L ${cx} ${cy - r} A ${r} ${r} 0 ${endDeg > 180 ? 1 : 0} 1 ${x.toFixed(1)} ${y.toFixed(1)} Z`;
+      }
+
+      function renderClock() {
+        const mode = MODES[state.modeId];
+        const formatted = getFormattedDisplay();
+
+        let progress = 0; // 0 -> 1
+        let wedgeDeg = 0;
+        if (state.phase === "focus" && mode.flowtime) {
+          progress = Math.min(1, state.elapsedSec / (50 * 60));
+          wedgeDeg = ((state.elapsedSec % 3600) / 3600) * 360;
+          ringSub.textContent = state.running ? `Descanso ~${calcFlowtimeRestMin(state.elapsedSec)} min` : "Flowtime · Libre";
+        } else {
+          const rem = Math.max(0, state.targetSec - state.elapsedSec);
+          progress = state.targetSec > 0 ? Math.min(1, state.elapsedSec / state.targetSec) : 0;
+          const scaleMin = state.targetSec > 3600 ? state.targetSec / 60 : 60;
+          wedgeDeg = Math.min(360, (rem / 60 / scaleMin) * 360);
+          ringSub.textContent = "";
+        }
+
+        // 1. Ring
+        const circumference = 2 * Math.PI * 128;
+        const ringFill = state.phase === "focus" && mode.flowtime ? progress : 1 - progress;
+        ringProgress.style.strokeDashoffset = String(circumference * (1 - ringFill));
+        ringTime.textContent = formatted;
+
+        // 2. Dial
+        dialWedge.setAttribute("d", describeWedge(130, 130, 74, wedgeDeg));
+        const nr = (wedgeDeg - 90) * (Math.PI / 180);
+        dialNeedle.setAttribute("x2", (130 + 20 * Math.cos(nr)).toFixed(1));
+        dialNeedle.setAttribute("y2", (130 + 20 * Math.sin(nr)).toFixed(1));
+        dialReadout.textContent = formatted;
+
+        // 3. Hourglass
+        const topRemain = Math.max(0, 1 - progress);
+        const topH = 104 * topRemain;
+        sandTop.setAttribute("y", (140 - topH).toFixed(1));
+        sandTop.setAttribute("height", topH.toFixed(1));
+        const botPeak = 252 - progress * 92;
+        const botSide = 252 - Math.max(0, progress - 0.18) * 76;
+        sandBot.setAttribute("d", `M 40 ${botSide.toFixed(1)} Q 105 ${botPeak.toFixed(1)} 170 ${botSide.toFixed(1)} L 170 260 L 40 260 Z`);
+        sandStream.classList.toggle("flowing", state.running && topRemain > 0.01);
+        hourglassReadout.textContent = formatted;
+
+        // 4. Flip Clock
+        const [m, s] = formatted.split(":");
+        const digits = [m[0] || "0", m[1] || "0", s[0] || "0", s[1] || "0"];
+        digits.forEach((d, i) => {
+          if (state.lastFlip[i] !== d) {
+            const card = flipCards[i];
+            card.querySelector("span").textContent = d;
+            card.classList.remove("tick-anim");
+            void card.offsetWidth;
+            card.classList.add("tick-anim");
+            state.lastFlip[i] = d;
+          }
+        });
+
+        // Mini float & PiP
+        document.getElementById("miniFloatTime").textContent = formatted;
+        document.getElementById("miniFloatPhase").textContent = getPhaseHumanName();
+        if (state.pipActive) drawPiPFrame(formatted, getPhaseHumanName());
+      }
+
+      function renderChrome() {
+        const mode = MODES[state.modeId];
+        htmlEl.setAttribute("data-phase", state.phase);
+
+        focusTabText.textContent = mode.flowtime ? "Foco libre" : "Concentración";
+        focusTabCount.textContent = String(state.completedToday);
+        shortRestTabText.textContent = mode.flowtime ? "Descanso proporcional" : "Descanso corto";
+        longRestTab.style.display = mode.flowtime ? "none" : "inline-flex";
+
+        document.querySelectorAll(".phase-tab").forEach((t) => t.classList.toggle("active", t.dataset.setPhase === state.phase));
+
+        // Cycle dots (4 dots)
+        cycleTally.innerHTML = "";
+        for (let i = 0; i < 4; i++) {
+          const dot = document.createElement("span");
+          dot.className = "tally-dot" + (i < state.cycleCount % 4 || (state.cycleCount > 0 && state.cycleCount % 4 === 0 && state.phase === "long-rest") ? " done" : "");
+          cycleTally.appendChild(dot);
+        }
+
+        // Intent line
+        const task = getActiveTask();
+        if (task) {
+          intentDisplay.textContent = task.title;
+          intentDisplay.classList.add("has-task");
+        } else {
+          intentDisplay.textContent = "«¿En qué te vas a enfocar hoy?»";
+          intentDisplay.classList.remove("has-task");
+        }
+
+        // Dock state
+        const inActiveFocus = state.running && state.phase === "focus";
+        btnIntInternal.style.display = inActiveFocus ? "inline-flex" : "none";
+        btnIntExternal.style.display = inActiveFocus ? "inline-flex" : "none";
+        btnAnnul.style.display = inActiveFocus && !mode.flowtime ? "inline-flex" : "none";
+
+        if (!state.running) {
+          btnPrimary.textContent = state.phase === "focus" ? "Empezar" : "Iniciar descanso";
+        } else if (state.phase === "focus") {
+          btnPrimary.textContent = mode.flowtime ? "Terminar → Descanso" : "En foco…";
+          btnPrimary.style.opacity = mode.flowtime ? "1" : "0.75";
+        } else {
+          btnPrimary.textContent = "Saltar descanso";
+          btnPrimary.style.opacity = "1";
+        }
+        if (!state.running) btnPrimary.style.opacity = "1";
+
+        // Stats badge
+        const badge = document.getElementById("statsBadge");
+        badge.textContent = String(state.completedToday);
+        badge.classList.toggle("visible", state.completedToday > 0);
+
+        renderClock();
+      }
+
+      /* ============================================================
+         TIMER ENGINE
+      ============================================================ */
+      function setPhase(phase, autoStart = false) {
+        stopTimer();
+        state.phase = phase;
+        state.elapsedSec = 0;
+        const mode = MODES[state.modeId];
+        if (phase === "focus") state.targetSec = mode.flowtime ? 0 : mode.focusMin * 60;
+        else if (phase === "short-rest") state.targetSec = mode.shortMin * 60;
+        else state.targetSec = mode.longMin * 60;
+
+        renderChrome();
+        if (autoStart) startTimer();
+      }
+
+      function stopTimer() {
+        state.running = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+        bodyEl.classList.remove("zen-idle");
+        clearTimeout(state.idleTimer);
+      }
+
+      function startTimer() {
+        if (state.running) return;
+        state.running = true;
+        state.lastTick = performance.now();
+        renderChrome();
+        wakeControls();
+
+        function loop(now) {
+          if (!state.running) return;
+          const dt = ((now - state.lastTick) / 1000) * state.speed;
+          state.lastTick = now;
+          state.elapsedSec += dt;
+
+          const mode = MODES[state.modeId];
+          if (state.phase === "focus" && !mode.flowtime && state.elapsedSec >= state.targetSec) {
+            finishFocusBlock();
+            return;
+          }
+          if (state.phase !== "focus" && state.elapsedSec >= state.targetSec) {
+            stopTimer();
+            playChime();
+            showToast("Descanso terminado. Listo para el siguiente bloque.");
+            setPhase("focus", false);
+            return;
+          }
+
+          renderClock();
+          state.rafId = requestAnimationFrame(loop);
+        }
+
+        state.rafId = requestAnimationFrame(loop);
+      }
+
+      function finishFocusBlock() {
+        stopTimer();
+        playChime();
+        if (state.face === "hourglass") {
+          hourglassHousing.classList.add("flipping");
+          setTimeout(() => hourglassHousing.classList.remove("flipping"), 780);
+        }
+
+        const mode = MODES[state.modeId];
+        const focusedSec = mode.flowtime ? Math.round(state.elapsedSec) : state.targetSec;
+        state.completedToday += 1;
+        state.cycleCount += 1;
+        state.totalFocusSec += focusedSec;
+
+        const activeTask = getActiveTask();
+        if (activeTask) activeTask.done += 1;
+
+        if (mode.flowtime) {
+          const restMin = calcFlowtimeRestMin(focusedSec);
+          state.phase = "short-rest";
+          state.elapsedSec = 0;
+          state.targetSec = restMin * 60;
+          showToast(`Bloque completado. Tu descanso proporcional es de ${restMin} min.`);
+        } else if (state.cycleCount % 4 === 0) {
+          state.phase = "long-rest";
+          state.elapsedSec = 0;
+          state.targetSec = mode.longMin * 60;
+          showToast("¡Ciclo de 4 completado! Tómate un descanso largo lejos de la pantalla.");
+        } else {
+          state.phase = "short-rest";
+          state.elapsedSec = 0;
+          state.targetSec = mode.shortMin * 60;
+          showToast("Bloque completado. Levántate, bebe agua y descansa la vista.");
+        }
+
+        renderChrome();
+        renderDrawersData();
+        startTimer();
+      }
+
+      /* ============================================================
+         DRAWERS & POPOVERS MANAGEMENT
+      ============================================================ */
+      function closePopovers() {
+        Object.values(popovers).forEach((p) => p.classList.remove("open"));
+        state.activePopover = null;
+        state.captureType = null;
+        wakeControls();
+      }
+
+      function openPopover(name) {
+        const wasOpen = state.activePopover === name;
+        closePopovers();
+        closeDrawers();
+        if (!wasOpen) {
+          popovers[name].classList.add("open");
+          state.activePopover = name;
+          wakeControls();
+        }
+      }
+
+      function closeDrawers() {
+        Object.values(drawers).forEach((d) => d.classList.remove("open"));
+        drawerBackdrop.classList.remove("open");
+        document.querySelectorAll("[data-open-drawer]").forEach((b) => b.classList.remove("active"));
+        state.activeDrawer = null;
+        wakeControls();
+      }
+
+      function openDrawer(name) {
+        const wasOpen = state.activeDrawer === name;
+        closePopovers();
+        closeDrawers();
+        if (!wasOpen) {
+          renderDrawersData();
+          drawers[name].classList.add("open");
+          drawerBackdrop.classList.add("open");
+          document.querySelectorAll(`[data-open-drawer="${name}"]`).forEach((b) => b.classList.add("active"));
+          state.activeDrawer = name;
+          wakeControls();
+        }
+      }
+
+      function escapeHtml(s) {
+        return s.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+      }
+
+      function renderDrawersData() {
+        // Tasks
+        const listEl = document.getElementById("taskListContainer");
+        listEl.innerHTML = "";
+        state.tasks.forEach((t) => {
+          const item = document.createElement("div");
+          item.className = "task-item" + (t.id === state.activeTaskId ? " active" : "");
+          item.innerHTML = `
+            <div>
+              <div class="task-item-title">${escapeHtml(t.title)}</div>
+              <div class="task-item-meta">${t.done} / ${t.est} bloques</div>
+            </div>
+            <span style="font-size:11px;font-weight:700;color:var(--active-accent)">${t.id === state.activeTaskId ? "Activa" : "Elegir"}</span>
+          `;
+          item.addEventListener("click", () => {
+            state.activeTaskId = t.id;
+            renderChrome();
+            renderDrawersData();
+          });
+          listEl.appendChild(item);
+        });
+
+        // Parking lot
+        document.getElementById("parkingTabCount").textContent = String(state.interruptions.length);
+        const parkEl = document.getElementById("parkingListContainer");
+        parkEl.innerHTML = "";
+        if (state.interruptions.length === 0) {
+          parkEl.innerHTML = `<div style="font-size:13px;color:var(--text-muted)">Aún no estacionaste ninguna interrupción.</div>`;
+        } else {
+          state.interruptions.forEach((it) => {
+            const row = document.createElement("div");
+            row.className = "task-item";
+            row.style.cursor = "default";
+            row.innerHTML = `
+              <div>
+                <div class="task-item-title" style="font-size:13px">${it.type === "internal" ? "⚡" : "🔔"} ${escapeHtml(it.note)}</div>
+                <div class="task-item-meta">${it.type === "internal" ? "Interna" : "Externa"}</div>
+              </div>
+              <button type="button" class="pill-switch" data-promote-id="${it.id}">+ Tarea</button>
+            `;
+            parkEl.appendChild(row);
+          });
+        }
+
+        // Stats
+        document.getElementById("statBlocks").textContent = String(state.completedToday);
+        document.getElementById("statMinutes").textContent = `${Math.round(state.totalFocusSec / 60)} m`;
+
+        const activeTask = getActiveTask();
+        if (activeTask) {
+          document.getElementById("statCalibration").textContent = `Est. ${activeTask.est} · Real ${activeTask.done}`;
+          document.getElementById("statCalibrationSub").textContent = activeTask.title;
+        } else {
+          document.getElementById("statCalibration").textContent = "Sin tarea asignada";
+          document.getElementById("statCalibrationSub").textContent = "Asigna una tarea para comparar estimado vs. real.";
+        }
+
+        const intC = state.interruptions.filter((i) => i.type === "internal").length;
+        const extC = state.interruptions.filter((i) => i.type === "external").length;
+        const tot = intC + extC;
+        document.getElementById("statIntSummary").textContent = `${intC} internas · ${extC} externas`;
+        document.getElementById("statBarInt").style.width = tot ? `${(intC / tot) * 100}%` : "0%";
+        document.getElementById("statBarExt").style.width = tot ? `${(extC / tot) * 100}%` : "0%";
+
+        const annulBox = document.getElementById("statAnnulledBox");
+        if (state.annulled.length > 0) {
+          annulBox.style.display = "block";
+          document.getElementById("statAnnulledList").innerHTML = state.annulled
+            .map((a) => `<div>• ${escapeHtml(a.reason)} (cortado a los ${formatMMSS(a.elapsedSec)})</div>`)
+            .join("");
+        } else {
+          annulBox.style.display = "none";
+        }
+      }
+
+      /* ============================================================
+         EVENT WIRING
+      ============================================================ */
+      // Phase tabs
+      document.querySelectorAll(".phase-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          if (state.running && state.phase === "focus" && !MODES[state.modeId].flowtime) {
+            showToast("El bloque está corriendo. Usa «Anular» si necesitas cortarlo.");
+            return;
+          }
+          setPhase(tab.dataset.setPhase, false);
+        });
+      });
+
+      // Primary dock button
+      btnPrimary.addEventListener("click", () => {
+        const mode = MODES[state.modeId];
+        if (!state.running) {
+          startTimer();
+        } else if (state.phase === "focus" && mode.flowtime) {
+          finishFocusBlock();
+        } else if (state.phase !== "focus") {
+          setPhase("focus", false);
+        } else {
+          showToast("Bloque indivisible: si terminaste antes, repasa o pulsa Anular si te interrumpieron.");
+        }
+      });
+
+      // Interruptions (never stops clock)
+      btnIntInternal.addEventListener("click", () => {
+        state.captureType = "internal";
+        document.getElementById("interruptPopTitle").textContent = "⚡ Estacionar interrupción interna";
+        openPopover("interrupt");
+        document.getElementById("interruptInput").value = "";
+        document.getElementById("interruptInput").focus();
+      });
+
+      btnIntExternal.addEventListener("click", () => {
+        state.captureType = "external";
+        document.getElementById("interruptPopTitle").textContent = "🔔 Registrar interrupción externa";
+        openPopover("interrupt");
+        document.getElementById("interruptInput").value = "";
+        document.getElementById("interruptInput").focus();
+      });
+
+      document.getElementById("interruptForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const note = document.getElementById("interruptInput").value.trim() ||
+          (state.captureType === "internal" ? "Idea / pendiente propio" : "Interrupción externa");
+        state.interruptions.push({ id: String(Date.now()), type: state.captureType, note, status: "pending" });
+        closePopovers();
+        showToast("Estacionado sin frenar el reloj. Vuelve a tu tarea.");
+      });
+
+      // Annul block
+      btnAnnul.addEventListener("click", () => openPopover("annul"));
+      document.querySelectorAll("[data-annul-reason]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.annulled.push({ reason: btn.dataset.annulReason, elapsedSec: Math.round(state.elapsedSec) });
+          closePopovers();
+          setPhase("focus", false);
+          showToast("Bloque anulado y registrado como dato honesto.");
+        });
+      });
+
+      // Ambient sound popover
+      btnSoundPopover.addEventListener("click", () => openPopover("ambient"));
+      document.querySelectorAll("[data-ambient]").forEach((btn) => {
+        btn.addEventListener("click", () => startAmbient(btn.dataset.ambient));
+      });
+      document.getElementById("ambientVolume").addEventListener("input", (e) => {
+        state.ambientVolume = Number(e.target.value) / 100;
+        if (ambientNodes) ambientNodes.gain.gain.value = state.ambientVolume * 0.25;
+      });
+      document.getElementById("ambientStopBtn").addEventListener("click", stopAmbient);
+
+      // PiP
+      document.getElementById("btnPiP").addEventListener("click", togglePiP);
+      document.getElementById("closeMiniFloat").addEventListener("click", () => {
+        miniFloat.classList.remove("visible");
+        document.getElementById("btnPiP").classList.remove("active");
+      });
+
+      // Inline Task Intent
+      intentDisplay.addEventListener("click", () => {
+        const cur = getActiveTask();
+        intentInput.value = cur ? cur.title : "";
+        intentDisplay.style.display = "none";
+        intentInput.classList.add("open");
+        intentInput.focus();
+        wakeControls();
+      });
+
+      function commitInlineIntent() {
+        const val = intentInput.value.trim();
+        intentInput.classList.remove("open");
+        intentDisplay.style.display = "inline-block";
+        if (val) {
+          const existing = state.tasks.find((t) => t.title.toLowerCase() === val.toLowerCase());
+          if (existing) {
+            state.activeTaskId = existing.id;
+          } else {
+            const newTask = { id: "t" + Date.now(), title: val, est: 2, done: 0 };
+            state.tasks.unshift(newTask);
+            state.activeTaskId = newTask.id;
+          }
+        }
+        renderChrome();
+      }
+
+      intentInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") commitInlineIntent();
+        if (e.key === "Escape") {
+          intentInput.classList.remove("open");
+          intentDisplay.style.display = "inline-block";
+        }
+      });
+      intentInput.addEventListener("blur", commitInlineIntent);
+
+      // Drawers open/close
+      document.querySelectorAll("[data-open-drawer]").forEach((btn) => {
+        btn.addEventListener("click", () => openDrawer(btn.dataset.openDrawer));
+      });
+      document.querySelectorAll("[data-close-drawers]").forEach((btn) => btn.addEventListener("click", closeDrawers));
+      document.querySelectorAll("[data-close-popovers]").forEach((btn) => btn.addEventListener("click", closePopovers));
+      drawerBackdrop.addEventListener("click", closeDrawers);
+
+      // Tasks drawer tabs & add form
+      document.querySelectorAll("[data-tasks-tab]").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const which = tab.dataset.tasksTab;
+          document.querySelectorAll("[data-tasks-tab]").forEach((t) => t.classList.toggle("active", t === tab));
+          document.getElementById("tasksTabList").style.display = which === "list" ? "flex" : "none";
+          document.getElementById("tasksTabParking").style.display = which === "parking" ? "flex" : "none";
+        });
+      });
+
+      document.getElementById("addTaskForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const title = document.getElementById("newTaskInput").value.trim();
+        if (!title) return;
+        const est = Math.max(1, Math.min(12, Number(document.getElementById("newTaskEst").value) || 2));
+        const newTask = { id: "t" + Date.now(), title, est, done: 0 };
+        state.tasks.unshift(newTask);
+        state.activeTaskId = newTask.id;
+        document.getElementById("newTaskInput").value = "";
+        if (est > 5) showToast("Sugerencia: tareas de más de 5 bloques suelen rendir mejor si las divides.");
+        renderChrome();
+        renderDrawersData();
+      });
+
+      document.getElementById("parkingListContainer").addEventListener("click", (e) => {
+        const btn = e.target.closest("[data-promote-id]");
+        if (!btn) return;
+        const idx = state.interruptions.findIndex((i) => i.id === btn.dataset.promoteId);
+        if (idx === -1) return;
+        const it = state.interruptions[idx];
+        state.tasks.push({ id: "t" + Date.now(), title: it.note, est: 1, done: 0 });
+        showToast("Convertido en tarea.");
+        renderDrawersData();
+      });
+
+      // Appearance: faces & themes
+      document.querySelectorAll("[data-set-face]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.face = btn.dataset.setFace;
+          htmlEl.setAttribute("data-face", state.face);
+          document.querySelectorAll("[data-set-face]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderClock();
+        });
+      });
+
+      document.querySelectorAll("[data-set-theme]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.theme = btn.dataset.setTheme;
+          htmlEl.setAttribute("data-theme", state.theme);
+          document.querySelectorAll("[data-set-theme]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Settings: modes, auto-hide, chime, speed
+      document.querySelectorAll("[data-set-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.modeId = btn.dataset.setMode;
+          document.querySelectorAll("[data-set-mode]").forEach((b) => b.classList.toggle("active", b === btn));
+          setPhase("focus", false);
+        });
+      });
+
+      document.getElementById("settingAutoHide").addEventListener("click", (e) => {
+        state.autoHide = !state.autoHide;
+        e.target.classList.toggle("on", state.autoHide);
+        e.target.textContent = state.autoHide ? "Activo" : "Desactivado";
+        wakeControls();
+      });
+
+      document.getElementById("settingChime").addEventListener("click", (e) => {
+        state.chimeEnabled = !state.chimeEnabled;
+        e.target.classList.toggle("on", state.chimeEnabled);
+        e.target.textContent = state.chimeEnabled ? "Activo" : "Silenciado";
+      });
+
+      document.querySelectorAll("[data-set-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.speed = Number(btn.dataset.setSpeed);
+          document.querySelectorAll("[data-set-speed]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Init
+      initScenery();
+      renderChrome();
+      renderDrawersData();
+    })();
+  </script>
+</body>
+</html>

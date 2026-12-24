@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="cartografia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Ejercicio · Layout 1: Estudio Split</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      --bg-canvas: #e9dcc0;
+      --bg-surface: #fbf6ea;
+      --bg-subtle: #efe4cb;
+      --bg-elevated: #f6eedc;
+      --border-default: rgba(140, 114, 72, 0.28);
+      --border-strong: rgba(140, 114, 72, 0.52);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #877052;
+
+      --primary: #225e54;
+      --primary-hover: #194941;
+      --primary-soft: #dfeee9;
+      --primary-fg: #fbf6ea;
+
+      --accent: #b84f29;
+      --accent-soft: #f7e4da;
+      --ok: #225e54;
+      --ok-bg: #dfeee9;
+
+      --ring-track: rgba(44, 33, 21, 0.1);
+      --shadow-card: 0 2px 8px rgba(44, 33, 21, 0.08), 0 12px 28px rgba(44, 33, 21, 0.08);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-pill: 999px;
+    }
+
+    html[data-theme="atelier"] {
+      --bg-canvas: #f3f2ee;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eeede8;
+      --bg-elevated: #f8f7f4;
+      --border-default: rgba(17, 17, 17, 0.1);
+      --border-strong: rgba(17, 17, 17, 0.22);
+      --text-primary: #151517;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a93;
+      --primary: #17695b;
+      --primary-hover: #115347;
+      --primary-soft: rgba(23, 105, 91, 0.1);
+      --primary-fg: #ffffff;
+      --accent: #e0521f;
+      --accent-soft: rgba(224, 82, 31, 0.11);
+      --ok: #15803d;
+      --ok-bg: rgba(21, 128, 61, 0.1);
+      --ring-track: rgba(17, 17, 17, 0.08);
+      --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05), 0 12px 30px rgba(0, 0, 0, 0.05);
+    }
+
+    html[data-theme="oscuro"] {
+      --bg-canvas: #131316;
+      --bg-surface: #1b1b1f;
+      --bg-subtle: #25252b;
+      --bg-elevated: #202026;
+      --border-default: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-primary: #f4f4f6;
+      --text-secondary: #a8a8b3;
+      --text-muted: #767684;
+      --primary: #34a88f;
+      --primary-hover: #2c917b;
+      --primary-soft: rgba(52, 168, 143, 0.15);
+      --primary-fg: #0b1916;
+      --accent: #ff6b3d;
+      --accent-soft: rgba(255, 107, 61, 0.15);
+      --ok: #4ade80;
+      --ok-bg: rgba(74, 222, 128, 0.13);
+      --ring-track: rgba(255, 255, 255, 0.1);
+      --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    html[data-theme="cartografia"] body {
+      background-image:
+        repeating-radial-gradient(ellipse 75% 85% at 10% 18%, rgba(166, 139, 91, 0) 0 38px, rgba(166, 139, 91, 0.07) 38px 39px),
+        linear-gradient(180deg, #ecdfc5 0%, #e4d4b4 100%);
+    }
+
+    button, input, textarea { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Top Header */
+    .topbar {
+      height: 58px;
+      padding: 0 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid var(--border-default);
+      background: color-mix(in srgb, var(--bg-surface) 88%, transparent);
+      backdrop-filter: blur(12px);
+      flex-shrink: 0;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .back-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .goal-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .goal-title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .module-chip {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .deps-inline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-left: 4px;
+    }
+
+    .dep-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid color-mix(in srgb, var(--ok) 25%, transparent);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-default);
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .nav-tab.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .theme-switch {
+      display: flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-pill);
+      padding: 3px;
+      gap: 2px;
+    }
+    .theme-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: var(--radius-pill);
+    }
+    .theme-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+    }
+
+    .proto-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Main Split Workspace */
+    .main-stage {
+      flex: 1;
+      min-height: 0;
+      padding: 16px 20px 18px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.75fr) minmax(340px, 1fr);
+      gap: 16px;
+    }
+
+    .main-stage.hidden { display: none; }
+
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    /* Left: Routine Viewer */
+    .routine-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-default);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-elevated);
+    }
+
+    .day-pills {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-pill {
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+    .day-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .routine-tools {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tool-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 5px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tool-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .tool-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .routine-viewport {
+      flex: 1;
+      min-height: 0;
+      position: relative;
+      overflow: auto;
+      background: color-mix(in srgb, var(--bg-subtle) 65%, var(--bg-canvas));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .routine-img-wrap {
+      transition: transform 140ms ease;
+      transform-origin: center center;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .routine-img {
+      max-width: 100%;
+      max-height: calc(100vh - 205px);
+      border-radius: 12px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      border: 1px solid var(--border-default);
+      display: block;
+      user-select: none;
+    }
+
+    .routine-text-view {
+      width: 100%;
+      max-width: 680px;
+      align-self: flex-start;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px;
+    }
+    .routine-text-view.active { display: flex; }
+
+    .ex-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+    }
+    .ex-row.done { opacity: 0.58; }
+    .ex-row.done .ex-name { text-decoration: line-through; }
+
+    .ex-left { display: flex; align-items: center; gap: 12px; }
+    .ex-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 2px solid var(--border-strong);
+      background: transparent;
+      display: grid;
+      place-items: center;
+      color: var(--primary-fg);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .ex-row.done .ex-check {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+    .ex-name { font-weight: 700; font-size: 14.5px; }
+    .ex-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 2px; }
+    .ex-rest-tag {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+    }
+    .ex-rest-tag:hover { border-color: var(--accent); color: var(--accent); }
+
+    .routine-footer {
+      padding: 9px 16px;
+      border-top: 1px solid var(--border-default);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .paste-hint { display: flex; align-items: center; gap: 8px; }
+    kbd {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+    }
+
+    .complete-day-btn {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 6px 13px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .complete-day-btn:hover { background: var(--primary-hover); }
+
+    /* Right Rail */
+    .right-rail {
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      gap: 16px;
+      min-height: 0;
+    }
+
+    /* Timer Card */
+    .timer-card {
+      padding: 16px 18px;
+      gap: 14px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .seg-toggle {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-pill);
+      padding: 2px;
+    }
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+    }
+    .seg-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .timer-display-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .ring-box {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      flex-shrink: 0;
+    }
+    .ring-box svg { width: 96px; height: 96px; transform: rotate(-90deg); }
+    .ring-track { fill: none; stroke: var(--ring-track); stroke-width: 7; }
+    .ring-progress {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 120ms linear, stroke 180ms ease;
+    }
+    .ring-box.finished .ring-progress { stroke: var(--primary); }
+    .ring-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .timer-readout-wrap { flex: 1; min-width: 0; }
+    .timer-digits {
+      font-family: var(--font-mono);
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-status {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+    .timer-status.done {
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .preset-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .preset-btn {
+      flex: 1;
+      min-width: 56px;
+      padding: 7px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .preset-btn:hover { border-color: var(--accent); }
+    .preset-btn.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .timer-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .btn-primary-lg {
+      flex: 1;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .btn-primary-lg.running { background: var(--primary); }
+    .btn-ghost {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 10px 12px;
+      border-radius: 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .btn-ghost:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    /* Media Card */
+    .media-card {
+      padding: 14px 16px;
+      gap: 11px;
+    }
+
+    .yt-input-row {
+      display: flex;
+      gap: 6px;
+    }
+    .yt-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .yt-input:focus { border-color: var(--primary); }
+
+    .yt-load-btn {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .yt-frame-wrap {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0d0d10;
+      border: 1px solid var(--border-default);
+      flex-shrink: 0;
+      transition: all 180ms ease;
+    }
+    .yt-frame-wrap.audio-compact {
+      aspect-ratio: auto;
+      height: 62px;
+    }
+    .yt-frame-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .queue-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-elevated);
+      text-align: left;
+      color: var(--text-primary);
+      font-size: 12.5px;
+    }
+    .queue-item:hover { border-color: var(--border-strong); }
+    .queue-item.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+    .queue-title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .queue-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    /* Secondary Tab Placeholder */
+    .secondary-view {
+      flex: 1;
+      padding: 28px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .secondary-view.active { display: flex; }
+    .secondary-box {
+      max-width: 560px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      box-shadow: var(--shadow-card);
+      text-align: center;
+    }
+    .secondary-box h2 { font-family: var(--font-display); font-size: 22px; margin-bottom: 8px; }
+    .secondary-box p { font-size: 14px; color: var(--text-secondary); line-height: 1.55; margin-bottom: 18px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 10px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 220ms ease;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="back-btn" onclick="toast('Vuelve a la Red Global (Nivel 1)')">← Mapa</button>
+      <div class="goal-identity">
+        <span class="goal-title">Ejercicio</span>
+        <span class="module-chip">Módulo · Entreno</span>
+      </div>
+      <div class="deps-inline">
+        <span class="dep-pill">● Dormir</span>
+        <span class="dep-pill">● Comer bien</span>
+      </div>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Vistas de la meta">
+      <button class="nav-tab active" data-tab="train">Entrenar</button>
+      <button class="nav-tab" data-tab="plan">Plan semanal</button>
+      <button class="nav-tab" data-tab="progress">Progreso</button>
+      <button class="nav-tab" data-tab="links">Conexiones</button>
+    </nav>
+
+    <div class="topbar-right">
+      <span class="proto-badge">Layout 1 · Estudio Split</span>
+      <div class="theme-switch" role="group" aria-label="Tema">
+        <button class="theme-btn active" data-theme-set="cartografia">Carto</button>
+        <button class="theme-btn" data-theme-set="atelier">Atelier</button>
+        <button class="theme-btn" data-theme-set="oscuro">Oscuro</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="main-stage" id="trainStage">
+    <!-- Left Column: Routine Photo / Text -->
+    <section class="card">
+      <div class="routine-header">
+        <div class="day-pills">
+          <button class="day-pill active" data-day="a">Lun · Empuje</button>
+          <button class="day-pill" data-day="b">Mié · Pierna</button>
+          <button class="day-pill" data-day="c">Vie · Tirón</button>
+        </div>
+        <div class="routine-tools">
+          <button class="tool-btn active" id="viewPhotoBtn">Foto</button>
+          <button class="tool-btn" id="viewTextBtn">Texto</button>
+          <button class="tool-btn" id="zoomOutBtn" title="Alejar">−</button>
+          <button class="tool-btn" id="zoomResetBtn" title="Ajustar">100%</button>
+          <button class="tool-btn" id="zoomInBtn" title="Acercar">+</button>
+          <label class="tool-btn" style="cursor:pointer;">
+            Subir foto
+            <input type="file" id="imgUpload" accept="image/*" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div class="routine-viewport" id="routineViewport">
+        <div class="routine-img-wrap" id="imgWrap">
+          <img id="routineImg" class="routine-img" alt="Rutina del día" />
+        </div>
+        <div class="routine-text-view" id="textView"></div>
+      </div>
+
+      <div class="routine-footer">
+        <div class="paste-hint">
+          <span>Pegá tu imagen de rutina con</span> <kbd>Ctrl+V</kbd> <span>·</span> <kbd>Espacio</kbd> <span>inicia/pausa descanso</span>
+        </div>
+        <button class="complete-day-btn" id="finishSessionBtn">Marcar sesión hecha hoy</button>
+      </div>
+    </section>
+
+    <!-- Right Rail: Rest Timer + YouTube -->
+    <aside class="right-rail">
+      <!-- Timer Card -->
+      <section class="card timer-card">
+        <div class="card-head">
+          <span class="card-label">Descanso / Cronómetro</span>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <button class="tool-btn" id="soundBtn" title="Sonido al terminar">Sonido: ON</button>
+            <div class="seg-toggle">
+              <button class="seg-btn active" data-mode="rest">Descanso</button>
+              <button class="seg-btn" data-mode="stopwatch">Crono</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="timer-display-row">
+          <div class="ring-box" id="ringBox">
+            <svg viewBox="0 0 100 100">
+              <circle class="ring-track" cx="50" cy="50" r="42" />
+              <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="42" stroke-dasharray="263.89" stroke-dashoffset="0" />
+            </svg>
+            <div class="ring-center">
+              <span id="ringLabel">2:00</span>
+              <span style="font-size:9.5px;opacity:0.75;">META</span>
+            </div>
+          </div>
+          <div class="timer-readout-wrap">
+            <div class="timer-digits" id="timerDigits">02:00</div>
+            <div class="timer-status" id="timerStatus">Listo para el siguiente descanso</div>
+          </div>
+        </div>
+
+        <div class="preset-row" id="presetRow">
+          <button class="preset-btn" data-sec="60">1:00</button>
+          <button class="preset-btn" data-sec="90">1:30</button>
+          <button class="preset-btn active" data-sec="120">2:00</button>
+          <button class="preset-btn" data-sec="180">3:00</button>
+          <button class="preset-btn" id="add30Btn">+30s</button>
+        </div>
+
+        <div class="timer-actions">
+          <button class="btn-primary-lg" id="startPauseBtn">Iniciar descanso</button>
+          <button class="btn-ghost" id="resetBtn">Reiniciar</button>
+        </div>
+      </section>
+
+      <!-- YouTube Media Card -->
+      <section class="card media-card">
+        <div class="card-head">
+          <span class="card-label">YouTube · Música / Video</span>
+          <button class="tool-btn" id="audioModeBtn">Modo compacto</button>
+        </div>
+
+        <div class="yt-input-row">
+          <input class="yt-input" id="ytInput" type="text" placeholder="Pegá link de video o playlist de YouTube..." />
+          <button class="yt-load-btn" id="ytLoadBtn">Cargar</button>
+        </div>
+
+        <div class="yt-frame-wrap" id="ytFrameWrap">
+          <iframe
+            id="ytIframe"
+            src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?rel=0"
+            title="Reproductor de YouTube"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+
+        <div class="queue-list" id="queueList"></div>
+      </section>
+    </aside>
+  </main>
+
+  <section class="secondary-view" id="secondaryView">
+    <div class="secondary-box">
+      <h2 id="secTitle">Plan semanal</h2>
+      <p id="secDesc">Aquí viven las vistas secundarias del módulo (plan rotativo, evolución de peso/fotos y dependencias del grafo) sin estorbar cuando entrás directo a entrenar.</p>
+      <button class="complete-day-btn" onclick="switchTab('train')">Volver al modo entrenamiento</button>
+    </div>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ROUTINES = {
+      a: {
+        title: 'DÍA A · EMPUJE (PECHO / HOMBRO / TRÍCEPS)',
+        subtitle: 'Semana 1 · Foco fuerza controlada · Descansos 2–3 min',
+        accent: '#225e54',
+        exercises: [
+          { name: 'Press banca plano con barra', sets: '4 × 6–8 reps', rest: 180, note: 'Última serie cerca del fallo' },
+          { name: 'Press inclinado con mancuernas', sets: '3 × 8–10 reps', rest: 120, note: 'Pausa 1s abajo' },
+          { name: 'Press militar de pie', sets: '3 × 8 reps', rest: 120, note: 'Core firme' },
+          { name: 'Elevaciones laterales', sets: '4 × 12–15 reps', rest: 90, note: 'Controlar bajada' },
+          { name: 'Fondos o extensión tríceps polea', sets: '3 × 10–12 reps', rest: 90, note: 'Rango completo' },
+        ]
+      },
+      b: {
+        title: 'DÍA B · PIERNA Y CORE',
+        subtitle: 'Semana 1 · Base pesada · Descansos 3 min en compuestos',
+        accent: '#b84f29',
+        exercises: [
+          { name: 'Sentadilla trasera', sets: '4 × 6 reps', rest: 180, note: 'Profundidad consistente' },
+          { name: 'Peso muerto rumano', sets: '3 × 8–10 reps', rest: 150, note: 'Estirar isquios' },
+          { name: 'Prensa inclinada', sets: '3 × 10–12 reps', rest: 120, note: 'Sin despegar lumbar' },
+          { name: 'Gemelos de pie', sets: '4 × 12–15 reps', rest: 60, note: 'Pausa 2s abajo' },
+          { name: 'Plancha con lastre', sets: '3 × 45 seg', rest: 60, note: 'Respiración controlada' },
+        ]
+      },
+      c: {
+        title: 'DÍA C · TIRÓN (ESPALDA / BÍCEPS)',
+        subtitle: 'Semana 1 · Volumen moderado · Descansos 2 min',
+        accent: '#3b5998',
+        exercises: [
+          { name: 'Dominadas pronas (lastradas si toca)', sets: '4 × 6–8 reps', rest: 180, note: 'Pecho hacia barra' },
+          { name: 'Remo con barra Pendlay', sets: '4 × 8 reps', rest: 120, note: 'Espalda neutra' },
+          { name: 'Jalón al pecho agarre neutro', sets: '3 × 10–12 reps', rest: 90, note: 'Escápulas abajo' },
+          { name: 'Face pull en polea alta', sets: '3 × 15 reps', rest: 60, note: 'Rotación externa' },
+          { name: 'Curl bíceps inclinado', sets: '3 × 10–12 reps', rest: 90, note: 'Sin balanceo' },
+        ]
+      }
+    };
+
+    const QUEUE = [
+      { title: 'Lofi Hip Hop Radio · Concentración', tag: 'Música', url: 'https://www.youtube.com/watch?v=jfKfPfyJRdk' },
+      { title: 'Synthwave Radio · Entreno nocturno', tag: 'Música', url: 'https://www.youtube.com/watch?v=4xDzrJKXOOY' },
+      { title: 'Calentamiento movilidad 5 min', tag: 'Video', url: 'https://www.youtube.com/watch?v=sTxC3J3gQEU' }
+    ];
+
+    function makeRoutineCardSvg(routine) {
+      const rows = routine.exercises.map((ex, i) => `
+        <g transform="translate(36, ${138 + i * 86})">
+          <rect width="748" height="72" rx="14" fill="#ffffff" stroke="#d8ccb4" stroke-width="1.5" />
+          <rect x="0" y="0" width="8" height="72" rx="4" fill="${routine.accent}" />
+          <text x="28" y="30" font-family="DM Sans, sans-serif" font-size="19" font-weight="700" fill="#221a11">${i + 1}. ${ex.name}</text>
+          <text x="28" y="54" font-family="DM Sans, sans-serif" font-size="14" fill="#6b5a45">${ex.note}</text>
+          <rect x="515" y="18" width="124" height="36" rx="18" fill="#f2ead9" />
+          <text x="577" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#2c2115">${ex.sets}</text>
+          <rect x="650" y="18" width="80" height="36" rx="18" fill="#f7e4da" />
+          <text x="690" y="41" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="13.5" font-weight="700" fill="#b84f29">${Math.floor(ex.rest/60)}:${String(ex.rest%60).padStart(2,'0')}</text>
+        </g>
+      `).join('');
+
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="820" height="600" viewBox="0 0 820 600">
+        <rect width="820" height="600" rx="22" fill="#faf5e8"/>
+        <rect x="0" y="0" width="820" height="108" rx="22" fill="${routine.accent}"/>
+        <rect x="0" y="70" width="820" height="38" fill="${routine.accent}"/>
+        <text x="38" y="50" font-family="Fraunces, Georgia, serif" font-size="24" font-weight="700" fill="#fbf6ea">${routine.title}</text>
+        <text x="38" y="82" font-family="DM Sans, sans-serif" font-size="15" fill="rgba(251,246,234,0.85)">${routine.subtitle}</text>
+        ${rows}
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    // State
+    let currentDay = 'a';
+    let customImages = {};
+    let doneMap = {};
+    let zoom = 1;
+    let viewMode = 'photo';
+
+    // Timer state
+    let timerMode = 'rest';
+    let restTargetSec = 120;
+    let remainingMs = 120000;
+    let elapsedMs = 0;
+    let running = false;
+    let lastTick = 0;
+    let rafId = null;
+    let soundOn = true;
+
+    const ringCirc = 2 * Math.PI * 42;
+    const routineImg = document.getElementById('routineImg');
+    const imgWrap = document.getElementById('imgWrap');
+    const textView = document.getElementById('textView');
+
+    function renderRoutine() {
+      const r = ROUTINES[currentDay];
+      routineImg.src = customImages[currentDay] || makeRoutineCardSvg(r);
+      textView.innerHTML = r.exercises.map((ex, idx) => {
+        const key = `${currentDay}-${idx}`;
+        const isDone = !!doneMap[key];
+        const restLbl = `${Math.floor(ex.rest / 60)}:${String(ex.rest % 60).padStart(2, '0')}`;
+        return `
+          <div class="ex-row ${isDone ? 'done' : ''}">
+            <div class="ex-left">
+              <button class="ex-check" onclick="toggleExercise('${key}')">${isDone ? '✓' : ''}</button>
+              <div>
+                <div class="ex-name">${ex.name}</div>
+                <div class="ex-meta">${ex.sets} · ${ex.note}</div>
+              </div>
+            </div>
+            <button class="ex-rest-tag" onclick="quickRest(${ex.rest})" title="Cargar descanso de este ejercicio">⏱ ${restLbl}</button>
+          </div>
+        `;
+      }).join('');
+
+      imgWrap.style.display = viewMode === 'photo' ? 'flex' : 'none';
+      textView.classList.toggle('active', viewMode === 'text');
+    }
+
+    window.toggleExercise = (key) => {
+      doneMap[key] = !doneMap[key];
+      renderRoutine();
+    };
+
+    window.quickRest = (sec) => {
+      timerMode = 'rest';
+      syncModeUI();
+      setRestPreset(sec);
+      startTimer();
+      toast(`Descanso de ${formatShort(sec)} iniciado`);
+    };
+
+    function formatShort(sec) {
+      return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`;
+    }
+
+    function formatClock(ms) {
+      const totalSec = Math.max(0, Math.ceil(ms / 1000));
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
+      return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function playChime() {
+      if (!soundOn) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.14 + 0.35);
+          osc.connect(gain).connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.14);
+          osc.stop(ctx.currentTime + i * 0.14 + 0.36);
+        });
+      } catch {}
+    }
+
+    function renderTimer() {
+      const digits = document.getElementById('timerDigits');
+      const status = document.getElementById('timerStatus');
+      const ring = document.getElementById('ringProgress');
+      const ringBox = document.getElementById('ringBox');
+      const ringLabel = document.getElementById('ringLabel');
+      const btn = document.getElementById('startPauseBtn');
+
+      if (timerMode === 'rest') {
+        digits.textContent = formatClock(remainingMs);
+        ringLabel.textContent = formatShort(restTargetSec);
+        const ratio = restTargetSec > 0 ? remainingMs / (restTargetSec * 1000) : 0;
+        ring.style.strokeDashoffset = String(ringCirc * (1 - Math.max(0, Math.min(1, ratio))));
+        const finished = remainingMs <= 0;
+        ringBox.classList.toggle('finished', finished);
+        status.classList.toggle('done', finished);
+        status.textContent = finished
+          ? '¡Descanso terminado! A la siguiente serie'
+          : running ? 'Descansando...' : 'Listo para el siguiente descanso';
+        btn.textContent = running ? 'Pausar' : (finished ? 'Repetir descanso' : 'Iniciar descanso');
+      } else {
+        const totalSec = Math.floor(elapsedMs / 1000);
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        digits.textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        ringLabel.textContent = 'CRONO';
+        const cycleRatio = (elapsedMs % 60000) / 60000;
+        ring.style.strokeDashoffset = String(ringCirc * (1 - cycleRatio));
+        ringBox.classList.remove('finished');
+        status.classList.remove('done');
+        status.textContent = running ? 'Cronómetro corriendo' : 'Cronómetro libre';
+        btn.textContent = running ? 'Pausar' : 'Iniciar cronómetro';
+      }
+      btn.classList.toggle('running', running);
+    }
+
+    function tick(now) {
+      if (!running) return;
+      const dt = now - lastTick;
+      lastTick = now;
+      if (timerMode === 'rest') {
+        remainingMs = Math.max(0, remainingMs - dt);
+        if (remainingMs <= 0) {
+          running = false;
+          playChime();
+          toast('¡Descanso terminado!');
+        }
+      } else {
+        elapsedMs += dt;
+      }
+      renderTimer();
+      if (running) rafId = requestAnimationFrame(tick);
+    }
+
+    function startTimer() {
+      if (timerMode === 'rest' && remainingMs <= 0) {
+        remainingMs = restTargetSec * 1000;
+      }
+      running = true;
+      lastTick = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+      renderTimer();
+    }
+
+    function pauseTimer() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      renderTimer();
+    }
+
+    function setRestPreset(sec) {
+      restTargetSec = sec;
+      remainingMs = sec * 1000;
+      document.querySelectorAll('.preset-btn[data-sec]').forEach((b) => {
+        b.classList.toggle('active', Number(b.dataset.sec) === sec);
+      });
+      renderTimer();
+    }
+
+    function syncModeUI() {
+      document.querySelectorAll('.seg-btn[data-mode]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.mode === timerMode);
+      });
+      document.getElementById('presetRow').style.display = timerMode === 'rest' ? 'flex' : 'none';
+      renderTimer();
+    }
+
+    // YouTube parser (supports watch, youtu.be, shorts, and playlists)
+    function parseYouTubeEmbed(raw) {
+      if (!raw) return null;
+      try {
+        const u = new URL(raw.trim());
+        const host = u.hostname.replace(/^www\./, '');
+        const list = u.searchParams.get('list');
+        let vid = null;
+        if (host === 'youtu.be') vid = u.pathname.split('/').filter(Boolean)[0];
+        else if (host.includes('youtube.com')) {
+          if (u.pathname === '/watch') vid = u.searchParams.get('v');
+          else if (u.pathname.startsWith('/shorts/') || u.pathname.startsWith('/embed/')) {
+            vid = u.pathname.split('/')[2];
+          }
+        }
+        if (vid && list) return `https://www.youtube-nocookie.com/embed/${vid}?list=${encodeURIComponent(list)}&rel=0`;
+        if (vid) return `https://www.youtube-nocookie.com/embed/${vid}?rel=0`;
+        if (list) return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0`;
+      } catch {}
+      return null;
+    }
+
+    let activeQueueIdx = 0;
+    function renderQueue() {
+      const list = document.getElementById('queueList');
+      list.innerHTML = QUEUE.map((item, idx) => `
+        <button class="queue-item ${idx === activeQueueIdx ? 'active' : ''}" onclick="playQueue(${idx})">
+          <span class="queue-title">${item.title}</span>
+          <span class="queue-tag">${item.tag}</span>
+        </button>
+      `).join('');
+    }
+
+    window.playQueue = (idx) => {
+      activeQueueIdx = idx;
+      const embed = parseYouTubeEmbed(QUEUE[idx].url);
+      if (embed) document.getElementById('ytIframe').src = embed;
+      renderQueue();
+    };
+
+    // Event bindings
+    document.querySelectorAll('.day-pill').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentDay = btn.dataset.day;
+        document.querySelectorAll('.day-pill').forEach((b) => b.classList.toggle('active', b === btn));
+        renderRoutine();
+      });
+    });
+
+    document.getElementById('viewPhotoBtn').addEventListener('click', () => {
+      viewMode = 'photo';
+      document.getElementById('viewPhotoBtn').classList.add('active');
+      document.getElementById('viewTextBtn').classList.remove('active');
+      renderRoutine();
+    });
+    document.getElementById('viewTextBtn').addEventListener('click', () => {
+      viewMode = 'text';
+      document.getElementById('viewTextBtn').classList.add('active');
+      document.getElementById('viewPhotoBtn').classList.remove('active');
+      renderRoutine();
+    });
+
+    function applyZoom() {
+      imgWrap.style.transform = `scale(${zoom})`;
+      document.getElementById('zoomResetBtn').textContent = `${Math.round(zoom * 100)}%`;
+    }
+    document.getElementById('zoomInBtn').addEventListener('click', () => { zoom = Math.min(2, +(zoom + 0.15).toFixed(2)); applyZoom(); });
+    document.getElementById('zoomOutBtn').addEventListener('click', () => { zoom = Math.max(0.6, +(zoom - 0.15).toFixed(2)); applyZoom(); });
+    document.getElementById('zoomResetBtn').addEventListener('click', () => { zoom = 1; applyZoom(); });
+
+    document.getElementById('imgUpload').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      customImages[currentDay] = URL.createObjectURL(file);
+      viewMode = 'photo';
+      renderRoutine();
+      toast('Foto de rutina cargada');
+    });
+
+    window.addEventListener('paste', (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+      if (!item) return;
+      const file = item.getAsFile();
+      if (!file) return;
+      customImages[currentDay] = URL.createObjectURL(file);
+      viewMode = 'photo';
+      renderRoutine();
+      toast('Imagen pegada con Ctrl+V');
+    });
+
+    document.querySelectorAll('.seg-btn[data-mode]').forEach((b) => {
+      b.addEventListener('click', () => {
+        pauseTimer();
+        timerMode = b.dataset.mode;
+        syncModeUI();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn[data-sec]').forEach((b) => {
+      b.addEventListener('click', () => {
+        pauseTimer();
+        setRestPreset(Number(b.dataset.sec));
+      });
+    });
+
+    document.getElementById('add30Btn').addEventListener('click', () => {
+      restTargetSec += 30;
+      remainingMs += 30000;
+      document.querySelectorAll('.preset-btn[data-sec]').forEach((b) => b.classList.remove('active'));
+      renderTimer();
+    });
+
+    document.getElementById('startPauseBtn').addEventListener('click', () => running ? pauseTimer() : startTimer());
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      pauseTimer();
+      remainingMs = restTargetSec * 1000;
+      elapsedMs = 0;
+      renderTimer();
+    });
+
+    document.getElementById('soundBtn').addEventListener('click', (e) => {
+      soundOn = !soundOn;
+      e.target.textContent = soundOn ? 'Sonido: ON' : 'Sonido: OFF';
+    });
+
+    document.getElementById('audioModeBtn').addEventListener('click', (e) => {
+      const wrap = document.getElementById('ytFrameWrap');
+      const compact = wrap.classList.toggle('audio-compact');
+      e.target.textContent = compact ? 'Ver video' : 'Modo compacto';
+    });
+
+    document.getElementById('ytLoadBtn').addEventListener('click', () => {
+      const raw = document.getElementById('ytInput').value;
+      const embed = parseYouTubeEmbed(raw);
+      if (!embed) {
+        toast('Pegá un link válido de YouTube o playlist');
+        return;
+      }
+      QUEUE.unshift({ title: 'Link cargado (' + new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ')', tag: 'Nuevo', url: raw });
+      activeQueueIdx = 0;
+      document.getElementById('ytIframe').src = embed;
+      document.getElementById('ytInput').value = '';
+      renderQueue();
+      toast('YouTube cargado en la vista');
+    });
+
+    document.getElementById('finishSessionBtn').addEventListener('click', () => {
+      toast('Sesión de hoy registrada en el ciclo semanal ✓');
+    });
+
+    // Tabs
+    const TAB_META = {
+      plan: ['Plan semanal rotativo', 'Aquí configurás tus días activos, rotación de rutinas (A/B) y subís las fotos base para cada día.'],
+      progress: ['Progreso y marcas', 'Línea de tiempo de peso, fotos de evolución o cargas, completamente separada del modo entrenamiento.'],
+      links: ['Conexiones del grafo', 'Dormir (requiere) · Comer bien (requiere) · Estudio (compite por tiempo). Sin salir de Rumbo.']
+    };
+
+    window.switchTab = (tab) => {
+      document.querySelectorAll('.nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+      const train = document.getElementById('trainStage');
+      const sec = document.getElementById('secondaryView');
+      if (tab === 'train') {
+        train.classList.remove('hidden');
+        sec.classList.remove('active');
+      } else {
+        train.classList.add('hidden');
+        sec.classList.add('active');
+        document.getElementById('secTitle').textContent = TAB_META[tab][0];
+        document.getElementById('secDesc').textContent = TAB_META[tab][1];
+      }
+    };
+    document.querySelectorAll('.nav-tab').forEach((b) => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+
+    // Theme switcher
+    document.querySelectorAll('.theme-btn').forEach((b) => {
+      b.addEventListener('click', () => {
+        document.documentElement.dataset.theme = b.dataset.themeSet;
+        document.querySelectorAll('.theme-btn').forEach((x) => x.classList.toggle('active', x === b));
+      });
+    });
+
+    // Keyboard shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.code === 'Space') {
+        e.preventDefault();
+        running ? pauseTimer() : startTimer();
+      } else if (e.key.toLowerCase() === 'r') {
+        pauseTimer();
+        remainingMs = restTargetSec * 1000;
+        elapsedMs = 0;
+        renderTimer();
+      }
+    });
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    renderRoutine();
+    renderQueue();
+    renderTimer();
+  </script>
+</body>
+</html>

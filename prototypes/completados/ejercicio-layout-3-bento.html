@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="cartografia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Ejercicio · Layout 3: Bento Intercambiable</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-display: "Fraunces", Georgia, serif;
+      --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      --bg-canvas: #e9dcc0;
+      --bg-surface: #fbf6ea;
+      --bg-subtle: #efe4cb;
+      --bg-elevated: #f6eedc;
+      --border-default: rgba(140, 114, 72, 0.28);
+      --border-strong: rgba(140, 114, 72, 0.52);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #877052;
+
+      --primary: #225e54;
+      --primary-hover: #194941;
+      --primary-soft: #dfeee9;
+      --primary-fg: #fbf6ea;
+
+      --accent: #b84f29;
+      --accent-soft: #f7e4da;
+      --shadow-card: 0 2px 10px rgba(44, 33, 21, 0.08), 0 12px 26px rgba(44, 33, 21, 0.07);
+    }
+
+    html[data-theme="atelier"] {
+      --bg-canvas: #f3f2ee;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eeede8;
+      --bg-elevated: #f8f7f4;
+      --border-default: rgba(17, 17, 17, 0.1);
+      --border-strong: rgba(17, 17, 17, 0.22);
+      --text-primary: #141416;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a93;
+      --primary: #17695b;
+      --primary-hover: #115347;
+      --primary-soft: rgba(23, 105, 91, 0.1);
+      --primary-fg: #ffffff;
+      --accent: #e0521f;
+      --accent-soft: rgba(224, 82, 31, 0.11);
+      --shadow-card: 0 1px 3px rgba(0,0,0,0.05), 0 10px 26px rgba(0,0,0,0.05);
+    }
+
+    html[data-theme="oscuro"] {
+      --bg-canvas: #121215;
+      --bg-surface: #1b1b20;
+      --bg-subtle: #25252c;
+      --bg-elevated: #212128;
+      --border-default: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-primary: #f5f5f7;
+      --text-secondary: #a8a8b3;
+      --text-muted: #767684;
+      --primary: #34a88f;
+      --primary-hover: #2c917b;
+      --primary-soft: rgba(52, 168, 143, 0.16);
+      --primary-fg: #0b1916;
+      --accent: #ff6b3d;
+      --accent-soft: rgba(255, 107, 61, 0.16);
+      --shadow-card: 0 6px 24px rgba(0,0,0,0.4);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg-canvas);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font-family: inherit; }
+    button { cursor: pointer; }
+
+    /* Header */
+    .topbar {
+      height: 56px;
+      padding: 0 18px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+
+    .top-left, .top-right { display: flex; align-items: center; gap: 10px; }
+
+    .pill-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill-btn:hover { border-color: var(--border-strong); color: var(--text-primary); }
+    .pill-btn.active { background: var(--primary); border-color: var(--primary); color: var(--primary-fg); }
+
+    .title {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 700;
+    }
+
+    .focus-switcher {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-default);
+      padding: 3px;
+      border-radius: 999px;
+    }
+
+    .focus-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .focus-btn.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .proto-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* Bento Grid with 3 Live Focus Presets */
+    .bento {
+      flex: 1;
+      min-height: 0;
+      padding: 14px 18px 16px;
+      display: grid;
+      gap: 14px;
+      transition: all 220ms ease;
+    }
+
+    /* Mode 1: Balanced (top: Routine + Video, bottom: Timer Strip + Series Tracker) */
+    .bento[data-focus="balanced"] {
+      grid-template-columns: 1.25fr 1fr;
+      grid-template-rows: minmax(0, 1fr) 156px;
+      grid-template-areas:
+        "routine media"
+        "timer timer";
+    }
+
+    /* Mode 2: Routine Big (left: huge Routine, right: Timer over Video) */
+    .bento[data-focus="routine"] {
+      grid-template-columns: 1.9fr 1fr;
+      grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-areas:
+        "routine timer"
+        "routine media";
+    }
+
+    /* Mode 3: Video Big (for follow-along YouTube workouts: huge Video + compact Routine + bottom Timer) */
+    .bento[data-focus="video"] {
+      grid-template-columns: 1.85fr 1fr;
+      grid-template-rows: minmax(0, 1fr) 150px;
+      grid-template-areas:
+        "media routine"
+        "timer timer";
+    }
+
+    .panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-default);
+      border-radius: 18px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .panel-routine { grid-area: routine; }
+    .panel-media { grid-area: media; }
+    .panel-timer { grid-area: timer; }
+
+    .panel-head {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-default);
+      background: var(--bg-elevated);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .panel-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .mini-actions { display: flex; align-items: center; gap: 5px; }
+    .mini-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .mini-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Routine Body */
+    .routine-body {
+      flex: 1;
+      min-height: 0;
+      overflow: auto;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: color-mix(in srgb, var(--bg-subtle) 60%, var(--bg-canvas));
+    }
+    .routine-img {
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border-default);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+
+    /* Media Body */
+    .media-body {
+      flex: 1;
+      min-height: 0;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .yt-bar { display: flex; gap: 6px; }
+    .yt-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-size: 12px;
+      outline: none;
+    }
+    .yt-btn {
+      border: none;
+      background: var(--primary);
+      color: var(--primary-fg);
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .yt-stage {
+      flex: 1;
+      min-height: 120px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0e0e11;
+      border: 1px solid var(--border-default);
+    }
+    .yt-stage iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .yt-presets { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Timer + Optional Series Bar (adapts between wide strip and vertical card!) */
+    .timer-body {
+      flex: 1;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .bento[data-focus="routine"] .timer-body {
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+    }
+
+    .timer-left {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+    }
+    .bento[data-focus="routine"] .timer-left {
+      justify-content: space-between;
+    }
+
+    .big-clock {
+      font-family: var(--font-mono);
+      font-size: 48px;
+      font-weight: 700;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+    }
+    .big-clock.running { color: var(--accent); }
+    .big-clock.done { color: var(--primary); }
+
+    .preset-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .p-btn {
+      border: 1px solid var(--border-default);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+    }
+    .p-btn.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+    .cta-group { display: flex; gap: 8px; }
+    .cta-play {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 11px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .cta-play.running { background: var(--primary); }
+
+    /* Optional lightweight series counter (zero guilt) */
+    .series-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 13px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-default);
+    }
+    .series-label { font-size: 11.5px; color: var(--text-muted); font-weight: 700; }
+    .series-dots { display: flex; gap: 6px; }
+    .s-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .s-dot.done {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--primary-fg);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(70px);
+      background: var(--text-primary);
+      color: var(--bg-surface);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      opacity: 0;
+      transition: all 200ms ease;
+      z-index: 60;
+      pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-left">
+      <button class="pill-btn" onclick="toast('Vuelve a la Red Global')">← Mapa</button>
+      <span class="title">Ejercicio</span>
+      <button class="pill-btn active" data-day="a">Lun · Empuje</button>
+      <button class="pill-btn" data-day="b">Mié · Pierna</button>
+      <button class="pill-btn" data-day="c">Vie · Tirón</button>
+    </div>
+
+    <div class="focus-switcher" role="group" aria-label="Protagonista de la pantalla">
+      <button class="focus-btn active" data-focus-set="balanced">Equilibrado</button>
+      <button class="focus-btn" data-focus-set="routine">Rutina grande</button>
+      <button class="focus-btn" data-focus-set="video">Video grande</button>
+    </div>
+
+    <div class="top-right">
+      <span class="proto-tag">Layout 3 · Bento Intercambiable</span>
+      <button class="pill-btn active" data-theme-set="cartografia">Carto</button>
+      <button class="pill-btn" data-theme-set="atelier">Atelier</button>
+      <button class="pill-btn" data-theme-set="oscuro">Oscuro</button>
+    </div>
+  </header>
+
+  <main class="bento" id="bentoGrid" data-focus="balanced">
+    <!-- Panel 1: Routine -->
+    <section class="panel panel-routine">
+      <div class="panel-head">
+        <span class="panel-label">Rutina del día (foto / Ctrl+V)</span>
+        <div class="mini-actions">
+          <label class="mini-btn" style="cursor:pointer;">
+            Subir foto
+            <input type="file" id="imgUpload" accept="image/*" hidden />
+          </label>
+          <button class="mini-btn" onclick="setFocus('routine')">Ampliar</button>
+        </div>
+      </div>
+      <div class="routine-body">
+        <img id="routineImg" class="routine-img" alt="Rutina" />
+      </div>
+    </section>
+
+    <!-- Panel 2: YouTube -->
+    <section class="panel panel-media">
+      <div class="panel-head">
+        <span class="panel-label">YouTube · Música o rutina guiada</span>
+        <div class="mini-actions">
+          <button class="mini-btn" onclick="setFocus('video')">Ampliar video</button>
+        </div>
+      </div>
+      <div class="media-body">
+        <div class="yt-bar">
+          <input class="yt-input" id="ytInput" placeholder="Pegá link de YouTube o playlist..." />
+          <button class="yt-btn" id="ytLoadBtn">Cargar</button>
+        </div>
+        <div class="yt-stage">
+          <iframe
+            id="ytIframe"
+            src="https://www.youtube-nocookie.com/embed/jfKfPfyJRdk?rel=0"
+            title="YouTube Bento"
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen
+          ></iframe>
+        </div>
+        <div class="yt-presets">
+          <button class="mini-btn active" data-yt="https://www.youtube.com/watch?v=jfKfPfyJRdk">Lofi música</button>
+          <button class="mini-btn" data-yt="https://www.youtube.com/watch?v=4xDzrJKXOOY">Synthwave</button>
+          <button class="mini-btn" data-yt="https://www.youtube.com/watch?v=sTxC3J3gQEU">Video movilidad</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Panel 3: Timer + Optional Series -->
+    <section class="panel panel-timer">
+      <div class="panel-head">
+        <span class="panel-label">Descanso entre series · Atajo: Espacio</span>
+        <div class="mini-actions">
+          <button class="mini-btn" id="toggleSeriesBtn">Ocultar series</button>
+          <button class="mini-btn" style="background:var(--primary);color:var(--primary-fg);border-color:var(--primary);" onclick="toast('Sesión marcada como hecha ✓')">✓ Sesión hecha</button>
+        </div>
+      </div>
+      <div class="timer-body">
+        <div class="timer-left">
+          <div class="big-clock" id="clock">02:00</div>
+          <div class="preset-group">
+            <button class="p-btn" data-sec="60">1:00</button>
+            <button class="p-btn" data-sec="90">1:30</button>
+            <button class="p-btn active" data-sec="120">2:00</button>
+            <button class="p-btn" data-sec="180">3:00</button>
+          </div>
+          <div class="cta-group">
+            <button class="cta-play" id="playBtn">Iniciar</button>
+            <button class="p-btn" id="resetBtn">↺</button>
+          </div>
+        </div>
+
+        <div class="series-box" id="seriesBox">
+          <div>
+            <div class="series-label">SERIES DEL EJERCICIO (OPCIONAL)</div>
+            <div style="font-size:11px;color:var(--text-muted);margin-top:2px;">Al marcar una serie arranca tu descanso</div>
+          </div>
+          <div class="series-dots" id="seriesDots">
+            <button class="s-dot" data-s="1">1</button>
+            <button class="s-dot" data-s="2">2</button>
+            <button class="s-dot" data-s="3">3</button>
+            <button class="s-dot" data-s="4">4</button>
+          </div>
+          <button class="mini-btn" id="clearSeriesBtn">Limpiar</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ROUTINES = {
+      a: {
+        title: 'DÍA A · EMPUJE',
+        subtitle: 'Pecho, hombro y tríceps · Descansos 2–3 min',
+        accent: '#225e54',
+        exercises: [
+          ['Press banca plano', '4 × 6–8', '3:00'],
+          ['Press inclinado mancuernas', '3 × 8–10', '2:00'],
+          ['Press militar de pie', '3 × 8', '2:00'],
+          ['Elevaciones laterales', '4 × 12–15', '1:30'],
+          ['Tríceps polea', '3 × 10–12', '1:30'],
+        ]
+      },
+      b: {
+        title: 'DÍA B · PIERNA Y CORE',
+        subtitle: 'Fuerza base · Descansos largos en compuestos',
+        accent: '#b84f29',
+        exercises: [
+          ['Sentadilla trasera', '4 × 6', '3:00'],
+          ['Peso muerto rumano', '3 × 8–10', '2:30'],
+          ['Prensa inclinada', '3 × 10–12', '2:00'],
+          ['Gemelos de pie', '4 × 15', '1:00'],
+          ['Plancha con lastre', '3 × 45s', '1:00'],
+        ]
+      },
+      c: {
+        title: 'DÍA C · TIRÓN',
+        subtitle: 'Espalda y bíceps · Control escapular',
+        accent: '#3b5998',
+        exercises: [
+          ['Dominadas pronas', '4 × 6–8', '3:00'],
+          ['Remo con barra', '4 × 8', '2:00'],
+          ['Jalón neutro', '3 × 10–12', '1:30'],
+          ['Face pull', '3 × 15', '1:00'],
+          ['Curl inclinado', '3 × 10–12', '1:30'],
+        ]
+      }
+    };
+
+    function makeSvg(r) {
+      const rows = r.exercises.map(([name, sets, rest], i) => `
+        <g transform="translate(30, ${126 + i * 82})">
+          <rect width="700" height="68" rx="14" fill="#fff" stroke="#d8ccb4" stroke-width="1.5"/>
+          <rect width="8" height="68" rx="4" fill="${r.accent}"/>
+          <text x="26" y="41" font-family="DM Sans, sans-serif" font-size="19" font-weight="700" fill="#221a11">${i + 1}. ${name}</text>
+          <rect x="475" y="16" width="114" height="36" rx="18" fill="#f2ead9"/>
+          <text x="532" y="39" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#2c2115">${sets}</text>
+          <rect x="602" y="16" width="80" height="36" rx="18" fill="#f7e4da"/>
+          <text x="642" y="39" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="14" font-weight="700" fill="#b84f29">${rest}</text>
+        </g>
+      `).join('');
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="760" height="555" viewBox="0 0 760 555">
+        <rect width="760" height="555" rx="22" fill="#faf5e8"/>
+        <rect width="760" height="100" rx="22" fill="${r.accent}"/>
+        <rect y="66" width="760" height="34" fill="${r.accent}"/>
+        <text x="32" y="48" font-family="Fraunces, Georgia, serif" font-size="25" font-weight="700" fill="#fbf6ea">${r.title}</text>
+        <text x="32" y="78" font-family="DM Sans, sans-serif" font-size="15" fill="rgba(251,246,234,0.88)">${r.subtitle}</text>
+        ${rows}
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    let currentDay = 'a';
+    let customImgs = {};
+    let targetSec = 120;
+    let remainingMs = 120000;
+    let running = false;
+    let lastTick = 0;
+    let rafId = null;
+
+    function renderRoutine() {
+      document.getElementById('routineImg').src = customImgs[currentDay] || makeSvg(ROUTINES[currentDay]);
+    }
+
+    window.setFocus = (mode) => {
+      document.getElementById('bentoGrid').dataset.focus = mode;
+      document.querySelectorAll('[data-focus-set]').forEach((b) => b.classList.toggle('active', b.dataset.focusSet === mode));
+    };
+
+    function fmt(ms) {
+      const s = Math.max(0, Math.ceil(ms / 1000));
+      return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+    }
+
+    function beep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        [523, 659, 784].forEach((f, i) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.value = f;
+          g.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.13);
+          g.gain.exponentialRampToValueAtTime(0.18, ctx.currentTime + i * 0.13 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.13 + 0.3);
+          o.connect(g).connect(ctx.destination);
+          o.start(ctx.currentTime + i * 0.13);
+          o.stop(ctx.currentTime + i * 0.13 + 0.32);
+        });
+      } catch {}
+    }
+
+    function renderTimer() {
+      const c = document.getElementById('clock');
+      const p = document.getElementById('playBtn');
+      c.textContent = fmt(remainingMs);
+      c.classList.toggle('running', running);
+      c.classList.toggle('done', remainingMs <= 0);
+      p.textContent = running ? 'Pausar' : (remainingMs <= 0 ? 'Repetir' : 'Iniciar');
+      p.classList.toggle('running', running);
+    }
+
+    function tick(now) {
+      if (!running) return;
+      const dt = now - lastTick;
+      lastTick = now;
+      remainingMs = Math.max(0, remainingMs - dt);
+      if (remainingMs <= 0) { running = false; beep(); toast('¡Descanso terminado!'); }
+      renderTimer();
+      if (running) rafId = requestAnimationFrame(tick);
+    }
+
+    function startTimer() {
+      if (remainingMs <= 0) remainingMs = targetSec * 1000;
+      running = true;
+      lastTick = performance.now();
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(tick);
+      renderTimer();
+    }
+
+    function pauseTimer() {
+      running = false;
+      cancelAnimationFrame(rafId);
+      renderTimer();
+    }
+
+    function setPreset(sec) {
+      pauseTimer();
+      targetSec = sec;
+      remainingMs = sec * 1000;
+      document.querySelectorAll('.p-btn[data-sec]').forEach((b) => b.classList.toggle('active', Number(b.dataset.sec) === sec));
+      renderTimer();
+    }
+
+    function parseYT(raw) {
+      try {
+        const u = new URL(raw.trim());
+        const list = u.searchParams.get('list');
+        let vid = u.hostname.includes('youtu.be') ? u.pathname.slice(1) : u.searchParams.get('v');
+        if (!vid && (u.pathname.startsWith('/shorts/') || u.pathname.startsWith('/embed/'))) vid = u.pathname.split('/')[2];
+        if (vid && list) return `https://www.youtube-nocookie.com/embed/${vid}?list=${encodeURIComponent(list)}&rel=0`;
+        if (vid) return `https://www.youtube-nocookie.com/embed/${vid}?rel=0`;
+        if (list) return `https://www.youtube-nocookie.com/embed/videoseries?list=${encodeURIComponent(list)}&rel=0`;
+      } catch {}
+      return null;
+    }
+
+    document.querySelectorAll('[data-focus-set]').forEach((b) => b.addEventListener('click', () => setFocus(b.dataset.focusSet)));
+    document.querySelectorAll('[data-day]').forEach((b) => b.addEventListener('click', () => {
+      currentDay = b.dataset.day;
+      document.querySelectorAll('[data-day]').forEach((x) => x.classList.toggle('active', x === b));
+      renderRoutine();
+    }));
+
+    document.querySelectorAll('[data-theme-set]').forEach((b) => b.addEventListener('click', () => {
+      document.documentElement.dataset.theme = b.dataset.themeSet;
+      document.querySelectorAll('[data-theme-set]').forEach((x) => x.classList.toggle('active', x === b));
+    }));
+
+    document.querySelectorAll('.p-btn[data-sec]').forEach((b) => b.addEventListener('click', () => setPreset(Number(b.dataset.sec))));
+    document.getElementById('playBtn').addEventListener('click', () => running ? pauseTimer() : startTimer());
+    document.getElementById('resetBtn').addEventListener('click', () => setPreset(targetSec));
+
+    document.querySelectorAll('.s-dot').forEach((dot) => dot.addEventListener('click', () => {
+      const nowDone = dot.classList.toggle('done');
+      if (nowDone) {
+        remainingMs = targetSec * 1000;
+        startTimer();
+        toast(`Serie ${dot.dataset.s} hecha · Descanso iniciado`);
+      }
+    }));
+
+    document.getElementById('clearSeriesBtn').addEventListener('click', () => {
+      document.querySelectorAll('.s-dot').forEach((d) => d.classList.remove('done'));
+    });
+
+    document.getElementById('toggleSeriesBtn').addEventListener('click', (e) => {
+      const box = document.getElementById('seriesBox');
+      const hidden = box.style.display === 'none';
+      box.style.display = hidden ? 'flex' : 'none';
+      e.target.textContent = hidden ? 'Ocultar series' : 'Mostrar series';
+    });
+
+    document.querySelectorAll('[data-yt]').forEach((b) => b.addEventListener('click', () => {
+      const embed = parseYT(b.dataset.yt);
+      if (embed) document.getElementById('ytIframe').src = embed;
+      document.querySelectorAll('[data-yt]').forEach((x) => x.classList.toggle('active', x === b));
+    }));
+
+    document.getElementById('ytLoadBtn').addEventListener('click', () => {
+      const embed = parseYT(document.getElementById('ytInput').value);
+      if (!embed) return toast('Link de YouTube no válido');
+      document.getElementById('ytIframe').src = embed;
+      document.getElementById('ytInput').value = '';
+      toast('YouTube cargado');
+    });
+
+    document.getElementById('imgUpload').addEventListener('change', (e) => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      customImgs[currentDay] = URL.createObjectURL(f);
+      renderRoutine();
+      toast('Foto de rutina cargada');
+    });
+    window.addEventListener('paste', (e) => {
+      const item = [...(e.clipboardData?.items || [])].find((i) => i.type.startsWith('image/'));
+      if (!item) return;
+      customImgs[currentDay] = URL.createObjectURL(item.getAsFile());
+      renderRoutine();
+      toast('Imagen pegada con Ctrl+V');
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.code === 'Space') { e.preventDefault(); running ? pauseTimer() : startTimer(); }
+      if (e.key.toLowerCase() === 'r') setPreset(targetSec);
+    });
+
+    let tId = null;
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(tId);
+      tId = setTimeout(() => el.classList.remove('show'), 2100);
+    }
+
+    renderRoutine();
+    renderTimer();
+  </script>
+</body>
+</html>

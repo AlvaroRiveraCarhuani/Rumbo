@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="es" data-backdrop="oscuro" data-edition="solari">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Instrumento: Flip Clock SF-04</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Oswald:wght@500;600&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-brand: "Fraunces", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --font-flap: "Oswald", "DIN Condensed", "Arial Narrow", sans-serif;
+
+      /* Backdrop: Oscuro Studio (default) */
+      --bg-canvas: #0f1011;
+      --bg-radial: radial-gradient(ellipse 75% 65% at 50% 40%, #1e1f22 0%, #121315 54%, #09090a 100%);
+      --surface-glass: rgba(24, 25, 28, 0.78);
+      --surface-solid: #1b1c1f;
+      --surface-subtle: rgba(255, 255, 255, 0.06);
+      --border: rgba(255, 255, 255, 0.1);
+      --border-strong: rgba(255, 255, 255, 0.22);
+      --text-primary: #f2efe9;
+      --text-secondary: #a6a39d;
+      --text-muted: #6c6a66;
+      --accent: #e56737;
+      --accent-hover: #f07647;
+      --danger: #e05a54;
+      --desk-shadow: rgba(0, 0, 0, 0.78);
+
+      /* Hardware Edition: Solari Negro (Machined Anodized Charcoal) */
+      --case-hi: #34363b;
+      --case-mid: #202226;
+      --case-lo: #121316;
+      --case-bevel: rgba(255, 255, 255, 0.14);
+      --case-stroke: rgba(0, 0, 0, 0.75);
+      --bay-bg: #08090b;
+      --bay-lip: rgba(255, 255, 255, 0.07);
+      --flap-top-a: #24262b;
+      --flap-top-b: #1c1e22;
+      --flap-bot-a: #181a1e;
+      --flap-bot-b: #131518;
+      --flap-text: #f3f1eb;
+      --flap-stack: #2a2c32;
+      --flap-stroke: rgba(255, 255, 255, 0.07);
+      --pin-hi: #c7cbd4;
+      --pin-mid: #6e737d;
+      --pin-lo: #23252a;
+      --engraving: rgba(242, 239, 233, 0.34);
+      --glass-glare: rgba(255, 255, 255, 0.055);
+    }
+
+    html[data-backdrop="atelier"] {
+      --bg-canvas: #efeee9;
+      --bg-radial: radial-gradient(ellipse 75% 65% at 50% 38%, #fbfaf6 0%, #efeee9 58%, #dfddd4 100%);
+      --surface-glass: rgba(255, 255, 255, 0.82);
+      --surface-solid: #ffffff;
+      --surface-subtle: rgba(17, 17, 17, 0.055);
+      --border: rgba(17, 17, 17, 0.1);
+      --border-strong: rgba(17, 17, 17, 0.22);
+      --text-primary: #151514;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a90;
+      --desk-shadow: rgba(20, 20, 18, 0.26);
+    }
+
+    html[data-backdrop="cartografia"] {
+      --bg-canvas: #e9dcc0;
+      --bg-radial: radial-gradient(ellipse 75% 65% at 50% 38%, #f6ecd5 0%, #e9dcc0 58%, #d5c198 100%);
+      --surface-glass: rgba(251, 246, 234, 0.84);
+      --surface-solid: #fbf6ea;
+      --surface-subtle: rgba(95, 76, 52, 0.09);
+      --border: rgba(128, 102, 62, 0.26);
+      --border-strong: rgba(128, 102, 62, 0.48);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #8a7356;
+      --accent: #b84f29;
+      --accent-hover: #9e411f;
+      --desk-shadow: rgba(44, 30, 14, 0.34);
+    }
+
+    /* Edition: Twemco Crema (Braun / Iconic Matte Ivory) */
+    html[data-edition="twemco"] {
+      --case-hi: #fdfbf6;
+      --case-mid: #ece8dc;
+      --case-lo: #d6d0c0;
+      --case-bevel: rgba(255, 255, 255, 0.95);
+      --case-stroke: rgba(30, 28, 24, 0.18);
+      --bay-bg: #c6c0b0;
+      --bay-lip: rgba(255, 255, 255, 0.65);
+      --flap-top-a: #ffffff;
+      --flap-top-b: #f5f2ea;
+      --flap-bot-a: #eeeadf;
+      --flap-bot-b: #e6e1d4;
+      --flap-text: #181817;
+      --flap-stack: #dad4c6;
+      --flap-stroke: rgba(24, 24, 23, 0.12);
+      --pin-hi: #f2f0ea;
+      --pin-mid: #96938a;
+      --pin-lo: #4b4944;
+      --engraving: rgba(30, 28, 24, 0.38);
+      --glass-glare: rgba(255, 255, 255, 0.16);
+    }
+
+    /* Edition: Nogal & Latón (Oiled Walnut + Brushed Brass) */
+    html[data-edition="walnut"] {
+      --case-hi: #6e482d;
+      --case-mid: #4a2e1b;
+      --case-lo: #2b1a0e;
+      --case-bevel: rgba(240, 206, 152, 0.24);
+      --case-stroke: rgba(18, 10, 4, 0.72);
+      --bay-bg: #170f09;
+      --bay-lip: rgba(235, 198, 140, 0.12);
+      --flap-top-a: #2f2218;
+      --flap-top-b: #251a12;
+      --flap-bot-a: #20160f;
+      --flap-bot-b: #19110b;
+      --flap-text: #f6ecd6;
+      --flap-stack: #3b2b1e;
+      --flap-stroke: rgba(235, 205, 155, 0.09);
+      --pin-hi: #f5df9e;
+      --pin-mid: #b98f44;
+      --pin-lo: #573e16;
+      --engraving: rgba(240, 212, 162, 0.44);
+      --glass-glare: rgba(255, 238, 210, 0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background: var(--bg-canvas);
+      background-image: var(--bg-radial);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      user-select: none;
+      transition: background 0.5s ease, color 0.35s ease;
+    }
+
+    /* Subtle Zen Auto-hide during active focus */
+    .zen-chrome {
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.zen-idle .zen-chrome {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    body.zen-idle {
+      cursor: none;
+    }
+
+    /* ============================================================
+       PROGRESSIVE DISCLOSURE CORNER CONTROLS (MINIMALIST)
+    ============================================================ */
+    .corner-brand {
+      position: fixed;
+      top: 22px;
+      left: 26px;
+      z-index: 15;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      opacity: 0.78;
+    }
+
+    .corner-brand-name {
+      font-family: var(--font-brand);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .corner-brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .corner-gear {
+      position: fixed;
+      top: 20px;
+      right: 24px;
+      z-index: 25;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-glass);
+      color: var(--text-secondary);
+      backdrop-filter: blur(12px);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* Clean Floating Config Popover (hidden by default!) */
+    .config-popover {
+      position: fixed;
+      top: 68px;
+      right: 24px;
+      z-index: 30;
+      width: 296px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .config-popover.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .pop-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .pop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .pop-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pop-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .pop-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pop-chip.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--text-primary);
+    }
+
+    .pop-chip:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .pop-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--text-secondary);
+      padding-top: 2px;
+    }
+
+    /* ============================================================
+       HERO DESK STAGE — THE PHYSICAL FLIP CLOCK
+    ============================================================ */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      padding: 32px 20px;
+      width: 100%;
+    }
+
+    .clock-pedestal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Real multi-layered ambient + contact shadow on desk */
+    .desk-shadow {
+      width: 92%;
+      height: 36px;
+      margin-top: -14px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, var(--desk-shadow) 0%, transparent 72%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    /* Machined Industrial Chassis */
+    .flip-chassis {
+      position: relative;
+      padding: 28px 36px 32px;
+      border-radius: 30px;
+      background: linear-gradient(172deg, var(--case-hi) 0%, var(--case-mid) 44%, var(--case-lo) 100%);
+      border: 1px solid var(--case-stroke);
+      box-shadow:
+        inset 0 2px 1px var(--case-bevel),
+        inset 0 -4px 8px rgba(0, 0, 0, 0.34),
+        0 6px 14px rgba(0, 0, 0, 0.25),
+        0 34px 72px -12px var(--desk-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      overflow: hidden;
+    }
+
+    /* Subtle brushed micro-grain texture over chassis */
+    .flip-chassis::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      opacity: 0.045;
+      pointer-events: none;
+      background-image: repeating-linear-gradient(
+        90deg,
+        rgba(255, 255, 255, 0.5) 0px,
+        rgba(255, 255, 255, 0.5) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+    }
+
+    /* Top metallic nameplate row */
+    .chassis-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      color: var(--engraving);
+    }
+
+    .status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .led-bezel {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: rgba(0, 0, 0, 0.38);
+      display: grid;
+      place-items: center;
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.7);
+    }
+
+    .led-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(140, 140, 140, 0.28);
+      transition: all 0.3s ease;
+    }
+
+    .led-dot.on {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent), 0 0 16px color-mix(in srgb, var(--accent) 55%, transparent);
+    }
+
+    /* Deep Recessed Optical Bay */
+    .flap-bay {
+      position: relative;
+      z-index: 2;
+      background: var(--bay-bg);
+      padding: 20px 22px 22px;
+      border-radius: 18px;
+      box-shadow:
+        inset 0 10px 24px rgba(0, 0, 0, 0.72),
+        inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+        0 1.5px 0 var(--bay-lip);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      overflow: hidden;
+    }
+
+    /* Subtle angled acrylic glass cover reflection across entire bay */
+    .bay-glass-glare {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 20;
+      background: linear-gradient(
+        118deg,
+        transparent 0%,
+        transparent 34%,
+        var(--glass-glare) 34.5%,
+        var(--glass-glare) 48%,
+        transparent 48.5%,
+        transparent 54%,
+        color-mix(in srgb, var(--glass-glare) 55%, transparent) 54.4%,
+        color-mix(in srgb, var(--glass-glare) 55%, transparent) 58%,
+        transparent 58.5%
+      );
+    }
+
+    .digit-pair {
+      display: flex;
+      gap: 11px;
+    }
+
+    .colon-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      padding: 0 2px;
+    }
+
+    .colon-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--accent);
+      opacity: 0.85;
+      box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 40%, transparent);
+      transition: opacity 0.25s ease;
+    }
+
+    .colon-stack.pulse .colon-dot {
+      animation: colonBreath 2s ease-in-out infinite;
+    }
+
+    @keyframes colonBreath {
+      0%, 100% { opacity: 0.92; }
+      50% { opacity: 0.25; }
+    }
+
+    /* ============================================================
+       TRUE 3D PHYSICAL SPLIT-FLAP CARD UNIT
+    ============================================================ */
+    .flap-unit {
+      position: relative;
+      width: 108px;
+      height: 168px;
+      perspective: 680px;
+      border-radius: 12px;
+      /* Physical deck stack depth underneath */
+      box-shadow:
+        0 3px 0 var(--flap-stack),
+        0 5px 0 rgba(0, 0, 0, 0.42),
+        0 14px 26px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Recessed side cutouts + machined metal hinge barrels */
+    .hinge-pin {
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 20px;
+      margin-top: -10px;
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--pin-lo) 0%, var(--pin-hi) 35%, var(--pin-mid) 70%, var(--pin-lo) 100%);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.65);
+      z-index: 16;
+    }
+
+    .hinge-pin.left { left: -3px; }
+    .hinge-pin.right { right: -3px; }
+
+    /* Center rotating steel axle visible in the split gap */
+    .flap-axle {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 3.5px;
+      margin-top: -1.75px;
+      background: linear-gradient(180deg, #000000 0%, rgba(255, 255, 255, 0.16) 50%, #000000 100%);
+      z-index: 14;
+      pointer-events: none;
+    }
+
+    .flap-half {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 50%;
+      overflow: hidden;
+      border: 1px solid var(--flap-stroke);
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    .flap-half span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 168px;
+      line-height: 168px;
+      text-align: center;
+      font-family: var(--font-flap);
+      font-size: 126px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--flap-text);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+    }
+
+    /* Static Top (reveals NEXT digit) */
+    .flap-top-static {
+      top: 0;
+      border-radius: 12px 12px 2px 2px;
+      background: linear-gradient(180deg, var(--flap-top-a) 0%, var(--flap-top-b) 100%);
+      border-bottom: none;
+      z-index: 2;
+    }
+    .flap-top-static span { top: 0; }
+
+    /* Static Bottom (holds CURRENT digit while top falls) */
+    .flap-bot-static {
+      bottom: 0;
+      border-radius: 2px 2px 12px 12px;
+      background: linear-gradient(180deg, var(--flap-bot-a) 0%, var(--flap-bot-b) 100%);
+      border-top: none;
+      z-index: 2;
+    }
+    .flap-bot-static span { bottom: 0; }
+
+    /* Cast shadow overlay on bottom static card during fold */
+    .flap-bot-shadow {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.65) 0%, rgba(0, 0, 0, 0.12) 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Animated Falling Top Leaf (shows CURRENT digit) */
+    .flap-top-anim {
+      top: 0;
+      border-radius: 12px 12px 2px 2px;
+      background: linear-gradient(180deg, var(--flap-top-a) 0%, var(--flap-top-b) 100%);
+      border-bottom: none;
+      transform-origin: center bottom;
+      z-index: 8;
+      display: none;
+      will-change: transform;
+    }
+    .flap-top-anim span { top: 0; }
+
+    /* Animated Unfolding Bottom Leaf (shows NEXT digit + micro-rebound) */
+    .flap-bot-anim {
+      bottom: 0;
+      border-radius: 2px 2px 12px 12px;
+      background: linear-gradient(180deg, var(--flap-bot-a) 0%, var(--flap-bot-b) 100%);
+      border-top: none;
+      transform-origin: center top;
+      transform: rotateX(90deg);
+      z-index: 9;
+      display: none;
+      will-change: transform;
+    }
+    .flap-bot-anim span { bottom: 0; }
+
+    /* Dynamic lighting overlays on animated flaps */
+    .flap-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    /* Weighted Gravity + Physical Micro-Rebound Choreography */
+    .flap-unit.flipping .flap-top-anim {
+      display: block;
+      animation: gravityFallTop 0.21s cubic-bezier(0.45, 0.05, 0.85, 0.45) forwards;
+    }
+
+    .flap-unit.flipping .flap-top-anim .flap-shade {
+      background: linear-gradient(180deg, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.62));
+      animation: fadeInShade 0.21s ease-in forwards;
+    }
+
+    .flap-unit.flipping .flap-bot-static .flap-bot-shadow {
+      animation: castShadowPulse 0.42s ease forwards;
+    }
+
+    .flap-unit.flipping .flap-bot-anim {
+      display: block;
+      animation: gravityLandBot 0.28s cubic-bezier(0.22, 0.88, 0.36, 1.06) 0.2s forwards;
+    }
+
+    .flap-unit.flipping .flap-bot-anim .flap-shade {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), transparent 65%);
+      animation: specularSweep 0.28s ease-out 0.2s forwards;
+    }
+
+    @keyframes gravityFallTop {
+      0% { transform: rotateX(0deg); }
+      100% { transform: rotateX(-90deg); }
+    }
+
+    @keyframes gravityLandBot {
+      0% { transform: rotateX(90deg); }
+      74% { transform: rotateX(-4deg); }
+      88% { transform: rotateX(2deg); }
+      100% { transform: rotateX(0deg); }
+    }
+
+    @keyframes fadeInShade {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+
+    @keyframes castShadowPulse {
+      0% { opacity: 0; }
+      48% { opacity: 0.85; }
+      100% { opacity: 0; }
+    }
+
+    @keyframes specularSweep {
+      0% { opacity: 0.7; }
+      100% { opacity: 0; }
+    }
+
+    /* Rubber isolation feet */
+    .chassis-feet {
+      width: 84%;
+      display: flex;
+      justify-content: space-between;
+      margin-top: -3px;
+      z-index: 1;
+    }
+
+    .chassis-feet span {
+      width: 44px;
+      height: 8px;
+      border-radius: 0 0 8px 8px;
+      background: linear-gradient(180deg, #1b1b1b 0%, #050505 100%);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Minutes-only wide mode hides colon & seconds cleanly */
+    .flap-bay.minutes-only .colon-stack,
+    .flap-bay.minutes-only .seconds-pair {
+      display: none;
+    }
+
+    .flap-bay.minutes-only .flap-unit {
+      width: 132px;
+      height: 204px;
+    }
+
+    .flap-bay.minutes-only .flap-half span {
+      height: 204px;
+      line-height: 204px;
+      font-size: 154px;
+    }
+
+    @media (max-width: 640px) {
+      .flip-chassis { padding: 18px 18px 22px; border-radius: 22px; }
+      .flap-bay { padding: 12px; gap: 10px; }
+      .flap-unit { width: 68px; height: 110px; }
+      .flap-half span { height: 110px; line-height: 110px; font-size: 82px; }
+    }
+
+    /* ============================================================
+       MINIMAL ACTION PILL (ONLY 1-2 ACTIONS VISIBLE)
+    ============================================================ */
+    .minimal-dock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 9px;
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.22);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-quiet {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 10px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-quiet:hover {
+      background: var(--surface-subtle);
+      color: var(--text-primary);
+    }
+
+    .btn-quiet.danger:hover {
+      color: var(--danger);
+      background: color-mix(in srgb, var(--danger) 14%, transparent);
+    }
+
+    .quiet-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      height: 18px;
+      transition: opacity 0.25s ease;
+    }
+  </style>
+</head>
+<body>
+  <!-- Quiet Brand -->
+  <div class="corner-brand zen-chrome">
+    <span class="corner-brand-name">Rumbo</span>
+    <span class="corner-brand-sub">Flip Clock SF-04</span>
+  </div>
+
+  <!-- Progressive Disclosure: Single Clean Settings/Appearance Trigger -->
+  <div class="corner-gear zen-chrome">
+    <button type="button" class="icon-btn active" id="btnMute" title="Sonido mecánico de placa">
+      <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg id="iconSoundOff" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+
+    <button type="button" class="icon-btn" id="btnConfig" title="Ajustar edición, formato y ritmo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Hidden-by-default Config Popover -->
+  <div class="config-popover" id="configPopover">
+    <div>
+      <div class="pop-label">Duración (solo editable antes de iniciar)</div>
+      <div class="pop-grid cols-2">
+        <button type="button" class="pop-chip active" data-preset="25">25 min</button>
+        <button type="button" class="pop-chip" data-preset="50">50 min</button>
+        <button type="button" class="pop-chip" data-preset="5">5 min (pausa)</button>
+        <button type="button" class="pop-chip" data-preset="flowtime">Flowtime ↑</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Acabado del chasis</div>
+      <div class="pop-grid">
+        <button type="button" class="pop-chip active" data-edition="solari">Solari</button>
+        <button type="button" class="pop-chip" data-edition="twemco">Twemco</button>
+        <button type="button" class="pop-chip" data-edition="walnut">Nogal</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Escritorio</div>
+      <div class="pop-grid">
+        <button type="button" class="pop-chip active" data-backdrop="oscuro">Oscuro</button>
+        <button type="button" class="pop-chip" data-backdrop="atelier">Atelier</button>
+        <button type="button" class="pop-chip" data-backdrop="cartografia">Cartografía</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Carátula y acústica</div>
+      <div class="pop-grid cols-2">
+        <button type="button" class="pop-chip active" data-display="mmss">MM : SS</button>
+        <button type="button" class="pop-chip" data-display="mm">Solo Minutos</button>
+      </div>
+      <div class="pop-toggle" style="margin-top:8px">
+        <span>Clac solo al cambiar minuto</span>
+        <button type="button" class="pop-chip active" id="toggleMinuteClack" style="padding:4px 10px">Sí</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Velocidad de prueba</div>
+      <div class="pop-grid">
+        <button type="button" class="pop-chip active" data-speed="1">1×</button>
+        <button type="button" class="pop-chip" data-speed="20">20×</button>
+        <button type="button" class="pop-chip" data-speed="60">60×</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hero Physical Desk Stage -->
+  <main>
+    <div class="clock-pedestal">
+      <div class="flip-chassis">
+        <div class="chassis-top">
+          <span class="status-group">
+            <span class="led-bezel"><span class="led-dot" id="ledDot"></span></span>
+            <span id="modeLabel">POMODORO · 25M</span>
+          </span>
+          <span>RUMBO · SF-04</span>
+        </div>
+
+        <div class="flap-bay" id="flapBay">
+          <div class="bay-glass-glare" aria-hidden="true"></div>
+
+          <div class="digit-pair">
+            <div class="flap-unit" data-slot="0"></div>
+            <div class="flap-unit" data-slot="1"></div>
+          </div>
+
+          <div class="colon-stack" id="colonStack" aria-hidden="true">
+            <span class="colon-dot"></span>
+            <span class="colon-dot"></span>
+          </div>
+
+          <div class="digit-pair seconds-pair">
+            <div class="flap-unit" data-slot="2"></div>
+            <div class="flap-unit" data-slot="3"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chassis-feet" aria-hidden="true"><span></span><span></span></div>
+      <div class="desk-shadow" aria-hidden="true"></div>
+    </div>
+
+    <!-- Minimal Action Pill (respects Pomodoro atomicity: NO pause in Pomodoro!) -->
+    <div class="minimal-dock zen-chrome">
+      <button type="button" class="btn-primary" id="btnPrimary">Empezar</button>
+      <button type="button" class="btn-quiet danger" id="btnAnnul" style="display:none">Anular bloque</button>
+    </div>
+
+    <div class="quiet-note zen-chrome" id="quietNote"></div>
+  </main>
+
+  <script>
+    (() => {
+      const state = {
+        edition: "solari",
+        backdrop: "oscuro",
+        flowtime: false,
+        durationSec: 25 * 60,
+        currentSec: 25 * 60,
+        running: false,
+        speed: 1,
+        sound: true,
+        minuteClackOnly: true,
+        minutesOnlyDisplay: false,
+        configOpen: false,
+        lastTs: 0,
+        digits: ["2", "5", "0", "0"],
+        idleTimer: null,
+      };
+
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      const flapBay = document.getElementById("flapBay");
+      const ledDot = document.getElementById("ledDot");
+      const modeLabel = document.getElementById("modeLabel");
+      const colonStack = document.getElementById("colonStack");
+      const btnPrimary = document.getElementById("btnPrimary");
+      const btnAnnul = document.getElementById("btnAnnul");
+      const quietNote = document.getElementById("quietNote");
+      const configPopover = document.getElementById("configPopover");
+      const btnConfig = document.getElementById("btnConfig");
+      const units = Array.from(document.querySelectorAll(".flap-unit"));
+
+      /* ============================================================
+         3-PART PHYSICAL SPLIT-FLAP ACOUSTIC SYNTHESIS (WEB AUDIO)
+         1) PVC latch release click (~2.6 kHz, 7 ms)
+         2) Flap impact snap (bandpassed impulse ~880 Hz, 26 ms)
+         3) Hollow chassis body thud (warmer on Walnut, crisper on Solari)
+      ============================================================ */
+      let audioCtx = null;
+      let lastSoundTs = 0;
+
+      function getAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function playMechanicalFlap(isHeavyMinute = true) {
+        if (!state.sound) return;
+        const nowMs = performance.now();
+        if (nowMs - lastSoundTs < (isHeavyMinute ? 55 : 130)) return;
+        lastSoundTs = nowMs;
+
+        try {
+          const ac = getAudio();
+          const t0 = ac.currentTime;
+          const vol = isHeavyMinute ? 1.0 : 0.24;
+
+          // 1. Subtle PVC latch release tick
+          const clickOsc = ac.createOscillator();
+          const clickGain = ac.createGain();
+          clickOsc.type = "triangle";
+          clickOsc.frequency.setValueAtTime(2400, t0);
+          clickOsc.frequency.exponentialRampToValueAtTime(600, t0 + 0.008);
+          clickGain.gain.setValueAtTime(0.03 * vol, t0);
+          clickGain.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.009);
+          clickOsc.connect(clickGain).connect(ac.destination);
+          clickOsc.start(t0);
+          clickOsc.stop(t0 + 0.011);
+
+          // 2. Impact slap (delayed slightly for gravity fall feel)
+          const tHit = t0 + (isHeavyMinute ? 0.035 : 0.015);
+          const len = Math.floor(ac.sampleRate * 0.032);
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            const env = Math.pow(1 - i / len, 3.6);
+            data[i] = (Math.random() * 2 - 1) * env;
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buf;
+          const bp = ac.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = state.edition === "walnut" ? 760 : state.edition === "twemco" ? 1120 : 940;
+          bp.Q.value = 1.35;
+          const hitGain = ac.createGain();
+          hitGain.gain.value = 0.22 * vol;
+          src.connect(bp).connect(hitGain).connect(ac.destination);
+          src.start(tHit);
+
+          // 3. Hollow desk chassis thud (only on heavy minute flap)
+          if (isHeavyMinute) {
+            const thudOsc = ac.createOscillator();
+            const thudGain = ac.createGain();
+            thudOsc.type = "sine";
+            const baseHz = state.edition === "walnut" ? 145 : state.edition === "twemco" ? 195 : 172;
+            thudOsc.frequency.setValueAtTime(baseHz, tHit);
+            thudOsc.frequency.exponentialRampToValueAtTime(baseHz * 0.52, tHit + 0.048);
+            thudGain.gain.setValueAtTime(0.085, tHit);
+            thudGain.gain.exponentialRampToValueAtTime(0.0001, tHit + 0.052);
+            thudOsc.connect(thudGain).connect(ac.destination);
+            thudOsc.start(tHit);
+            thudOsc.stop(tHit + 0.055);
+          }
+        } catch {}
+      }
+
+      function playCompletionBell() {
+        if (!state.sound) return;
+        try {
+          const ac = getAudio();
+          [523.25, 659.25, 783.99].forEach((freq, i) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const t = ac.currentTime + i * 0.14;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.055, t + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.85);
+            osc.connect(g).connect(ac.destination);
+            osc.start(t);
+            osc.stop(t + 0.9);
+          });
+        } catch {}
+      }
+
+      /* ============================================================
+         ZEN IDLE AUTO-HIDE DURING ACTIVE FOCUS
+      ============================================================ */
+      function wakeControls() {
+        bodyEl.classList.remove("zen-idle");
+        clearTimeout(state.idleTimer);
+        if (state.running && !state.configOpen) {
+          state.idleTimer = setTimeout(() => {
+            if (state.running && !state.configOpen) bodyEl.classList.add("zen-idle");
+          }, 3500);
+        }
+      }
+
+      ["mousemove", "mousedown", "wheel", "scroll", "keydown", "touchstart"].forEach((ev) =>
+        window.addEventListener(ev, wakeControls, { passive: true })
+      );
+
+      /* ============================================================
+         BUILD 4-LAYER 3D SPLIT-FLAP UNITS
+      ============================================================ */
+      function initFlapUnits() {
+        units.forEach((unit, idx) => {
+          const d = state.digits[idx];
+          unit.innerHTML = `
+            <span class="hinge-pin left" aria-hidden="true"></span>
+            <span class="hinge-pin right" aria-hidden="true"></span>
+            <div class="flap-half flap-top-static"><span>${d}</span></div>
+            <div class="flap-half flap-bot-static"><span>${d}</span><div class="flap-bot-shadow"></div></div>
+            <div class="flap-half flap-top-anim"><span>${d}</span><div class="flap-shade"></div></div>
+            <div class="flap-half flap-bot-anim"><span>${d}</span><div class="flap-shade"></div></div>
+            <div class="flap-axle" aria-hidden="true"></div>
+          `;
+        });
+      }
+
+      function flipSlot(idx, nextChar, animate = true, staggerMs = 0) {
+        const prevChar = state.digits[idx];
+        if (prevChar === nextChar) return;
+        state.digits[idx] = nextChar;
+
+        const unit = units[idx];
+        const topStatic = unit.querySelector(".flap-top-static span");
+        const botStatic = unit.querySelector(".flap-bot-static span");
+        const topAnim = unit.querySelector(".flap-top-anim span");
+        const botAnim = unit.querySelector(".flap-bot-anim span");
+
+        if (!animate) {
+          topStatic.textContent = nextChar;
+          botStatic.textContent = nextChar;
+          topAnim.textContent = nextChar;
+          botAnim.textContent = nextChar;
+          return;
+        }
+
+        const runFlip = () => {
+          topStatic.textContent = nextChar;
+          botStatic.textContent = prevChar;
+          topAnim.textContent = prevChar;
+          botAnim.textContent = nextChar;
+
+          unit.classList.remove("flipping");
+          void unit.offsetWidth;
+          unit.classList.add("flipping");
+
+          const isMinuteDigit = idx <= 1;
+          if (isMinuteDigit) {
+            playMechanicalFlap(true);
+          } else if (!state.minuteClackOnly && !state.minutesOnlyDisplay) {
+            playMechanicalFlap(false);
+          }
+
+          clearTimeout(unit._doneTimer);
+          unit._doneTimer = setTimeout(() => {
+            botStatic.textContent = nextChar;
+            topAnim.textContent = nextChar;
+            unit.classList.remove("flipping");
+          }, 490);
+        };
+
+        if (staggerMs > 0) setTimeout(runFlip, staggerMs);
+        else runFlip();
+      }
+
+      function renderDigits(animate = true, cascade = false) {
+        const s = Math.max(0, state.flowtime ? Math.floor(state.currentSec) : Math.ceil(state.currentSec));
+        const mins = Math.min(99, Math.floor(s / 60));
+        const secs = s % 60;
+        const next = [
+          String(Math.floor(mins / 10)),
+          String(mins % 10),
+          String(Math.floor(secs / 10)),
+          String(secs % 10),
+        ];
+
+        next.forEach((char, idx) => {
+          flipSlot(idx, char, animate, cascade ? idx * 55 : 0);
+        });
+      }
+
+      function syncChrome() {
+        ledDot.classList.toggle("on", state.running);
+        colonStack.classList.toggle("pulse", state.running);
+        flapBay.classList.toggle("minutes-only", state.minutesOnlyDisplay);
+
+        if (state.flowtime) {
+          modeLabel.textContent = "FLOWTIME · LIBRE ↑";
+        } else {
+          modeLabel.textContent = `POMODORO · ${Math.round(state.durationSec / 60)}M`;
+        }
+
+        // Lock preset adjustments while a Pomodoro block is running (honest indivisibility!)
+        document.querySelectorAll("[data-preset]").forEach((btn) => {
+          btn.disabled = state.running;
+        });
+
+        if (!state.running) {
+          btnPrimary.textContent = "Empezar";
+          btnPrimary.style.display = "inline-flex";
+          btnAnnul.style.display = "none";
+          quietNote.textContent = "";
+        } else if (state.flowtime) {
+          btnPrimary.textContent = "Terminar bloque";
+          btnPrimary.style.display = "inline-flex";
+          btnAnnul.style.display = "none";
+          quietNote.textContent = "Sin movimiento los controles se ocultan solos";
+        } else {
+          // Pomodoro running: indivisible — NO pause, only honest annulment
+          btnPrimary.style.display = "none";
+          btnAnnul.style.display = "inline-flex";
+          quietNote.textContent = "Bloque indivisible · sin pausa";
+        }
+      }
+
+      /* ============================================================
+         LOOP & EVENTS
+      ============================================================ */
+      function tick(now) {
+        const dt = state.lastTs ? Math.min(0.05, (now - state.lastTs) / 1000) : 0.016;
+        state.lastTs = now;
+
+        if (state.running) {
+          if (state.flowtime) {
+            state.currentSec += dt * state.speed;
+          } else {
+            state.currentSec = Math.max(0, state.currentSec - dt * state.speed);
+            if (state.currentSec <= 0) {
+              state.running = false;
+              playCompletionBell();
+              syncChrome();
+              quietNote.textContent = "Bloque completado";
+              wakeControls();
+            }
+          }
+          renderDigits(true, false);
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      btnPrimary.addEventListener("click", () => {
+        if (!state.running) {
+          if (!state.flowtime && state.currentSec <= 0) {
+            state.currentSec = state.durationSec;
+            renderDigits(true, true);
+          }
+          state.running = true;
+          state.configOpen = false;
+          configPopover.classList.remove("open");
+          btnConfig.classList.remove("active");
+          playMechanicalFlap(true);
+          syncChrome();
+          wakeControls();
+        } else if (state.flowtime) {
+          const mins = Math.max(1, Math.round(state.currentSec / 60));
+          const rest = Math.min(30, Math.max(3, Math.round(mins / 5)));
+          state.running = false;
+          playCompletionBell();
+          syncChrome();
+          quietNote.textContent = `Flowtime cerrado (${mins} min) · descanso sugerido: ${rest} min`;
+          wakeControls();
+        }
+      });
+
+      btnAnnul.addEventListener("click", () => {
+        state.running = false;
+        state.currentSec = state.durationSec;
+        renderDigits(true, true);
+        syncChrome();
+        quietNote.textContent = "Bloque anulado (no suma como completado)";
+        wakeControls();
+      });
+
+      // Config Popover Toggle
+      btnConfig.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.configOpen = !state.configOpen;
+        configPopover.classList.toggle("open", state.configOpen);
+        btnConfig.classList.toggle("active", state.configOpen);
+        wakeControls();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (state.configOpen && !configPopover.contains(e.target) && e.target !== btnConfig) {
+          state.configOpen = false;
+          configPopover.classList.remove("open");
+          btnConfig.classList.remove("active");
+          wakeControls();
+        }
+      });
+
+      // Mute toggle
+      const btnMute = document.getElementById("btnMute");
+      btnMute.addEventListener("click", () => {
+        state.sound = !state.sound;
+        btnMute.classList.toggle("active", state.sound);
+        document.getElementById("iconSoundOn").style.display = state.sound ? "block" : "none";
+        document.getElementById("iconSoundOff").style.display = state.sound ? "none" : "block";
+        if (state.sound) playMechanicalFlap(true);
+      });
+
+      // Presets (only editable when stopped)
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.running) return;
+          const val = btn.dataset.preset;
+          if (val === "flowtime") {
+            state.flowtime = true;
+            state.currentSec = 0;
+          } else {
+            state.flowtime = false;
+            state.durationSec = Number(val) * 60;
+            state.currentSec = state.durationSec;
+          }
+          document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+          renderDigits(true, true);
+          syncChrome();
+        });
+      });
+
+      // Editions
+      document.querySelectorAll("[data-edition]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.edition = btn.dataset.edition;
+          htmlEl.setAttribute("data-edition", state.edition);
+          document.querySelectorAll("[data-edition]").forEach((b) => b.classList.toggle("active", b === btn));
+          playMechanicalFlap(true);
+        });
+      });
+
+      // Backdrops
+      document.querySelectorAll("[data-backdrop]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.backdrop = btn.dataset.backdrop;
+          htmlEl.setAttribute("data-backdrop", state.backdrop);
+          document.querySelectorAll("[data-backdrop]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Display MM:SS vs Solo Minutos
+      document.querySelectorAll("[data-display]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.minutesOnlyDisplay = btn.dataset.display === "mm";
+          document.querySelectorAll("[data-display]").forEach((b) => b.classList.toggle("active", b === btn));
+          syncChrome();
+        });
+      });
+
+      // Acoustic rule: minute clack only vs every second
+      const toggleMinuteClack = document.getElementById("toggleMinuteClack");
+      toggleMinuteClack.addEventListener("click", () => {
+        state.minuteClackOnly = !state.minuteClackOnly;
+        toggleMinuteClack.classList.toggle("active", state.minuteClackOnly);
+        toggleMinuteClack.textContent = state.minuteClackOnly ? "Sí" : "Cada seg";
+      });
+
+      // Speed
+      document.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      initFlapUnits();
+      renderDigits(false, false);
+      syncChrome();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>

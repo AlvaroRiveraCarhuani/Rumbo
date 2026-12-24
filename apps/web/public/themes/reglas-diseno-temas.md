@@ -6,6 +6,9 @@ Estas reglas se aplican cada vez que el usuario pide un tema o mundo nuevo para 
 Antes de tocar el código de la app, el tema se presenta como una **hoja de diseño**
 en `apps/web/public/themes/<slug>/design.html` para que el usuario lo valide.
 
+Desde diciembre de 2026, todo tema nuevo se diseña con las herramientas conectadas de
+diseño (**drawing**, **Penpot** y **Blum Studio**). El flujo obligatorio está en §7.
+
 ---
 
 ## 1. Estructura de archivos por tema
@@ -193,8 +196,41 @@ secciones en orden:
 
 - El fondo mantiene el **centro despejado y calmado** (con velo suave hacia el color de
   fondo) para que los nodos y flechas de Rumbo se lean sin esfuerzo, reservando el
-  detalle ilustrativo para los bordes y esquinas.
+detalle ilustrativo para los bordes y esquinas.
 - La animación respeta siempre el interruptor global Animado/Estático de Rumbo.
+
+### 5.1 Posición de los dibujos del fondo (obligatorio)
+
+Cada dibujo del fondo (ventana, teclado, tarjeta, riel, indicadores, etc.) es una pieza con
+sitio propio. Antes de dibujar, definir una cuadrícula de ranuras y respetarla:
+
+- **Una sola caja de dibujo:** todos los fondos usan formato 16:9 (1600 × 900) y la misma caja
+  interior con margen de 96 px por lado (x = 96..1504, y = 96..804). Ninguna pieza sale de esa
+  caja.
+- **Respeto a marcos y márgenes estructurales:** si el fondo tiene un marco o margen (marco del
+  CRT, margen perforado, borde, riel), ninguna pieza lo cruza. Dejar al menos **24 px libres**
+  entre la pieza y cualquier línea de marco o margen.
+- **Ranuras fijas, una pieza por ranura:** esquina superior izquierda, esquina superior derecha,
+  esquina inferior izquierda y esquina inferior derecha. Máximo una pieza principal por esquina
+  (como mucho un grupo de piezas afines, por ejemplo indicadores + zócalos). Nunca una pieza en
+  el centro despejado.
+- **Mismo margen para todas:** las piezas de una misma esquina se alinean a la misma línea
+  (por ejemplo, todas a x = 96 o todas a x = 1504). Nada de piezas a distancias distintas del
+  borde.
+- **Piezas completas:** ninguna pieza se corta por el borde del lienzo ni queda a menos de 24 px
+  de él.
+- **Separación entre piezas:** al menos 24 px entre piezas vecinas.
+- **Coordenadas compartidas con la animación:** si un elemento animado va sobre un dibujo del
+  fondo, ambos usan la misma cuadrícula: fondo 1600 × 900 y escena animada 640 × 360 (factor
+  2.5), `preserveAspectRatio="xMidYMid slice"` en los dos y contenedor 16:9. La coordenada del
+  fondo se divide entre 2.5 para la escena.
+- **Sin texto ni líneas fijas donde luego dibuja la capa animada:** si la animación escribe
+  texto o mueve una pieza (prompt, cursor, aguja), el fondo dibuja solo el soporte (ventana
+  vacía, riel, ranura). No se pintan renglones ni marcas fijas que queden debajo de la capa viva
+  formando dos retículas.
+- **Verificación:** antes de presentar la hoja, comprobar en ambos fondos que cada pieza
+  cumple la caja, su ranura, el margen y la separación, y que cada elemento animado cae sobre
+  su soporte dibujado o en una ranura libre.
 
 ---
 
@@ -210,9 +246,61 @@ secciones en orden:
      y el toggle `Animado ON/OFF` pausa todo limpiamente.
    - Los elementos animados están alineados con el fondo: no se superponen a dibujos
      fijos (castillo, brújula, sol, luna, planeta) y cada uno se lee claro.
+   - Cada dibujo del fondo respeta la caja de margen (96 px), su ranura y 24 px de
+     separación con marcos, bordes y otros dibujos; no hay piezas cortadas ni dos
+     retículas superpuestas en la misma pieza.
    - Las partículas (si existen) tienen la forma y el color de algo del mundo (gotas de
      sangre, estrellas, brasas, chispas…), no puntos genéricos.
    - Las **5 variantes de forma de nodo** se ven claramente distintas y legibles en
      ambos modos para que el usuario pueda elegir su favorita.
 4. Presentar la hoja al usuario y esperar su aprobación antes de conectar el tema en
    `apps/web/src/themes/`.
+
+---
+
+## 7. Flujo obligatorio con herramientas de diseño (diciembre 2026)
+
+Todos los temas nuevos se diseñan con los conectores MCP de diseño, no solo con SVG
+escrito a mano. El usuario agregó estos conectores a `~/.agents/mcp.json` (fuera del
+repositorio; nunca copiar tokens ni claves al repo).
+
+| Herramienta | Para qué se usa |
+|-------------|-----------------|
+| **drawing** | Bocetar a mano el icono/marca y texturas de referencia (capas, degradados, grano). |
+| **Penpot** | Rehacer el boceto con formas vectoriales nativas y exportar los assets definitivos (fondo, iconos) en SVG/PNG. Guarda el archivo editable. |
+| **Blum Studio** | Armar la lámina de presentación del tema para enseñar el resultado al usuario. |
+| **navegador** | Abrir y revisar `design.html` en ambos modos antes de presentarla. |
+
+### Pasos por tema
+1. **Concepto y paleta:** definir mundo, atmósfera de día (claro) y de noche (oscuro)
+   y la paleta de tokens.
+2. **Boceto en drawing:** dibujar el icono/marca base (por ejemplo `/tmp/<tema>-icon.png`
+   y `.svg`). Sirve de referencia visual, no es el asset final.
+3. **Pieza definitiva en Penpot:** pasar el boceto a Penpot y rehacerlo con formas
+   nativas. Exportar el fondo y los iconos finales.
+   - `createShapeFromSvg` de Penpot **no soporta filtros SVG** (grano, turbulencias,
+     desenfoques SVG) y **aplana los degradados SVG**. Para que el resultado se parezca
+     al boceto, construir con formas nativas: `createEllipse`, `createRectangle`,
+     `createBoard`, grupos de paths para estrellas/nervios, degradados nativos
+     (`fillColorGradient`) y desenfoque nativo (`shape.blur = { value, hidden }`).
+   - El grano/ruido fino no se reproduce con formas nativas; si es clave, aplicarlo
+     después sobre el SVG exportado o avisarlo al usuario.
+   - Guardar el archivo y el tablero en Penpot como fuente editable del tema.
+4. **Lámina en Blum Studio:** armar una lámina de prueba con el icono, la paleta y el
+   concepto; exportarla y enseñarla al usuario.
+5. **Hoja de diseño y piloto:** montar `apps/web/public/themes/<slug>/design.html`
+   con los assets exportados. Si se propone un fondo nuevo (por ejemplo `bg-dark-v2.svg`),
+   dejarlo como piloto aparte y no sustituir el definitivo hasta que el usuario compare
+   y valide.
+6. **Validación:** revisar la hoja en `navegador` en modo Claro y Oscuro y esperar la
+   aprobación del usuario.
+7. **Producción:** solo tras la validación, implementar el tema en `apps/web/src/themes/`.
+
+### Notas de operación
+- La configuración de conectores (`~/.agents/mcp.json`) es local del usuario y no se
+  versiona. Si un token se comparte en un chat o captura, pedir al usuario regenerarlo.
+- En Penpot, `execute_code` puede requerir el `sessionId` de la sesión activa si hay
+  varias sesiones conectadas.
+- Los archivos finales del tema siguen viviendo en
+  `apps/web/public/themes/<slug>/` (§1); las herramientas de diseño son el origen,
+  no cambian la estructura que consume la app.

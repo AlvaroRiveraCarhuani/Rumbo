@@ -10,7 +10,7 @@ Este documento consolida las decisiones de diseño tomadas tras probar el flujo 
 |------|-------------------|-----------------------|
 | **Arquitectura de niveles** | **2 niveles de foco:** Nivel 1 = Red Global (único grafo de dependencias); Nivel 2 = Workspace dedicado de la meta (sin segundo mapa de nodos). | Mantiene el foco profundo por meta y elimina el doble grafo desconectado. |
 | **Anti-duplicación (`Dormir`)** | Las dependencias globales se enlazan o crean desde una barra superior dentro del Nivel 2 con búsqueda en tiempo real sobre metas existentes. | Evita crear `Dormir` dentro de `Ejercicio` y otro `Dormir` en la Red Global. |
-| **Estructura del plan** | Una única primitiva flexible de **bloques** (`día` o `flexible`, horario opcional, título/cantidad e ítems) reutilizable para cualquier meta. | Da control operativo (comidas, horarios, rutinas) sin construir módulos separados por dominio. |
+| **Estructura del plan y módulos** | Una primitiva base de **bloques** para metas estándar (`module: 'generic'`) combinada con **módulos enchufables** por dominio (`module: 'exercise'`, y a futuro `'study'`), resueltos en Nivel 2 sin contaminar el grafo global. | Mantiene baja fricción por defecto en metas generales y habilita experiencias dedicadas (como el cockpit de Ejercicio) cuando una meta continua lo requiere. |
 | **Rotación y evolución** | **Plantillas rotativas** (`1` por defecto o `N` nombradas que rotan automáticamente `1 → 2 → 1 → 2`) + ajustes puntuales para la semana actual sin alterar la plantilla. | Permite intercalar menús o rutinas, improvisar una semana y escalar el plan base sin perder historial. |
 | **Sin presets rígidos** | Sin contenido precargado de relleno. Las metas recurrentes abren en su Plan semanal con chips de días activos `[L][M][X][J][V][S][D]` + `Flexible`; las únicas abren en Hitos/Pasos (con Plan semanal opcional). | Elimina texto muerto que el usuario debe borrar y evita columnas vacías innecesarias. |
 | **Ejecución diaria** | Vista unificada **Hoy / Esta semana** con check opcional por bloque (nunca penaliza ni marca `En riesgo` automáticamente si no se tilda). | Ordena el día a día respetando el principio de cero culpa y cero suposiciones silenciosas. |
@@ -99,6 +99,17 @@ Si en el futuro se detecta que ciertas metas complejas sí necesitan diagramar �
 ### Criterio para decidir si probar este experimento
 
 - Probarlo solo si, tras usar el Workspace de Nivel 2 en la práctica, los hitos lineales + Red Global resultan insuficientes para modelar dependencias ramificadas internas dentro de una misma meta.
+
+---
+
+## Evolución a Módulos de Meta Enchufables (Resolución Arquitectónica)
+
+Tras validar en uso real la meta continua de **Ejercicio**, se adopta formalmente la estrategia modular anticipada en [domain-model.md](../domain-model.md) y [architecture.md](../architecture.md):
+
+- **Núcleo compartido (`@rumbo/core`):** cada meta declara opcionalmente `module?: 'generic' | 'exercise'` (retrocompatible: omitido equivale a `'generic'`). El grafo global, las dependencias, los estados y el diagnóstico de 4 causas se mantienen intactos y comunes a todos los módulos.
+- **Nivel 2 polimórfico (`apps/web/src/modules/registry.ts`):**
+  - `generic`: abre `GoalWorkspaceView` (plan semanal, recursos, progreso y conexiones).
+  - `exercise`: abre `ExerciseModuleView` directo al entrenamiento (visor de rutinas multi-imagen por día con zoom/pan/`Ctrl+V`/`← →`, vista editorial limpia sin checklists, nota libre, dock inferior mínimo con tiempos guardados personalizables y **Cronómetro en foco total** con inicio manual y los 3 estilos artesanales —Moderno, Clásico, Deportivo— elegibles desde Configuración estilo Obsidian `⚙`). Plan semanal, Progreso y Conexiones viven como vistas secundarias reutilizadas.
 
 ---
 

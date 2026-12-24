@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="es" data-backdrop="cartografia" data-edition="brass">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rumbo — Instrumento: Reloj de Arena HG-25</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --font-ui: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-brand: "Fraunces", Georgia, serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+      /* Cartografía backdrop (default) */
+      --bg-canvas: #e9dcc0;
+      --bg-radial: radial-gradient(ellipse 72% 62% at 50% 40%, #f6edd9 0%, #e8dabf 58%, #d2bc91 100%);
+      --surface-glass: rgba(251, 246, 234, 0.84);
+      --surface-solid: #fbf6ea;
+      --surface-subtle: rgba(95, 76, 52, 0.09);
+      --border: rgba(128, 102, 62, 0.25);
+      --border-strong: rgba(128, 102, 62, 0.48);
+      --text-primary: #2c2115;
+      --text-secondary: #5f4c34;
+      --text-muted: #8a7356;
+      --accent: #b84f29;
+      --accent-hover: #993f1f;
+      --danger: #b92b27;
+      --desk-shadow: rgba(44, 28, 12, 0.36);
+      --caustic-glow: rgba(235, 185, 105, 0.28);
+    }
+
+    html[data-backdrop="atelier"] {
+      --bg-canvas: #efeee9;
+      --bg-radial: radial-gradient(ellipse 72% 62% at 50% 40%, #fbfaf6 0%, #efeee9 58%, #dfddd4 100%);
+      --surface-glass: rgba(255, 255, 255, 0.85);
+      --surface-solid: #ffffff;
+      --surface-subtle: rgba(17, 17, 17, 0.055);
+      --border: rgba(17, 17, 17, 0.1);
+      --border-strong: rgba(17, 17, 17, 0.22);
+      --text-primary: #151514;
+      --text-secondary: #52525b;
+      --text-muted: #8a8a90;
+      --accent: #1f7a68;
+      --accent-hover: #176152;
+      --desk-shadow: rgba(20, 20, 18, 0.22);
+      --caustic-glow: rgba(215, 175, 115, 0.18);
+    }
+
+    html[data-backdrop="oscuro"] {
+      --bg-canvas: #0f1011;
+      --bg-radial: radial-gradient(ellipse 72% 62% at 50% 40%, #201e1c 0%, #121213 56%, #080809 100%);
+      --surface-glass: rgba(26, 25, 24, 0.8);
+      --surface-solid: #1b1a19;
+      --surface-subtle: rgba(255, 255, 255, 0.065);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-strong: rgba(255, 255, 255, 0.24);
+      --text-primary: #f2efe9;
+      --text-secondary: #aba69d;
+      --text-muted: #706c65;
+      --accent: #d89b52;
+      --accent-hover: #e4aa62;
+      --danger: #e05a54;
+      --desk-shadow: rgba(0, 0, 0, 0.8);
+      --caustic-glow: rgba(218, 160, 82, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      font-family: var(--font-ui);
+      background: var(--bg-canvas);
+      background-image: var(--bg-radial);
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+      user-select: none;
+      transition: background 0.5s ease, color 0.35s ease;
+    }
+
+    /* Zen Auto-hide */
+    .zen-chrome {
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.zen-idle .zen-chrome {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    body.zen-idle {
+      cursor: none;
+    }
+
+    /* Corner Brand & Progressive Disclosure Gear */
+    .corner-brand {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      z-index: 15;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      opacity: 0.78;
+    }
+
+    .corner-brand-name {
+      font-family: var(--font-brand);
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .corner-brand-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .corner-gear {
+      position: fixed;
+      top: 18px;
+      right: 22px;
+      z-index: 25;
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-glass);
+      color: var(--text-secondary);
+      backdrop-filter: blur(12px);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .icon-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .icon-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .config-popover {
+      position: fixed;
+      top: 66px;
+      right: 22px;
+      z-index: 30;
+      width: 288px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.28);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.98);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .config-popover.open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .pop-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .pop-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .pop-grid.cols-2 {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .pop-chip {
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .pop-chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .pop-chip.active {
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--text-primary);
+    }
+
+    .pop-chip:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    /* ============================================================
+       HERO SCULPTURAL HOURGLASS STAGE (COMPACT & BALANCED)
+    ============================================================ */
+    main {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      padding: 46px 20px 28px;
+    }
+
+    .pedestal {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hourglass-rig {
+      position: relative;
+      width: 264px;
+      height: 392px;
+      transform-origin: center center;
+      transition: transform 0.92s cubic-bezier(0.32, 1.22, 0.56, 1);
+      will-change: transform;
+    }
+
+    .hourglass-rig svg,
+    .hourglass-rig canvas {
+      position: absolute;
+      inset: 0;
+      width: 264px;
+      height: 392px;
+    }
+
+    .hourglass-rig canvas {
+      pointer-events: none;
+    }
+
+    /* Realistic contact shadow + subtle warm glass caustic glow */
+    .desk-shadow {
+      position: relative;
+      width: 224px;
+      height: 28px;
+      margin-top: -12px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, var(--desk-shadow) 0%, transparent 72%);
+      filter: blur(5px);
+      pointer-events: none;
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+
+    .desk-shadow::after {
+      content: "";
+      position: absolute;
+      inset: 5px 46px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, var(--caustic-glow) 0%, transparent 72%);
+    }
+
+    .hourglass-rig.flipping + .desk-shadow {
+      transform: scale(0.76);
+      opacity: 0.4;
+    }
+
+    .readout-time {
+      font-family: var(--font-mono);
+      font-size: 20px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .minimal-dock {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      background: var(--surface-glass);
+      border: 1px solid var(--border);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-primary {
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 10px 28px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, transform 0.12s ease;
+    }
+
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-primary:active { transform: scale(0.97); }
+
+    .btn-quiet {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .btn-quiet.danger:hover {
+      color: var(--danger);
+      background: color-mix(in srgb, var(--danger) 14%, transparent);
+    }
+
+    .quiet-note {
+      font-size: 12px;
+      color: var(--text-muted);
+      height: 16px;
+    }
+  </style>
+</head>
+<body>
+  <div class="corner-brand zen-chrome">
+    <span class="corner-brand-name">Rumbo</span>
+    <span class="corner-brand-sub">Reloj de Arena HG-25</span>
+  </div>
+
+  <div class="corner-gear zen-chrome">
+    <button type="button" class="icon-btn active" id="btnMute" title="Sonido sutil de arena y cuenco final">
+      <svg id="iconSoundOn" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+      <svg id="iconSoundOff" style="display:none" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/>
+      </svg>
+    </button>
+
+    <button type="button" class="icon-btn" id="btnConfig" title="Ajustar edición, duración y escritorio">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Hidden-by-default Config Popover -->
+  <div class="config-popover" id="configPopover">
+    <div>
+      <div class="pop-label">Duración (solo editable antes de iniciar)</div>
+      <div class="pop-grid cols-2">
+        <button type="button" class="pop-chip" data-preset="1">1 min (demo)</button>
+        <button type="button" class="pop-chip" data-preset="5">5 min (pausa)</button>
+        <button type="button" class="pop-chip active" data-preset="25">25 min</button>
+        <button type="button" class="pop-chip" data-preset="50">50 min</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Edición material</div>
+      <div class="pop-grid">
+        <button type="button" class="pop-chip active" data-edition="brass">Latón</button>
+        <button type="button" class="pop-chip" data-edition="obsidian">Obsidiana</button>
+        <button type="button" class="pop-chip" data-edition="silver">Cuarzo</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Escritorio</div>
+      <div class="pop-grid">
+        <button type="button" class="pop-chip active" data-backdrop="cartografia">Cartografía</button>
+        <button type="button" class="pop-chip" data-backdrop="atelier">Atelier</button>
+        <button type="button" class="pop-chip" data-backdrop="oscuro">Oscuro</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="pop-label">Velocidad de prueba</div>
+      <div class="pop-grid">
+        <button type="button" class="pop-chip active" data-speed="1">1×</button>
+        <button type="button" class="pop-chip" data-speed="15">15×</button>
+        <button type="button" class="pop-chip" data-speed="60">60×</button>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="pedestal">
+      <div class="hourglass-rig" id="hourglassRig">
+        <!-- LAYER 1: BACK COLUMN & BLOWN GLASS BACKSHELL -->
+        <svg viewBox="0 0 264 392" aria-hidden="true">
+          <defs>
+            <linearGradient id="woodGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" id="w0" stop-color="#2c190e" />
+              <stop offset="22%" id="w1" stop-color="#643d23" />
+              <stop offset="44%" id="w2" stop-color="#875534" />
+              <stop offset="72%" id="w3" stop-color="#4e2f1a" />
+              <stop offset="100%" id="w4" stop-color="#22130a" />
+            </linearGradient>
+
+            <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" id="m0" stop-color="#66491c" />
+              <stop offset="26%" id="m1" stop-color="#e5c780" />
+              <stop offset="48%" id="m2" stop-color="#fcf0c7" />
+              <stop offset="74%" id="m3" stop-color="#9c7432" />
+              <stop offset="100%" id="m4" stop-color="#48310f" />
+            </linearGradient>
+
+            <linearGradient id="gasketGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" id="g0" stop-color="#3b2513" />
+              <stop offset="50%" id="g1" stop-color="#946e34" />
+              <stop offset="100%" id="g2" stop-color="#2a190c" />
+            </linearGradient>
+
+            <linearGradient id="glassTint" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.38" />
+              <stop offset="16%" stop-color="#ffffff" stop-opacity="0.06" />
+              <stop offset="50%" stop-color="#d2e4ee" stop-opacity="0.04" />
+              <stop offset="84%" stop-color="#ffffff" stop-opacity="0.09" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0.3" />
+            </linearGradient>
+
+            <radialGradient id="bulbAO" cx="50%" cy="50%" r="54%">
+              <stop offset="68%" stop-color="#000000" stop-opacity="0" />
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.16" />
+            </radialGradient>
+          </defs>
+
+          <!-- Rear center column visible subtly through glass -->
+          <rect x="129.5" y="42" width="5" height="308" fill="url(#metalGrad)" opacity="0.22" />
+          <ellipse cx="132" cy="196" rx="5" ry="3" fill="url(#metalGrad)" opacity="0.26" />
+
+          <!-- Glass interior base tint -->
+          <path id="glassBack" fill="url(#glassTint)" />
+          <path id="glassAO" fill="url(#bulbAO)" />
+        </svg>
+
+        <!-- LAYER 2: SILKY FINE-GRAINED VOLUMETRIC SAND & KINETIC PARTICLE CANVAS -->
+        <canvas id="sandCanvas" width="528" height="784"></canvas>
+
+        <!-- LAYER 3: HAND-BLOWN OPTICAL GLASS REFLECTIONS & SCULPTED HARDWARE -->
+        <svg viewBox="0 0 264 392" aria-hidden="true">
+          <!-- Outer glass thickness rim & subtle inner refraction line -->
+          <path id="glassOuter" fill="none" stroke="rgba(255,255,255,0.58)" stroke-width="2.3" />
+          <path id="glassInner" fill="none" stroke="rgba(22,20,16,0.22)" stroke-width="1.15" />
+
+          <!-- Curved Blown-Glass Specular Highlights (Left primary + Right rim bounce) -->
+          <path d="M 60 64 C 58 112 94 148 122 182" fill="none" stroke="#ffffff" stroke-width="6.2" stroke-linecap="round" opacity="0.46" />
+          <path d="M 68 68 C 67 104 94 138 117 170" fill="none" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round" opacity="0.68" />
+          <path d="M 60 328 C 58 280 94 244 122 210" fill="none" stroke="#ffffff" stroke-width="5.2" stroke-linecap="round" opacity="0.34" />
+          <path d="M 204 70 C 204 114 174 146 144 180" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" opacity="0.32" />
+          <path d="M 204 322 C 204 278 174 246 144 212" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" opacity="0.24" />
+          <!-- Tiny bright meniscus glint right at glass waist -->
+          <path d="M 124 191 Q 126 196 124 201" fill="none" stroke="#ffffff" stroke-width="1.6" stroke-linecap="round" opacity="0.65" />
+
+          <!-- Machined Brass Cradle Seats holding the glass bulbs -->
+          <path d="M 46 43 Q 132 48 218 43 L 218 49 Q 132 53 46 49 Z" fill="url(#gasketGrad)" />
+          <path d="M 46 343 Q 132 339 218 343 L 218 349 Q 132 344 46 349 Z" fill="url(#gasketGrad)" />
+
+          <!-- Left Turned Baluster Column -->
+          <g>
+            <rect x="29" y="42" width="7.5" height="308" rx="2" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="50" rx="6.5" ry="3.5" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="58" rx="5" ry="2.2" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="190" rx="5.5" ry="2.6" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="196" rx="7.5" ry="4" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="202" rx="5.5" ry="2.6" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="334" rx="5" ry="2.2" fill="url(#metalGrad)" />
+            <ellipse cx="32.75" cy="342" rx="6.5" ry="3.5" fill="url(#metalGrad)" />
+          </g>
+
+          <!-- Right Turned Baluster Column -->
+          <g>
+            <rect x="227.5" y="42" width="7.5" height="308" rx="2" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="50" rx="6.5" ry="3.5" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="58" rx="5" ry="2.2" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="190" rx="5.5" ry="2.6" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="196" rx="7.5" ry="4" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="202" rx="5.5" ry="2.6" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="334" rx="5" ry="2.2" fill="url(#metalGrad)" />
+            <ellipse cx="231.25" cy="342" rx="6.5" ry="3.5" fill="url(#metalGrad)" />
+          </g>
+
+          <!-- Top Stepped Turned Crown (subtle 3D perspective bevel) -->
+          <rect x="22" y="32" width="220" height="12" rx="5" fill="url(#woodGrad)" />
+          <rect x="13" y="19" width="238" height="15" rx="7" fill="url(#woodGrad)" />
+          <ellipse cx="132" cy="20.5" rx="112" ry="3" fill="rgba(255,255,255,0.16)" />
+          <circle cx="32.75" cy="16" r="4.2" fill="url(#metalGrad)" />
+          <circle cx="231.25" cy="16" r="4.2" fill="url(#metalGrad)" />
+
+          <!-- Bottom Stepped Turned Pedestal -->
+          <rect x="22" y="348" width="220" height="12" rx="5" fill="url(#woodGrad)" />
+          <rect x="13" y="358" width="238" height="17" rx="7" fill="url(#woodGrad)" />
+          <line x1="20" y1="360" x2="244" y2="360" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+          <!-- Engraved Brass Nameplate -->
+          <rect x="92" y="362" width="80" height="10" rx="2.5" fill="url(#metalGrad)" />
+          <text
+            x="132"
+            y="369.3"
+            text-anchor="middle"
+            font-family="JetBrains Mono, monospace"
+            font-size="6.2"
+            font-weight="700"
+            letter-spacing="1.2"
+            fill="#241507"
+          >RUMBO · HG-25</text>
+          <circle cx="32.75" cy="377" r="3.8" fill="url(#metalGrad)" />
+          <circle cx="231.25" cy="377" r="3.8" fill="url(#metalGrad)" />
+        </svg>
+      </div>
+      <div class="desk-shadow"></div>
+    </div>
+
+    <div class="readout-time" id="readoutTime">25:00</div>
+
+    <!-- Minimal Action Pill -->
+    <div class="minimal-dock zen-chrome">
+      <button type="button" class="btn-primary" id="btnPrimary">Empezar</button>
+      <button type="button" class="btn-quiet danger" id="btnAnnul" style="display:none">Anular bloque</button>
+    </div>
+
+    <div class="quiet-note zen-chrome" id="quietNote"></div>
+  </main>
+
+  <script>
+    (() => {
+      /* ============================================================
+         MATERIAL EDITIONS (SILKY QUARTZ PALETTES — ZERO HARSH STATIC)
+      ============================================================ */
+      const EDITIONS = {
+        brass: {
+          wood: ["#2c190e", "#643d23", "#875534", "#4e2f1a", "#22130a"],
+          metal: ["#66491c", "#e5c780", "#fcf0c7", "#9c7432", "#48310f"],
+          gasket: ["#3b2513", "#946e34", "#2a190c"],
+          sandHi: "#f6dfaf",
+          sandMid: "#dfb471",
+          sandDeep: "#a9773a",
+          sandShadow: "#734c20",
+          sandSpark: "#fff7e0",
+          sandFunnelDark: "#8d5f2b",
+          sandFunnelLit: "#f9e8c3",
+        },
+        obsidian: {
+          wood: ["#121215", "#27282e", "#373942", "#1e1f24", "#0b0b0d"],
+          metal: ["#5e2d1d", "#d88a68", "#f7c2a3", "#964f33", "#421d11"],
+          gasket: ["#2a1812", "#8e4d34", "#1b0f0b"],
+          sandHi: "#f2c3a4",
+          sandMid: "#cf8860",
+          sandDeep: "#8d4e30",
+          sandShadow: "#542a17",
+          sandSpark: "#ffeadb",
+          sandFunnelDark: "#6e381f",
+          sandFunnelLit: "#f7d3ba",
+        },
+        silver: {
+          wood: ["#2b323a", "#4e5964", "#667482", "#3e4750", "#1f252b"],
+          metal: ["#646e78", "#d2dbe4", "#f2f6fa", "#919ca7", "#48515a"],
+          gasket: ["#374049", "#8c9aa8", "#272e35"],
+          sandHi: "#cdeae4",
+          sandMid: "#82bcb3",
+          sandDeep: "#4a857d",
+          sandShadow: "#29544e",
+          sandSpark: "#effbf8",
+          sandFunnelDark: "#3a6e67",
+          sandFunnelLit: "#daf2ed",
+        },
+      };
+
+      /* ============================================================
+         BLOWN-GLASS AMPHORA GEOMETRY (264 x 392 LOGICAL SPACE)
+      ============================================================ */
+      const W = 264;
+      const H = 392;
+      const CX = 132;
+      const Y_TOP = 47;
+      const Y_NECK = 196;
+      const Y_BOT = 345;
+      const BULB_H = Y_NECK - Y_TOP; // 149px
+
+      function glassHalfWidth(y) {
+        if (y < Y_TOP || y > Y_BOT) return 0;
+        const u = Math.abs(y - Y_NECK) / BULB_H; // 0 at neck .. 1 at caps
+        // Graceful amphora curve: pinched 3.2px glass throat flaring into full 78px rounded shoulders
+        const s = Math.sin((u * Math.PI) / 2);
+        return 3.2 + Math.pow(s, 0.72) * 75.5;
+      }
+
+      function buildGlassPath(inset = 0) {
+        const left = [];
+        const right = [];
+        for (let y = Y_TOP; y <= Y_BOT; y += 2) {
+          const hw = Math.max(1.8, glassHalfWidth(y) - inset);
+          left.push(`${(CX - hw).toFixed(1)} ${y}`);
+          right.unshift(`${(CX + hw).toFixed(1)} ${y}`);
+        }
+        return `M ${left[0]} L ${left.slice(1).join(" L ")} L ${right.join(" L ")} Z`;
+      }
+
+      /* ============================================================
+         ULTRA-FINE SILICA MICRO-GRAIN TEXTURE (GENERATED ONCE AT HiDPI)
+         Gives real powdery quartz feel without coarse Minecraft blocks!
+      ============================================================ */
+      const grainCanvas = document.createElement("canvas");
+      grainCanvas.width = W * 2;
+      grainCanvas.height = H * 2;
+      const grainCtx = grainCanvas.getContext("2d");
+      (function buildMicroGrainTexture() {
+        const img = grainCtx.createImageData(grainCanvas.width, grainCanvas.height);
+        const d = img.data;
+        for (let i = 0; i < d.length; i += 4) {
+          const r = Math.random();
+          // Soft subtle neutral grain (majority faint ±18, rare tiny bright quartz glint)
+          const v = r > 0.985 ? 255 : r < 0.04 ? 40 : 112 + Math.floor(r * 34);
+          d[i] = v;
+          d[i + 1] = v;
+          d[i + 2] = v;
+          d[i + 3] = r > 0.985 ? 145 : 44;
+        }
+        grainCtx.putImageData(img, 0, 0);
+      })();
+
+      /* ============================================================
+         REAL-TIME KINETIC SAND PARTICLE SYSTEM
+         1) Funnel surface grains sliding radially into the upper vortex
+         2) Continuous gossamer stream of accelerating micro-grains
+         3) Impact bounce + rolling slope avalanches down the bottom cone!
+      ============================================================ */
+      const streamParticles = Array.from({ length: 88 }, (_, i) => ({
+        t: i / 88, // normalized position along fall
+        xOff: (Math.random() - 0.5) * 1.4,
+        r: 0.55 + Math.random() * 0.7,
+        bright: Math.random() > 0.45,
+        speedMul: 0.85 + Math.random() * 0.35,
+      }));
+
+      const funnelGrains = Array.from({ length: 42 }, () => ({
+        side: Math.random() < 0.5 ? -1 : 1,
+        progress: Math.random(), // 0 at outer glass wall -> 1 at center vortex
+        r: 0.55 + Math.random() * 0.65,
+        yJitter: (Math.random() - 0.5) * 4,
+        speed: 0.14 + Math.random() * 0.22,
+      }));
+
+      const rollingGrains = []; // spawned dynamically at cone impact point!
+
+      /* ============================================================
+         CANVAS RENDERING (2x HiDPI SMOOTH VOLUMETRIC SAND)
+      ============================================================ */
+      const canvas = document.getElementById("sandCanvas");
+      const ctx = canvas.getContext("2d");
+      ctx.scale(2, 2);
+
+      function traceHalfBulb(isTop) {
+        ctx.beginPath();
+        const yStart = isTop ? Y_TOP + 1 : Y_NECK + 1;
+        const yEnd = isTop ? Y_NECK - 1 : Y_BOT - 1;
+        const left = [];
+        const right = [];
+        for (let y = yStart; y <= yEnd; y += 2) {
+          const hw = Math.max(1.4, glassHalfWidth(y) - 2.4);
+          left.push([CX - hw, y]);
+          right.unshift([CX + hw, y]);
+        }
+        ctx.moveTo(left[0][0], left[0][1]);
+        for (let i = 1; i < left.length; i++) ctx.lineTo(left[i][0], left[i][1]);
+        for (let i = 0; i < right.length; i++) ctx.lineTo(right[i][0], right[i][1]);
+        ctx.closePath();
+      }
+
+      function drawSand(dt) {
+        const ed = EDITIONS[state.edition];
+        ctx.clearRect(0, 0, W, H);
+
+        const fracLeft = state.durationSec > 0 ? Math.max(0, Math.min(1, state.remainingSec / state.durationSec)) : 0;
+        const fracDone = 1 - fracLeft;
+        const isFlowing = state.running && !state.flipping && fracLeft > 0.0005;
+
+        // Volume-accurate height mapping (wider bulb near top/bottom, narrower at waist)
+        const topHeight = Math.pow(fracLeft, 0.54) * 124;
+        const topSurfaceY = Y_NECK - topHeight;
+        const topHW = Math.max(4, glassHalfWidth(topSurfaceY) - 2.4);
+
+        const coneHeight = Math.pow(fracDone, 0.54) * 108;
+        const conePeakY = Y_BOT - 1 - coneHeight;
+        const coneEdgeRise = Math.max(0, Math.pow(fracDone, 0.76) - 0.12) * 86;
+        const coneEdgeY = Y_BOT - 1 - coneEdgeRise;
+        const coneEdgeHW = Math.max(14, glassHalfWidth(coneEdgeY) - 2.4);
+
+        // ========================================================
+        // 1. UPPER BULB VOLUMETRIC SAND + 3D FUNNEL DEPRESSION
+        // ========================================================
+        if (fracLeft > 0.001) {
+          ctx.save();
+          traceHalfBulb(true);
+          ctx.clip();
+
+          // Funnel crater depth deepens organically while flowing
+          const craterDepth = (isFlowing ? 16 : 6) * Math.min(1, topHeight / 34) * Math.min(1, fracDone * 6 + 0.35);
+          const ellipseRY = Math.max(3.5, Math.min(11, topHW * 0.145));
+
+          // Helper path for the exact union of upper sand body + elliptical top surface (zero rectangular bleed!)
+          const traceUpperSandMass = () => {
+            ctx.beginPath();
+            ctx.ellipse(CX, topSurfaceY, topHW + 2, ellipseRY, 0, Math.PI, Math.PI * 2);
+            ctx.lineTo(CX + topHW + 6, Y_NECK + 4);
+            ctx.lineTo(CX - topHW - 6, Y_NECK + 4);
+            ctx.closePath();
+          };
+
+          // Main curved sand body with volumetric cylindrical lighting (lit from upper-left)
+          const bodyGrad = ctx.createLinearGradient(CX - topHW, topSurfaceY, CX + topHW, Y_NECK);
+          bodyGrad.addColorStop(0, ed.sandDeep);
+          bodyGrad.addColorStop(0.24, ed.sandHi);
+          bodyGrad.addColorStop(0.54, ed.sandMid);
+          bodyGrad.addColorStop(0.84, ed.sandDeep);
+          bodyGrad.addColorStop(1, ed.sandShadow);
+
+          traceUpperSandMass();
+          ctx.fillStyle = bodyGrad;
+          ctx.fill();
+
+          // Soft 3D elliptical upper funnel depression (no harsh flat rim)
+          const funnelGrad = ctx.createRadialGradient(
+            CX,
+            topSurfaceY + ellipseRY * 0.25,
+            1.2,
+            CX,
+            topSurfaceY - ellipseRY * 0.1,
+            topHW * 1.04
+          );
+          funnelGrad.addColorStop(0, ed.sandShadow);
+          funnelGrad.addColorStop(0.22, ed.sandFunnelDark);
+          funnelGrad.addColorStop(0.62, ed.sandMid);
+          funnelGrad.addColorStop(0.92, ed.sandFunnelLit);
+          funnelGrad.addColorStop(1, ed.sandDeep);
+
+          ctx.beginPath();
+          ctx.ellipse(CX, topSurfaceY, topHW + 1.5, ellipseRY, 0, 0, Math.PI * 2);
+          ctx.fillStyle = funnelGrad;
+          ctx.fill();
+
+          // Delicate sunlit front lip of the funnel
+          ctx.beginPath();
+          ctx.ellipse(CX, topSurfaceY, topHW * 0.94, ellipseRY * 0.92, 0, 0.12 * Math.PI, 0.88 * Math.PI);
+          ctx.strokeStyle = ed.sandSpark;
+          ctx.lineWidth = 1.25;
+          ctx.globalAlpha = 0.48;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          // Clip AO + silky micro-grain texture STRICTLY to the curved sand mass (zero bleed into empty glass!)
+          ctx.save();
+          traceUpperSandMass();
+          ctx.clip();
+
+          // Subtle glass-wall ambient occlusion inside upper sand
+          const aoTop = ctx.createRadialGradient(CX - 14, topSurfaceY + topHeight * 0.4, 8, CX, topSurfaceY + topHeight * 0.5, topHW + 18);
+          aoTop.addColorStop(0, "rgba(0,0,0,0)");
+          aoTop.addColorStop(0.78, "rgba(0,0,0,0)");
+          aoTop.addColorStop(1, "rgba(25,14,4,0.28)");
+          ctx.fillStyle = aoTop;
+          ctx.fillRect(0, topSurfaceY - ellipseRY - 2, W, Y_NECK - topSurfaceY + ellipseRY + 6);
+
+          ctx.globalCompositeOperation = "overlay";
+          ctx.globalAlpha = 0.52;
+          ctx.drawImage(grainCanvas, 0, 0, W, H);
+          ctx.restore();
+
+          // Living surface funnel micro-grains sliding radially into center vortex
+          if (isFlowing) {
+            for (const fg of funnelGrains) {
+              fg.progress += fg.speed * dt * (1 + Math.log10(state.speed) * 0.8);
+              if (fg.progress >= 1) {
+                fg.progress = 0;
+                fg.side = Math.random() < 0.5 ? -1 : 1;
+              }
+              const easeIn = fg.progress * fg.progress;
+              const x = CX + fg.side * topHW * 0.84 * (1 - easeIn);
+              const y = topSurfaceY + easeIn * (ellipseRY * 0.72) + fg.yJitter * 0.5 * (1 - easeIn);
+              ctx.fillStyle = fg.side < 0 ? ed.sandSpark : ed.sandDeep;
+              ctx.globalAlpha = Math.sin(fg.progress * Math.PI) * 0.62;
+              ctx.beginPath();
+              ctx.arc(x, y, fg.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+          }
+
+          ctx.restore();
+        }
+
+        // ========================================================
+        // 2. BOTTOM BULB ORGANIC CONICAL PILE + VOLUMETRIC SHADING
+        // ========================================================
+        if (fracDone > 0.001) {
+          ctx.save();
+          traceHalfBulb(false);
+          ctx.clip();
+
+          // Smooth organic angle-of-repose sand mound (seamless into curved glass walls, zero step!)
+          const pileSpread = Math.min(coneEdgeHW + 10, 26 + Math.pow(fracDone, 0.42) * 76);
+          ctx.beginPath();
+          ctx.moveTo(CX - pileSpread, coneEdgeY + 8);
+          ctx.bezierCurveTo(
+            CX - pileSpread * 0.56,
+            coneEdgeY - (coneEdgeY - conePeakY) * 0.24,
+            CX - 14,
+            conePeakY + 3,
+            CX,
+            conePeakY
+          );
+          ctx.bezierCurveTo(
+            CX + 14,
+            conePeakY + 3,
+            CX + pileSpread * 0.56,
+            coneEdgeY - (coneEdgeY - conePeakY) * 0.24,
+            CX + pileSpread,
+            coneEdgeY + 8
+          );
+          ctx.lineTo(CX + pileSpread + 24, Y_BOT + 6);
+          ctx.lineTo(CX - pileSpread - 24, Y_BOT + 6);
+          ctx.closePath();
+
+          // Directional 3D cone shading: bright sunlit left flank, warm shadowed right flank!
+          const coneGrad = ctx.createLinearGradient(CX - pileSpread * 0.85, conePeakY, CX + pileSpread * 0.85, Y_BOT);
+          coneGrad.addColorStop(0, ed.sandDeep);
+          coneGrad.addColorStop(0.28, ed.sandHi);
+          coneGrad.addColorStop(0.5, ed.sandMid);
+          coneGrad.addColorStop(0.76, ed.sandDeep);
+          coneGrad.addColorStop(1, ed.sandShadow);
+          ctx.fillStyle = coneGrad;
+          ctx.fill();
+
+          // Soft bright sunlit ridge along the left slope of the cone
+          ctx.save();
+          ctx.clip();
+          const ridgeGrad = ctx.createLinearGradient(CX - 28, conePeakY, CX + 14, conePeakY + 34);
+          ridgeGrad.addColorStop(0, ed.sandSpark);
+          ridgeGrad.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = ridgeGrad;
+          ctx.globalAlpha = 0.26;
+          ctx.fillRect(CX - pileSpread, conePeakY, pileSpread, Y_BOT - conePeakY);
+
+          // Ultra-fine silky micro-grain texture overlaid inside the cone!
+          ctx.globalCompositeOperation = "overlay";
+          ctx.globalAlpha = 0.54;
+          ctx.drawImage(grainCanvas, 0, 0, W, H);
+
+          // Bottom floor contact shadow where sand rests on glass base
+          const baseAO = ctx.createLinearGradient(0, Y_BOT - 18, 0, Y_BOT);
+          baseAO.addColorStop(0, "rgba(25,14,4,0)");
+          baseAO.addColorStop(1, "rgba(25,14,4,0.34)");
+          ctx.globalCompositeOperation = "source-over";
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = baseAO;
+          ctx.fillRect(0, Y_BOT - 18, W, 20);
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        // ========================================================
+        // 3. CONTINUOUS SHIMMERING MICRO-GRAIN STREAM & KINETIC IMPACT
+        // ========================================================
+        if (isFlowing) {
+          const streamTopY = Y_NECK - 2;
+          const streamBotY = Math.min(Y_BOT - 2, conePeakY + 2);
+          const streamLen = Math.max(8, streamBotY - streamTopY);
+
+          // Gossamer luminous core filament with rich contrast (visible on BOTH light and dark backdrops!)
+          const filamentGrad = ctx.createLinearGradient(CX, streamTopY, CX, streamBotY);
+          filamentGrad.addColorStop(0, ed.sandDeep);
+          filamentGrad.addColorStop(0.35, ed.sandMid);
+          filamentGrad.addColorStop(0.75, ed.sandDeep);
+          filamentGrad.addColorStop(1, ed.sandHi);
+
+          ctx.beginPath();
+          ctx.moveTo(CX - 1.35, streamTopY);
+          ctx.lineTo(CX + 1.35, streamTopY);
+          ctx.lineTo(CX + 0.85, streamBotY);
+          ctx.lineTo(CX - 0.85, streamBotY);
+          ctx.closePath();
+          ctx.fillStyle = filamentGrad;
+          ctx.globalAlpha = 0.92;
+          ctx.fill();
+
+          // Soft ambient shimmer around the falling thread
+          ctx.beginPath();
+          ctx.moveTo(CX, streamTopY);
+          ctx.lineTo(CX, streamBotY);
+          ctx.strokeStyle = ed.sandHi;
+          ctx.lineWidth = 3.2;
+          ctx.globalAlpha = 0.22;
+          ctx.stroke();
+
+          // 88 fine accelerating individual quartz micro-grains along stream (mixed light & warm ochre for visibility!)
+          const flowSpeed = (0.72 + Math.log10(Math.max(1, state.speed)) * 0.45) * dt;
+          for (const p of streamParticles) {
+            p.t += flowSpeed * p.speedMul;
+            if (p.t >= 1) {
+              p.t -= 1;
+              if (rollingGrains.length < 48 && Math.random() > 0.26) {
+                const dir = Math.random() < 0.5 ? -1 : 1;
+                rollingGrains.push({
+                  x: CX + (Math.random() - 0.5) * 2.4,
+                  y: streamBotY - 0.5,
+                  vx: dir * (10 + Math.random() * 26),
+                  vy: -(8 + Math.random() * 22),
+                  dir,
+                  r: 0.6 + Math.random() * 0.78,
+                  life: 1,
+                  onSlope: false,
+                  slopePos: 0,
+                  bright: Math.random() > 0.42,
+                });
+              }
+            }
+            const y = streamTopY + streamLen * Math.pow(p.t, 1.55);
+            const jitter = p.xOff * (0.45 + p.t * 0.75);
+            ctx.fillStyle = p.bright ? ed.sandSpark : ed.sandDeep;
+            ctx.globalAlpha = 0.65 + (1 - p.t) * 0.35;
+            ctx.beginPath();
+            ctx.arc(CX + jitter, y, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // Soft glowing micro-mist where stream strikes cone peak
+          const impactGlow = ctx.createRadialGradient(CX, streamBotY, 0.5, CX, streamBotY, 9);
+          impactGlow.addColorStop(0, ed.sandSpark);
+          impactGlow.addColorStop(0.5, ed.sandHi);
+          impactGlow.addColorStop(1, "rgba(255,255,255,0)");
+          ctx.fillStyle = impactGlow;
+          ctx.globalAlpha = 0.42;
+          ctx.beginPath();
+          ctx.arc(CX, streamBotY, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Kinetic bounce + slope-rolling avalanches tumbling down the bottom cone!
+          ctx.save();
+          traceHalfBulb(false);
+          ctx.clip();
+          const pileSpread = Math.min(coneEdgeHW + 4, 18 + Math.pow(fracDone, 0.45) * 72);
+          for (let i = rollingGrains.length - 1; i >= 0; i--) {
+            const rg = rollingGrains[i];
+            if (!rg.onSlope) {
+              rg.x += rg.vx * dt;
+              rg.y += rg.vy * dt;
+              rg.vy += 120 * dt; // gravity
+              if (rg.y >= streamBotY + 1.5) {
+                rg.onSlope = true;
+                rg.slopePos = Math.min(0.15, Math.abs(rg.x - CX) / Math.max(12, pileSpread));
+              }
+            } else {
+              // Tumble smoothly down the cone slope toward the glass edge!
+              rg.slopePos += (0.55 + Math.random() * 0.35) * dt;
+              const sp = rg.slopePos;
+              rg.x = CX + rg.dir * sp * pileSpread;
+              rg.y = conePeakY + Math.pow(sp, 0.88) * (coneEdgeY - conePeakY) - 0.8;
+              rg.life -= 1.35 * dt;
+            }
+
+            if (rg.life <= 0 || rg.slopePos >= 0.96) {
+              rollingGrains.splice(i, 1);
+            } else {
+              ctx.fillStyle = rg.bright ? ed.sandSpark : ed.sandDeep;
+              ctx.globalAlpha = Math.min(0.92, rg.life * 0.92);
+              ctx.beginPath();
+              ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.restore();
+          ctx.globalAlpha = 1;
+        }
+      }
+
+      /* ============================================================
+         AUTHENTIC GRANULAR SAND AUDIO + RESONANT SINGING BOWL
+      ============================================================ */
+      let audioCtx = null;
+      let sandAudioNodes = null;
+
+      function getAudio() {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        return audioCtx;
+      }
+
+      function startSandWhisper() {
+        if (!state.sound || sandAudioNodes) return;
+        try {
+          const ac = getAudio();
+          const len = ac.sampleRate * 3;
+          const buf = ac.createBuffer(1, len, ac.sampleRate);
+          const d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) {
+            d[i] = Math.random() > 0.96 ? (Math.random() * 2 - 1) * 0.6 : (Math.random() * 2 - 1) * 0.08;
+          }
+          const src = ac.createBufferSource();
+          src.buffer = buf;
+          src.loop = true;
+
+          const bp = ac.createBiquadFilter();
+          bp.type = "bandpass";
+          bp.frequency.value = 4600;
+          bp.Q.value = 1.6;
+
+          const g = ac.createGain();
+          g.gain.setValueAtTime(0.0001, ac.currentTime);
+          g.gain.exponentialRampToValueAtTime(0.042, ac.currentTime + 0.4);
+
+          src.connect(bp).connect(g).connect(ac.destination);
+          src.start();
+          sandAudioNodes = { src, g };
+        } catch {}
+      }
+
+      function stopSandWhisper() {
+        if (!sandAudioNodes) return;
+        try {
+          const ac = getAudio();
+          sandAudioNodes.g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.25);
+          const ref = sandAudioNodes;
+          setTimeout(() => {
+            try { ref.src.stop(); } catch {}
+          }, 280);
+        } catch {}
+        sandAudioNodes = null;
+      }
+
+      function playBrassBowl() {
+        if (!state.sound) return;
+        try {
+          const ac = getAudio();
+          [432, 864, 1296].forEach((freq, idx) => {
+            const osc = ac.createOscillator();
+            const g = ac.createGain();
+            osc.type = "sine";
+            osc.frequency.value = freq;
+            const peak = idx === 0 ? 0.065 : idx === 1 ? 0.024 : 0.01;
+            g.gain.setValueAtTime(0.0001, ac.currentTime);
+            g.gain.exponentialRampToValueAtTime(peak, ac.currentTime + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 2.4 - idx * 0.5);
+            osc.connect(g).connect(ac.destination);
+            osc.start();
+            osc.stop(ac.currentTime + 2.5);
+          });
+        } catch {}
+      }
+
+      /* ============================================================
+         STATE & UI SYNC
+      ============================================================ */
+      const state = {
+        edition: "brass",
+        backdrop: "cartografia",
+        durationSec: 25 * 60,
+        remainingSec: 25 * 60,
+        running: false,
+        completed: false,
+        flipping: false,
+        speed: 1,
+        sound: true,
+        configOpen: false,
+        lastTs: 0,
+        idleTimer: null,
+      };
+
+      const htmlEl = document.documentElement;
+      const bodyEl = document.body;
+      const rigEl = document.getElementById("hourglassRig");
+      const readoutTime = document.getElementById("readoutTime");
+      const btnPrimary = document.getElementById("btnPrimary");
+      const btnAnnul = document.getElementById("btnAnnul");
+      const quietNote = document.getElementById("quietNote");
+      const configPopover = document.getElementById("configPopover");
+      const btnConfig = document.getElementById("btnConfig");
+
+      function applyEdition(key) {
+        state.edition = key;
+        const ed = EDITIONS[key];
+        ed.wood.forEach((c, i) => document.getElementById(`w${i}`).setAttribute("stop-color", c));
+        ed.metal.forEach((c, i) => document.getElementById(`m${i}`).setAttribute("stop-color", c));
+        ed.gasket.forEach((c, i) => document.getElementById(`g${i}`).setAttribute("stop-color", c));
+      }
+
+      function wakeControls() {
+        bodyEl.classList.remove("zen-idle");
+        clearTimeout(state.idleTimer);
+        if (state.running && !state.configOpen) {
+          state.idleTimer = setTimeout(() => {
+            if (state.running && !state.configOpen) bodyEl.classList.add("zen-idle");
+          }, 3500);
+        }
+      }
+
+      ["mousemove", "mousedown", "wheel", "scroll", "keydown", "touchstart"].forEach((ev) =>
+        window.addEventListener(ev, wakeControls, { passive: true })
+      );
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.ceil(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+      }
+
+      function syncChrome() {
+        readoutTime.textContent = formatMMSS(state.remainingSec);
+        document.querySelectorAll("[data-preset]").forEach((b) => {
+          b.disabled = state.running;
+        });
+
+        if (state.completed) {
+          btnPrimary.textContent = "Girar para nuevo bloque";
+          btnPrimary.style.display = "inline-flex";
+          btnAnnul.style.display = "none";
+          quietNote.textContent = "Bloque completado";
+        } else if (state.running) {
+          btnPrimary.style.display = "none";
+          btnAnnul.style.display = "inline-flex";
+          quietNote.textContent = "Bloque indivisible · sin pausa";
+        } else {
+          btnPrimary.textContent = "Empezar";
+          btnPrimary.style.display = "inline-flex";
+          btnAnnul.style.display = "none";
+          quietNote.textContent = "";
+        }
+      }
+
+      function flipAndRestart() {
+        if (state.flipping) return;
+        state.flipping = true;
+        rigEl.classList.add("flipping");
+        rigEl.style.transform = "rotate(180deg)";
+
+        setTimeout(() => {
+          rigEl.style.transition = "none";
+          rigEl.style.transform = "rotate(0deg)";
+          void rigEl.offsetWidth;
+          rigEl.style.transition = "transform 0.92s cubic-bezier(0.32, 1.22, 0.56, 1)";
+          rigEl.classList.remove("flipping");
+          state.flipping = false;
+          state.completed = false;
+          state.remainingSec = state.durationSec;
+          rollingGrains.length = 0;
+          state.running = true;
+          startSandWhisper();
+          syncChrome();
+          wakeControls();
+        }, 920);
+      }
+
+      function tick(now) {
+        const dt = state.lastTs ? Math.min(0.05, (now - state.lastTs) / 1000) : 0.016;
+        state.lastTs = now;
+
+        if (state.running && !state.flipping) {
+          state.remainingSec = Math.max(0, state.remainingSec - dt * state.speed);
+          if (state.remainingSec <= 0) {
+            state.running = false;
+            state.completed = true;
+            stopSandWhisper();
+            playBrassBowl();
+            syncChrome();
+            wakeControls();
+          }
+          readoutTime.textContent = formatMMSS(state.remainingSec);
+        }
+
+        drawSand(dt);
+        requestAnimationFrame(tick);
+      }
+
+      /* ============================================================
+         EVENTS
+      ============================================================ */
+      btnPrimary.addEventListener("click", () => {
+        if (state.completed) {
+          flipAndRestart();
+          return;
+        }
+        state.configOpen = false;
+        configPopover.classList.remove("open");
+        btnConfig.classList.remove("active");
+        state.running = true;
+        startSandWhisper();
+        syncChrome();
+        wakeControls();
+      });
+
+      btnAnnul.addEventListener("click", () => {
+        state.running = false;
+        state.completed = false;
+        stopSandWhisper();
+        state.remainingSec = state.durationSec;
+        rollingGrains.length = 0;
+        syncChrome();
+        quietNote.textContent = "Bloque anulado (no suma como completado)";
+        wakeControls();
+      });
+
+      btnConfig.addEventListener("click", (e) => {
+        e.stopPropagation();
+        state.configOpen = !state.configOpen;
+        configPopover.classList.toggle("open", state.configOpen);
+        btnConfig.classList.toggle("active", state.configOpen);
+        wakeControls();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (state.configOpen && !configPopover.contains(e.target) && e.target !== btnConfig) {
+          state.configOpen = false;
+          configPopover.classList.remove("open");
+          btnConfig.classList.remove("active");
+          wakeControls();
+        }
+      });
+
+      const btnMute = document.getElementById("btnMute");
+      btnMute.addEventListener("click", () => {
+        state.sound = !state.sound;
+        btnMute.classList.toggle("active", state.sound);
+        document.getElementById("iconSoundOn").style.display = state.sound ? "block" : "none";
+        document.getElementById("iconSoundOff").style.display = state.sound ? "none" : "block";
+        if (state.sound && state.running) startSandWhisper();
+        else stopSandWhisper();
+      });
+
+      document.querySelectorAll("[data-preset]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (state.running) return;
+          const mins = Number(btn.dataset.preset);
+          state.durationSec = mins * 60;
+          state.remainingSec = state.durationSec;
+          state.completed = false;
+          rollingGrains.length = 0;
+          document.querySelectorAll("[data-preset]").forEach((b) => b.classList.toggle("active", b === btn));
+          syncChrome();
+        });
+      });
+
+      document.querySelectorAll("[data-edition]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyEdition(btn.dataset.edition);
+          document.querySelectorAll("[data-edition]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      document.querySelectorAll("[data-backdrop]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.backdrop = btn.dataset.backdrop;
+          htmlEl.setAttribute("data-backdrop", state.backdrop);
+          document.querySelectorAll("[data-backdrop]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      document.querySelectorAll("[data-speed]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.speed = Number(btn.dataset.speed);
+          document.querySelectorAll("[data-speed]").forEach((b) => b.classList.toggle("active", b === btn));
+        });
+      });
+
+      // Init glass geometry
+      const outerPath = buildGlassPath(0);
+      const innerPath = buildGlassPath(2.2);
+      document.getElementById("glassBack").setAttribute("d", outerPath);
+      document.getElementById("glassAO").setAttribute("d", outerPath);
+      document.getElementById("glassOuter").setAttribute("d", outerPath);
+      document.getElementById("glassInner").setAttribute("d", innerPath);
+
+      // Optional URL preview parameters for visual QA verification
+      const params = new URLSearchParams(window.location.search);
+      if (params.has("edition") && EDITIONS[params.get("edition")]) {
+        applyEdition(params.get("edition"));
+      } else {
+        applyEdition("brass");
+      }
+      if (params.has("backdrop")) {
+        state.backdrop = params.get("backdrop");
+        htmlEl.setAttribute("data-backdrop", state.backdrop);
+      }
+      if (params.has("progress")) {
+        const p = Math.max(0, Math.min(1, Number(params.get("progress"))));
+        state.remainingSec = state.durationSec * (1 - p);
+        state.running = true;
+        // Pre-warm rolling grains so screenshot captures kinetic impact immediately
+        for (let k = 0; k < 25; k++) drawSand(0.03);
+      }
+
+      syncChrome();
+      requestAnimationFrame(tick);
+    })();
+  </script>
+</body>
+</html>
