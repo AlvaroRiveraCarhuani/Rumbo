@@ -1,5 +1,8 @@
+import { useRef } from 'react';
 import { Check, Sparkles, X } from 'lucide-react';
 import type { Goal } from '@rumbo/core';
+import { useDismiss } from '../hooks/use-dismiss';
+import { useShortcutModalBlocker } from '../shortcuts/ShortcutContext';
 import type { ThemePack } from '../themes/types';
 
 interface ThemesGalleryProps {
@@ -66,8 +69,13 @@ const SAMPLE_GOALS: readonly Goal[] = [
 ];
 
 export function ThemesGallery({ packs, activePackId, onSelect, onClose }: ThemesGalleryProps) {
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  useShortcutModalBlocker(true);
+  useDismiss(true, onClose, [dialogRef], { outside: false });
+
   return (
     <div
+      ref={dialogRef}
       className="fixed inset-0 z-50 overflow-y-auto p-4 sm:p-8"
       style={{ backgroundColor: 'var(--bg-canvas)' }}
       role="dialog"

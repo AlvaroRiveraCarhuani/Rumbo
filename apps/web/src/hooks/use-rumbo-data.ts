@@ -131,6 +131,12 @@ export function useRumboData() {
     [withMutation],
   );
 
+  const renameSubGoal = useCallback(
+    (goalId: string, subGoalId: string, title: string) =>
+      withMutation(() => rumboApi.renameSubGoal(goalId, subGoalId, title)),
+    [withMutation],
+  );
+
   const toggleSubGoal = useCallback(
     (goalId: string, subGoalId: string) =>
       withMutation(() => rumboApi.toggleSubGoal(goalId, subGoalId)),
@@ -272,6 +278,7 @@ export function useRumboData() {
     addSubGoal,
     connectSubGoals,
     disconnectSubGoals,
+    renameSubGoal,
     toggleSubGoal,
     removeSubGoal,
     createRelation,

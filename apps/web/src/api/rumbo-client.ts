@@ -6,11 +6,19 @@ import type {
   DerivedGoalSignals,
   Diagnosis,
   FiniteResource,
+  FocusModeId,
+  FocusSession,
+  FocusSessionOutcome,
+  FocusStatsSummary,
   Goal,
+  GoalBenchmark,
+  GoalModuleId,
   GoalPlanConfig,
   GoalResource,
   GoalStatus,
   PeriodSchedule,
+  ProgressEntry,
+  RecordFocusInterruptionInput,
   Relation,
   RelationKind,
   ResolvedPeriodPlan,
@@ -31,6 +39,7 @@ export interface SnapshotResponse {
 export interface CreateGoalPayload {
   readonly kind: 'finite' | 'recurring';
   readonly title: string;
+  readonly module?: GoalModuleId;
   readonly status?: GoalStatus;
   readonly cadence?: CadenceInput;
   readonly targetCount?: number;
@@ -145,6 +154,17 @@ export const rumboApi = {
     return requestJson(`/api/goals/${encodeURIComponent(goalId)}/subgoals/connect?${query}`, {
       method: 'DELETE',
     });
+  },
+
+  renameSubGoal(
+    goalId: string,
+    subGoalId: string,
+    title: string,
+  ): Promise<{ readonly goal: Goal }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/subgoals/${encodeURIComponent(subGoalId)}`,
+      { method: 'PATCH', body: JSON.stringify({ title }) },
+    );
   },
 
   toggleSubGoal(goalId: string, subGoalId: string): Promise<{ readonly goal: Goal }> {
@@ -296,6 +316,195 @@ export const rumboApi = {
   ): Promise<{ readonly ok: boolean; readonly resource: GoalResource }> {
     return requestJson(
       `/api/goals/${encodeURIComponent(goalId)}/resources/${encodeURIComponent(resourceId)}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  listGoalProgress(
+    goalId: string,
+  ): Promise<{ readonly entries: readonly ProgressEntry[] }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/progress`);
+  },
+
+  async addGoalProgress(
+    goalId: string,
+    input: {
+      readonly date: string;
+      readonly weightKg?: number;
+      readonly note?: string;
+      readonly photo?: File;
+    },
+  ): Promise<{ readonly entry: ProgressEntry }> {
+    const formData = new FormData();
+    formData.append('date', input.date);
+    if (input.weightKg !== undefined) {
+      formData.append('weightKg', String(input.weightKg));
+    }
+    if (input.note?.trim()) {
+      formData.append('note', input.note.trim());
+    }
+    if (input.photo) {
+      formData.append('file', input.photo);
+    }
+
+    const response = await fetch(
+      `${API_BASE}/api/goals/${encodeURIComponent(goalId)}/progress`,
+      { method: 'POST', body: formData },
+    );
+    const payload = (await response.json().catch(() => ({}))) as { error?: string };
+    if (!response.ok) {
+      throw new Error(payload.error ?? `Error HTTP ${response.status}`);
+    }
+    return payload as { readonly entry: ProgressEntry };
+  },
+
+  async updateGoalProgress(
+    goalId: string,
+    entryId: string,
+    input: {
+      readonly date?: string;
+      readonly weightKg?: number | null;
+      readonly note?: string | null;
+      readonly photo?: File;
+      readonly removePhoto?: boolean;
+    },
+  ): Promise<{ readonly entry: ProgressEntry }> {
+    const formData = new FormData();
+    if (input.date !== undefined) {
+      formData.append('date', input.date);
+    }
+    if (input.weightKg !== undefined) {
+      formData.append('weightKg', input.weightKg === null ? '' : String(input.weightKg));
+    }
+    if (input.note !== undefined) {
+      formData.append('note', input.note === null ? '' : input.note.trim());
+    }
+    if (input.photo) {
+      formData.append('file', input.photo);
+    } else if (input.removePhoto) {
+      formData.append('removePhoto', 'true');
+    }
+
+    const response = await fetch(
+      `${API_BASE}/api/goals/${encodeURIComponent(goalId)}/progress/${encodeURIComponent(entryId)}`,
+      { method: 'PATCH', body: formData },
+    );
+    const payload = (await response.json().catch(() => ({}))) as { error?: string };
+    if (!response.ok) {
+      throw new Error(payload.error ?? `Error HTTP ${response.status}`);
+    }
+    return payload as { readonly entry: ProgressEntry };
+  },
+
+  removeGoalProgress(
+    goalId: string,
+    entryId: string,
+  ): Promise<{ readonly ok: boolean; readonly entry: ProgressEntry }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/progress/${encodeURIComponent(entryId)}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  listGoalBenchmarks(
+    goalId: string,
+  ): Promise<{ readonly benchmarks: readonly GoalBenchmark[] }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/benchmarks`);
+  },
+
+  createGoalBenchmark(
+    goalId: string,
+    input: {
+      readonly name: string;
+      readonly unit?: string;
+      readonly initialEntry?: {
+        readonly date: string;
+        readonly value: number;
+        readonly reps?: number;
+        readonly note?: string;
+      };
+    },
+  ): Promise<{ readonly benchmark: GoalBenchmark }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/benchmarks`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  addGoalBenchmarkEntry(
+    goalId: string,
+    benchmarkId: string,
+    input: {
+      readonly date: string;
+      readonly value: number;
+      readonly reps?: number;
+      readonly note?: string;
+    },
+  ): Promise<{ readonly benchmark: GoalBenchmark }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/benchmarks/${encodeURIComponent(benchmarkId)}/entries`,
+      {
+        method: 'POST',
+        body: JSON.stringify(input),
+      },
+    );
+  },
+
+  removeGoalBenchmarkEntry(
+    goalId: string,
+    benchmarkId: string,
+    entryId: string,
+  ): Promise<{ readonly benchmark: GoalBenchmark }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/benchmarks/${encodeURIComponent(benchmarkId)}/entries/${encodeURIComponent(entryId)}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  deleteGoalBenchmark(
+    goalId: string,
+    benchmarkId: string,
+  ): Promise<{ readonly ok: boolean; readonly benchmark: GoalBenchmark }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/benchmarks/${encodeURIComponent(benchmarkId)}`,
+      { method: 'DELETE' },
+    );
+  },
+
+  listGoalFocusSessions(
+    goalId: string,
+  ): Promise<{ readonly sessions: readonly FocusSession[]; readonly summary: FocusStatsSummary }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/focus/sessions`);
+  },
+
+  recordGoalFocusSession(
+    goalId: string,
+    input: {
+      readonly subGoalId?: string;
+      readonly taskTitle: string;
+      readonly mode: FocusModeId;
+      readonly plannedDurationSec: number;
+      readonly actualDurationSec: number;
+      readonly estimatedBlocks?: number;
+      readonly outcome: FocusSessionOutcome;
+      readonly annulReason?: string;
+      readonly interruptions?: readonly RecordFocusInterruptionInput[];
+      readonly startedAt?: string;
+      readonly endedAt?: string;
+    },
+  ): Promise<{ readonly session: FocusSession }> {
+    return requestJson(`/api/goals/${encodeURIComponent(goalId)}/focus/sessions`, {
+      method: 'POST',
+      body: JSON.stringify(input),
+    });
+  },
+
+  deleteGoalFocusSession(
+    goalId: string,
+    sessionId: string,
+  ): Promise<{ readonly ok: boolean; readonly id: string }> {
+    return requestJson(
+      `/api/goals/${encodeURIComponent(goalId)}/focus/sessions/${encodeURIComponent(sessionId)}`,
       { method: 'DELETE' },
     );
   },

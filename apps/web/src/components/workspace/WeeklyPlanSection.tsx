@@ -26,6 +26,7 @@ import type {
   UpdatePeriodPlanPatch,
 } from '@rumbo/core';
 import { getCurrentWeekPeriod, shiftIsoWeekPeriod } from '../../hooks/use-rumbo-data';
+import { resolveApiUrl } from '../../api/rumbo-client';
 
 const DAY_SLOTS: readonly {
   readonly id: PlanSlotDay;
@@ -73,6 +74,8 @@ interface WeeklyPlanSectionProps {
   readonly onUpdatePeriodPlan: (patch: UpdatePeriodPlanPatch) => Promise<unknown>;
   readonly onToggleBlock: (blockId: string) => Promise<unknown>;
   readonly onOpenResourcesForBlock?: () => void;
+  readonly onSetDayRoutineImage?: (day: PlanSlotDay, file: File) => Promise<unknown>;
+  readonly onViewImage?: (resource: GoalResource) => void;
 }
 
 type EditScope = 'template' | 'period';
@@ -89,6 +92,8 @@ export function WeeklyPlanSection({
   onUpdatePeriodPlan,
   onToggleBlock,
   onOpenResourcesForBlock,
+  onSetDayRoutineImage,
+  onViewImage,
 }: WeeklyPlanSectionProps) {
   const [editScope, setEditScope] = useState<EditScope>('template');
   const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
@@ -96,6 +101,7 @@ export function WeeklyPlanSection({
   const [newTemplateName, setNewTemplateName] = useState('');
   const [renamingTemplateId, setRenamingTemplateId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
+  const [showTextEditor, setShowTextEditor] = useState(false);
 
   // Block create/edit form state
   const [addingDay, setAddingDay] = useState<PlanSlotDay | null>(null);
@@ -403,6 +409,194 @@ export function WeeklyPlanSection({
 
   return (
     <div className="space-y-4">
+      {onSetDayRoutineImage && (
+        <div className="rumbo-panel space-y-3 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div>
+              <h2 className="text-sm font-extrabold">Rutina de la semana</h2>
+              <p
+                className="mt-0.5 text-[11px] leading-snug"
+                style={{ color: 'var(--text-secondary)' }}
+              >
+                Una imagen por día. Toca la imagen para verla completa.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {DAY_SLOTS.filter((slot) => slot.id !== 'flexible').map((slot) => {
+                const active = displayedActiveDays.includes(slot.id);
+                return (
+                  <button
+                    key={slot.id}
+                    type="button"
+                    disabled={busy}
+                    title={slot.label}
+                    onClick={() => void handleToggleDayChip(slot.id)}
+                    className="rounded-lg border px-2 py-1 text-[11px] font-extrabold transition-colors disabled:opacity-60"
+                    style={{
+                      backgroundColor: active ? 'var(--primary)' : 'var(--bg-canvas)',
+                      borderColor: active ? 'var(--primary)' : 'var(--border-default)',
+                      color: active ? 'var(--primary-fg)' : 'var(--text-secondary)',
+                    }}
+                  >
+                    {slot.chip}
+                  </button>
+                );
+              })}
+              <button
+                type="button"
+                onClick={() => setShowTextEditor((prev) => !prev)}
+                className="rounded-lg border border-dashed px-2 py-1 text-[10px] font-bold"
+                style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)' }}
+              >
+                {showTextEditor ? 'Ocultar texto' : 'Editar a mano'}
+              </button>
+            </div>
+          </div>
+
+          {displayedActiveDays.length === 0 ? (
+            <div
+              className="rounded-xl border border-dashed px-3 py-4 text-center text-[11px] font-semibold"
+              style={{ borderColor: 'var(--border-strong)', color: 'var(--text-secondary)' }}
+            >
+              Activa los días que entrenas para subir una imagen por día.
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+              {displayedActiveDays.map((day) => {
+                const slotMeta = DAY_SLOTS.find((s) => s.id === day);
+                const dayBlocks = sortBlocks(displayedBlocks.filter((b) => b.day === day));
+                const primaryBlock = dayBlocks[0];
+                const imageRes = resources.find(
+                  (res) =>
+                    res.kind === 'image' &&
+                    Boolean(res.url) &&
+                    Boolean(res.blockId) &&
+                    dayBlocks.some((b) => b.id === res.blockId),
+                );
+                const isDone = dayBlocks.length > 0 && dayBlocks.every((b) => completedSet.has(b.id));
+                return (
+                  <div
+                    key={day}
+                    className="flex flex-col overflow-hidden rounded-2xl border"
+                    style={{
+                      borderColor: isDone ? 'var(--status-done)' : 'var(--border-default)',
+                      backgroundColor: 'var(--bg-canvas)',
+                    }}
+                  >
+                    <button
+                      type="button"
+                      disabled={!imageRes}
+                      onClick={() => imageRes && onViewImage?.(imageRes)}
+                      aria-label={
+                        imageRes
+                          ? `Ver rutina del ${slotMeta?.label ?? day}`
+                          : `Sin imagen para el ${slotMeta?.label ?? day}`
+                      }
+                      className="relative block h-[110px] w-full overflow-hidden"
+                      style={{
+                        backgroundColor: 'var(--bg-surface)',
+                        cursor: imageRes ? 'zoom-in' : 'default',
+                      }}
+                    >
+                      {imageRes ? (
+                        <img
+                          src={resolveApiUrl(imageRes.url!)}
+                          alt={`Rutina del ${slotMeta?.label ?? day}`}
+                          className="h-full w-full object-cover"
+                          loading="lazy"
+                        />
+                      ) : (
+                        <span
+                          className="flex h-full w-full flex-col items-center justify-center gap-1 text-[10px] font-bold"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          <ImageIcon className="h-4 w-4 opacity-60" />
+                          Sin imagen
+                        </span>
+                      )}
+                      {isDone && (
+                        <span
+                          className="absolute top-1.5 right-1.5 grid h-5 w-5 place-items-center rounded-full"
+                          style={{ backgroundColor: 'var(--status-done)', color: '#fffaf0' }}
+                        >
+                          <Check className="h-3 w-3 stroke-[3]" />
+                        </span>
+                      )}
+                    </button>
+                    <div className="flex items-center justify-between gap-1.5 px-2.5 py-2">
+                      <div className="min-w-0">
+                        <div
+                          className="text-[10px] font-extrabold tracking-wider uppercase"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {slotMeta?.label ?? day}
+                        </div>
+                        <div className="truncate text-xs font-extrabold">
+                          {primaryBlock?.title ?? 'Rutina'}
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1">
+                        {primaryBlock && showBlockCheckboxes && (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => void onToggleBlock(primaryBlock.id)}
+                            title={
+                              completedSet.has(primaryBlock.id)
+                                ? 'Desmarcar hecho'
+                                : 'Marcar hecho'
+                            }
+                            aria-label={
+                              completedSet.has(primaryBlock.id)
+                                ? 'Desmarcar hecho'
+                                : 'Marcar hecho'
+                            }
+                            className="grid h-6 w-6 place-items-center rounded-lg border disabled:opacity-50"
+                            style={{
+                              borderColor: completedSet.has(primaryBlock.id)
+                                ? 'var(--status-done)'
+                                : 'var(--border-default)',
+                              color: completedSet.has(primaryBlock.id)
+                                ? 'var(--status-done)'
+                                : 'var(--text-secondary)',
+                              backgroundColor: 'var(--bg-surface)',
+                            }}
+                          >
+                            <Check className="h-3 w-3" />
+                          </button>
+                        )}
+                        <label
+                          className="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10px] font-extrabold"
+                          style={{
+                            borderColor: 'var(--border-default)',
+                            color: 'var(--primary)',
+                            backgroundColor: 'var(--bg-surface)',
+                          }}
+                        >
+                          {imageRes ? 'Cambiar' : 'Subir'}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif"
+                            className="hidden"
+                            onChange={(event) => {
+                              const file = event.target.files?.[0];
+                              if (file) void onSetDayRoutineImage(day, file);
+                              event.target.value = '';
+                            }}
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {(!onSetDayRoutineImage || showTextEditor) && (
+        <>
       {/* Top Toolbar: Week navigation + Template rotation + Edit scope */}
       <div className="rumbo-panel space-y-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1138,6 +1332,8 @@ export function WeeklyPlanSection({
             );
           })}
         </div>
+      )}
+        </>
       )}
     </div>
   );

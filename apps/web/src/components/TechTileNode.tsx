@@ -198,33 +198,33 @@ export function TechTileNode({ data }: NodeProps<Node<TechTileData>>) {
         {goal.title}
       </div>
 
-      {/* Micro kind tag */}
+      {/* Micro metadata row (single clean line, no wrapping clutter) */}
       <div
-        className="mt-1.5 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider"
+        className="mt-1.5 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-0.5 text-[10px] font-bold uppercase tracking-wider"
         style={{ color: 'var(--text-muted)' }}
       >
-        {goal.kind === 'recurring' ? (
-          <>
-            <Repeat className="h-2.5 w-2.5" />
-            {formatCadence(goal.cadence)}
-          </>
-        ) : (
-          <>
-            <Sparkles className="h-2.5 w-2.5" />
-            Hito
-          </>
+        <span className="inline-flex items-center gap-1 whitespace-nowrap">
+          {goal.kind === 'recurring' ? (
+            <>
+              <Repeat className="h-2.5 w-2.5 shrink-0" />
+              {formatCadence(goal.cadence)}
+            </>
+          ) : (
+            <>
+              <Sparkles className="h-2.5 w-2.5 shrink-0" />
+              Única
+            </>
+          )}
+        </span>
+        {goal.module === 'exercise' && (
+          <span className="whitespace-nowrap opacity-80">· Ejercicio</span>
+        )}
+        {goal.module === 'focus' && (
+          <span className="whitespace-nowrap opacity-80">· Foco</span>
         )}
         {goal.subGoals.length > 0 && (
-          <span className="ml-1 opacity-80">
+          <span className="whitespace-nowrap opacity-80">
             · {goal.subGoals.filter((s) => s.done).length}/{goal.subGoals.length}
-          </span>
-        )}
-        {goal.plan && goal.plan.templates.length > 0 && (
-          <span className="ml-1 opacity-80">
-            ·{' '}
-            {goal.plan.templates.length > 1
-              ? `${goal.plan.templates.length} plantillas`
-              : `${goal.plan.templates[0]?.blocks.length ?? 0} bloques`}
           </span>
         )}
       </div>

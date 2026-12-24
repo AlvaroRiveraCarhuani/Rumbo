@@ -1,7 +1,8 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowRight, Flame, Link2, Plus, Search, X } from 'lucide-react';
 import type { FiniteResource, Goal, Relation } from '@rumbo/core';
 import type { CreateGoalPayload, CreateRelationPayload } from '../../api/rumbo-client';
+import { useDismiss } from '../../hooks/use-dismiss';
 import { formatResource, StatusBadge } from '../GoalBadges';
 
 type LinkMode =
@@ -35,6 +36,9 @@ export function GlobalDependenciesBar({
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [linkMode, setLinkMode] = useState<LinkMode>('requires_incoming');
   const [sharedResource, setSharedResource] = useState<FiniteResource>('time');
+  const searchWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useDismiss(dropdownOpen, () => setDropdownOpen(false), [searchWrapRef], { escape: false });
 
   const goalById = useMemo(
     () => new Map(goals.map((item) => [item.id, item])),
@@ -265,7 +269,7 @@ export function GlobalDependenciesBar({
           </select>
         )}
 
-        <div className="relative min-w-[240px] flex-1">
+        <div ref={searchWrapRef} className="relative min-w-[240px] flex-1">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 h-3.5 w-3.5 -translate-y-1/2"
             style={{ color: 'var(--text-muted)' }}

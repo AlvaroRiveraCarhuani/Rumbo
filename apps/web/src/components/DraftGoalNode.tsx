@@ -1,8 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, GitBranchPlus, X } from 'lucide-react';
 import type { Node, NodeProps } from '@xyflow/react';
-import type { CadenceInput, CadencePreset, CadenceUnit, Goal } from '@rumbo/core';
+import type { CadenceInput, CadencePreset, CadenceUnit, Goal, GoalModuleId } from '@rumbo/core';
 import type { CreateGoalPayload } from '../api/rumbo-client';
+
+const MODULE_CHOICES: readonly {
+  readonly id: GoalModuleId;
+  readonly label: string;
+}[] = [
+  { id: 'generic', label: 'General' },
+  { id: 'exercise', label: 'Ejercicio' },
+  { id: 'focus', label: 'Foco' },
+];
 
 export interface DraftGoalNodeData extends Record<string, unknown> {
   readonly busy: boolean;
@@ -16,6 +25,7 @@ export type DraftGoalFlowNode = Node<DraftGoalNodeData, 'draftGoal'>;
 
 export function DraftGoalNode({ data }: NodeProps<DraftGoalFlowNode>) {
   const [title, setTitle] = useState('');
+  const [module, setModule] = useState<GoalModuleId>('generic');
   const [kind, setKind] = useState<'recurring' | 'finite'>('recurring');
   const [cadenceMode, setCadenceMode] = useState<CadencePreset | 'custom'>('weekly');
   const [customEvery, setCustomEvery] = useState(2);
@@ -46,6 +56,7 @@ export function DraftGoalNode({ data }: NodeProps<DraftGoalFlowNode>) {
     await data.onCommit({
       kind,
       title: trimmed,
+      module,
       status: startsBlocked ? 'blocked' : 'active',
       cadence: kind === 'recurring' ? resolvedCadence : undefined,
       prerequisiteGoalId: prereq?.id,
@@ -98,6 +109,34 @@ export function DraftGoalNode({ data }: NodeProps<DraftGoalFlowNode>) {
         placeholder="Nueva meta..."
         className="rumbo-input w-full py-1.5 text-xs font-bold"
       />
+
+      {/* Goal type (module) chosen once at creation */}
+      <div
+        className="grid grid-cols-3 gap-1 rounded-lg border p-0.5 text-[10.5px] font-bold"
+        style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
+        role="radiogroup"
+        aria-label="Tipo de meta"
+      >
+        {MODULE_CHOICES.map((choice) => {
+          const active = module === choice.id;
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              role="radio"
+              aria-checked={active}
+              onClick={() => setModule(choice.id)}
+              className="rounded-md px-1.5 py-1 transition-colors"
+              style={{
+                backgroundColor: active ? 'var(--primary-soft)' : 'transparent',
+                color: active ? 'var(--primary)' : 'var(--text-secondary)',
+              }}
+            >
+              {choice.label}
+            </button>
+          );
+        })}
+      </div>
 
       <div className="flex items-center gap-1.5">
         <div
