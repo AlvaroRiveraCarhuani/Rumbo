@@ -1,8 +1,10 @@
-import type { DomainResult, Goal, GoalId } from '../domain/entities.js';
+import type { DomainResult, Goal, GoalId, GoalModuleId } from '../domain/entities.js';
+import { normalizeGoalModule } from '../domain/goal-rules.js';
 import type { RumboRepository } from '../ports/rumbo-repository.js';
 
 export interface UpdateGoalDetailsPatch {
   readonly title?: string;
+  readonly module?: GoalModuleId | null;
   readonly tagIds?: readonly string[];
   readonly clarity?: string | null;
   readonly commitmentWhy?: string | null;
@@ -42,12 +44,20 @@ export async function updateGoalDetails(
     nextTitle = trimmed;
   }
 
+  let nextModule = goal.module;
+  if (patch.module !== undefined) {
+    const normalizedModule = normalizeGoalModule(patch.module);
+    if (!normalizedModule.ok) return normalizedModule;
+    nextModule = normalizedModule.value;
+  }
+
   const nextTagIds =
     patch.tagIds !== undefined ? [...new Set(patch.tagIds)] : goal.tagIds;
 
   const updated: Goal = {
     ...goal,
     title: nextTitle,
+    module: nextModule,
     tagIds: nextTagIds,
     clarity: normalizeOptionalText(patch.clarity, goal.clarity),
     commitmentWhy: normalizeOptionalText(patch.commitmentWhy, goal.commitmentWhy),

@@ -1,10 +1,16 @@
 import type {
   CycleLog,
   CyclePlanState,
+  FocusSession,
+  FocusSessionId,
   Goal,
+  GoalBenchmark,
+  GoalBenchmarkId,
   GoalId,
   GoalResource,
   GoalResourceId,
+  ProgressEntry,
+  ProgressEntryId,
   Relation,
   RelationId,
   Tag,
@@ -41,4 +47,18 @@ export interface RumboRepository {
   findGoalResourceById(id: GoalResourceId): Promise<GoalResource | undefined>;
   saveGoalResource(resource: GoalResource): Promise<void>;
   deleteGoalResource(id: GoalResourceId): Promise<void>;
+
+  listProgressEntries(goalId?: GoalId): Promise<readonly ProgressEntry[]>;
+  findProgressEntryById(id: ProgressEntryId): Promise<ProgressEntry | undefined>;
+  saveProgressEntry(entry: ProgressEntry): Promise<void>;
+  deleteProgressEntry(id: ProgressEntryId): Promise<void>;
+
+  listGoalBenchmarks(goalId?: GoalId): Promise<readonly GoalBenchmark[]>;
+  findGoalBenchmarkById(id: GoalBenchmarkId): Promise<GoalBenchmark | undefined>;
+  saveGoalBenchmark(benchmark: GoalBenchmark): Promise<void>;
+  deleteGoalBenchmark(id: GoalBenchmarkId): Promise<void>;
+
+  listFocusSessions(goalId?: GoalId): Promise<readonly FocusSession[]>;
+  saveFocusSession(session: FocusSession): Promise<void>;
+  deleteFocusSession(id: FocusSessionId): Promise<void>;
 }

@@ -1,18 +1,23 @@
 import type {
+  CycleLog,
   CyclePlanState,
   DomainResult,
+  FocusSession,
   Goal,
   GoalId,
+  GoalPeriodActivity,
   GoalPlanConfig,
   GoalResource,
   PlanBlock,
   PlanBlockId,
   PlanSlotDay,
   PlanTemplateId,
+  ProgressEntry,
   ResolvedPeriodPlan,
 } from '../domain/entities.js';
 import { getFocusGoals } from '../domain/graph-rules.js';
 import {
+  getIsoWeekPeriodForDate,
   normalizeActiveDays,
   normalizeGoalPlanConfig,
   normalizePlanBlocks,
@@ -32,6 +37,7 @@ export interface PeriodScheduleEntry {
   readonly goal: Goal;
   readonly plan: ResolvedPeriodPlan;
   readonly resources: readonly GoalResource[];
+  readonly activity: GoalPeriodActivity;
 }
 
 export interface PeriodSchedule {
@@ -275,11 +281,15 @@ export async function getPeriodSchedule(
     return { ok: false, error: `Invalid period "${period}". Expected YYYY-Www.` };
   }
 
-  const [goals, periodStates, allResources] = await Promise.all([
-    repo.listGoals(),
-    repo.listCyclePlanStates(period),
-    repo.listGoalResources(),
-  ]);
+  const [goals, periodStates, allResources, allFocusSessions, allProgress, allCycles] =
+    await Promise.all([
+      repo.listGoals(),
+      repo.listCyclePlanStates(period),
+      repo.listGoalResources(),
+      repo.listFocusSessions(),
+      repo.listProgressEntries(),
+      repo.listCycleLogs(),
+    ]);
 
   const stateByGoalId = new Map(periodStates.map((s) => [s.goalId, s]));
   const resourcesByGoalId = new Map<GoalId, GoalResource[]>();
@@ -289,12 +299,75 @@ export async function getPeriodSchedule(
     resourcesByGoalId.set(res.goalId, list);
   }
 
+  const focusByGoalId = new Map<GoalId, FocusSession[]>();
+  for (const session of allFocusSessions) {
+    if (getIsoWeekPeriodForDate(session.endedAt) !== period) continue;
+    const list = focusByGoalId.get(session.goalId) ?? [];
+    list.push(session);
+    focusByGoalId.set(session.goalId, list);
+  }
+
+  const progressByGoalId = new Map<GoalId, ProgressEntry[]>();
+  for (const entry of allProgress) {
+    if (getIsoWeekPeriodForDate(entry.date) !== period) continue;
+    const list = progressByGoalId.get(entry.goalId) ?? [];
+    list.push(entry);
+    progressByGoalId.set(entry.goalId, list);
+  }
+
+  const cyclesByGoalId = new Map<GoalId, CycleLog[]>();
+  for (const log of allCycles) {
+    if (log.period !== period) continue;
+    const list = cyclesByGoalId.get(log.goalId) ?? [];
+    list.push(log);
+    cyclesByGoalId.set(log.goalId, list);
+  }
+
   const focusGoals = getFocusGoals(goals);
-  const entries: PeriodScheduleEntry[] = focusGoals.map((goal) => ({
-    goal,
-    plan: resolveGoalPlanForPeriod(goal, period, stateByGoalId.get(goal.id)),
-    resources: resourcesByGoalId.get(goal.id) ?? [],
-  }));
+  const entries: PeriodScheduleEntry[] = focusGoals.map((goal) => {
+    const plan = resolveGoalPlanForPeriod(goal, period, stateByGoalId.get(goal.id));
+    const goalFocus = focusByGoalId.get(goal.id) ?? [];
+    const goalProgress = progressByGoalId.get(goal.id) ?? [];
+    const goalCycles = cyclesByGoalId.get(goal.id) ?? [];
+
+    let focusCompletedBlocks = 0;
+    let focusTotalSeconds = 0;
+    let focusAnnulledBlocks = 0;
+    for (const s of goalFocus) {
+      if (s.outcome === 'completed') {
+        focusCompletedBlocks += 1;
+        focusTotalSeconds += s.actualDurationSec;
+      } else {
+        focusAnnulledBlocks += 1;
+      }
+    }
+
+    let cycleCompletedCount = 0;
+    let cyclePartialCount = 0;
+    let cycleMissedCount = 0;
+    for (const log of goalCycles) {
+      if (log.outcome === 'completed') cycleCompletedCount += 1;
+      else if (log.outcome === 'partial') cyclePartialCount += 1;
+      else cycleMissedCount += 1;
+    }
+
+    return {
+      goal,
+      plan,
+      resources: resourcesByGoalId.get(goal.id) ?? [],
+      activity: {
+        focusCompletedBlocks,
+        focusTotalSeconds,
+        focusAnnulledBlocks,
+        progressEntriesCount: goalProgress.length,
+        completedBlocksCount: plan.completedBlockIds.length,
+        totalBlocksCount: plan.blocks.length,
+        cycleCompletedCount,
+        cyclePartialCount,
+        cycleMissedCount,
+      },
+    };
+  });
 
   return {
     ok: true,

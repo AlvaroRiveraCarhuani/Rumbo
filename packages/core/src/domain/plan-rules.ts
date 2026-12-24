@@ -42,6 +42,47 @@ export function parseIsoWeekPeriod(period: string): number | undefined {
   return Math.round((targetMondayMs - EPOCH_MONDAY_UTC_MS) / WEEK_MS);
 }
 
+const ISO_DATE_PREFIX_RE = /^(\d{4})-(\d{2})-(\d{2})/;
+
+/**
+ * Converts an ISO date (`YYYY-MM-DD`) or ISO timestamp into its ISO week period (`YYYY-Www`).
+ */
+export function getIsoWeekPeriodForDate(value: string): string | undefined {
+  const trimmed = value.trim();
+  if (!trimmed) return undefined;
+
+  let year: number;
+  let month: number;
+  let day: number;
+
+  const prefix = ISO_DATE_PREFIX_RE.exec(trimmed);
+  if (prefix) {
+    year = Number(prefix[1]);
+    month = Number(prefix[2]);
+    day = Number(prefix[3]);
+  } else {
+    const parsed = new Date(trimmed);
+    if (Number.isNaN(parsed.getTime())) return undefined;
+    year = parsed.getUTCFullYear();
+    month = parsed.getUTCMonth() + 1;
+    day = parsed.getUTCDate();
+  }
+
+  const utc = new Date(Date.UTC(year, month - 1, day));
+  if (
+    utc.getUTCFullYear() !== year ||
+    utc.getUTCMonth() !== month - 1 ||
+    utc.getUTCDate() !== day
+  ) {
+    return undefined;
+  }
+
+  utc.setUTCDate(utc.getUTCDate() + 4 - (utc.getUTCDay() || 7));
+  const yearStart = new Date(Date.UTC(utc.getUTCFullYear(), 0, 1));
+  const weekNo = Math.ceil(((utc.getTime() - yearStart.getTime()) / DAY_MS + 1) / 7);
+  return `${utc.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+}
+
 /**
  * Validates optional 24-hour time strings (`HH:mm`). Empty/blank values normalize to `undefined`.
  */

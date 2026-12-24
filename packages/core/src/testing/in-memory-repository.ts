@@ -2,10 +2,16 @@ import {
   DEFAULT_TAGS,
   type CycleLog,
   type CyclePlanState,
+  type FocusSession,
+  type FocusSessionId,
   type Goal,
+  type GoalBenchmark,
+  type GoalBenchmarkId,
   type GoalId,
   type GoalResource,
   type GoalResourceId,
+  type ProgressEntry,
+  type ProgressEntryId,
   type Relation,
   type RelationId,
   type Tag,
@@ -22,6 +28,9 @@ export class InMemoryRumboRepository implements RumboRepository {
   private readonly tags = new Map<string, Tag>();
   private readonly cyclePlanStates = new Map<string, CyclePlanState>();
   private readonly goalResources = new Map<GoalResourceId, GoalResource>();
+  private readonly progressEntries = new Map<ProgressEntryId, ProgressEntry>();
+  private readonly goalBenchmarks = new Map<GoalBenchmarkId, GoalBenchmark>();
+  private readonly focusSessions = new Map<FocusSessionId, FocusSession>();
 
   constructor(initialTags: readonly Tag[] = DEFAULT_TAGS) {
     for (const tag of initialTags) {
@@ -111,5 +120,59 @@ export class InMemoryRumboRepository implements RumboRepository {
 
   async deleteGoalResource(id: GoalResourceId): Promise<void> {
     this.goalResources.delete(id);
+  }
+
+  async listProgressEntries(goalId?: GoalId): Promise<readonly ProgressEntry[]> {
+    const all = [...this.progressEntries.values()];
+    if (!goalId) return all;
+    return all.filter((entry) => entry.goalId === goalId);
+  }
+
+  async findProgressEntryById(
+    id: ProgressEntryId,
+  ): Promise<ProgressEntry | undefined> {
+    return this.progressEntries.get(id);
+  }
+
+  async saveProgressEntry(entry: ProgressEntry): Promise<void> {
+    this.progressEntries.set(entry.id, entry);
+  }
+
+  async deleteProgressEntry(id: ProgressEntryId): Promise<void> {
+    this.progressEntries.delete(id);
+  }
+
+  async listGoalBenchmarks(goalId?: GoalId): Promise<readonly GoalBenchmark[]> {
+    const all = [...this.goalBenchmarks.values()];
+    if (!goalId) return all;
+    return all.filter((benchmark) => benchmark.goalId === goalId);
+  }
+
+  async findGoalBenchmarkById(
+    id: GoalBenchmarkId,
+  ): Promise<GoalBenchmark | undefined> {
+    return this.goalBenchmarks.get(id);
+  }
+
+  async saveGoalBenchmark(benchmark: GoalBenchmark): Promise<void> {
+    this.goalBenchmarks.set(benchmark.id, benchmark);
+  }
+
+  async deleteGoalBenchmark(id: GoalBenchmarkId): Promise<void> {
+    this.goalBenchmarks.delete(id);
+  }
+
+  async listFocusSessions(goalId?: GoalId): Promise<readonly FocusSession[]> {
+    const all = [...this.focusSessions.values()];
+    if (!goalId) return all;
+    return all.filter((s) => s.goalId === goalId);
+  }
+
+  async saveFocusSession(session: FocusSession): Promise<void> {
+    this.focusSessions.set(session.id, session);
+  }
+
+  async deleteFocusSession(id: FocusSessionId): Promise<void> {
+    this.focusSessions.delete(id);
   }
 }

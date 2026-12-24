@@ -4,6 +4,7 @@ import {
   connectSubGoalsInGoal,
   disconnectSubGoalsInGoal,
   removeSubGoalFromGoal,
+  renameSubGoalInGoal,
   toggleSubGoalInGoal,
   type CreateSubGoalInput,
 } from '../domain/goal-rules.js';
@@ -85,6 +86,27 @@ export async function toggleGoalSubGoal(
   }
 
   const updated = toggleSubGoalInGoal(goal, subGoalId);
+  if (!updated.ok) return updated;
+
+  await repo.saveGoal(updated.value);
+  return updated;
+}
+
+/**
+ * Use case: renames an internal sub-goal on an existing goal.
+ */
+export async function renameGoalSubGoal(
+  repo: RumboRepository,
+  goalId: GoalId,
+  subGoalId: SubGoalId,
+  title: string,
+): Promise<DomainResult<Goal>> {
+  const goal = await repo.findGoalById(goalId);
+  if (!goal) {
+    return { ok: false, error: `Goal "${goalId}" not found.` };
+  }
+
+  const updated = renameSubGoalInGoal(goal, subGoalId, title);
   if (!updated.ok) return updated;
 
   await repo.saveGoal(updated.value);

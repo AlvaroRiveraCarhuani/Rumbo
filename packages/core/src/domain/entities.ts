@@ -67,6 +67,40 @@ export interface ResolvedPeriodPlan {
 
 export type GoalResourceKind = 'note' | 'link' | 'image';
 
+export type ProgressEntryId = string;
+
+export interface ProgressEntry {
+  readonly id: ProgressEntryId;
+  readonly goalId: GoalId;
+  readonly date: string;
+  readonly weightKg?: number;
+  readonly note?: string;
+  readonly photoUrl?: string;
+  readonly photoStoragePath?: string;
+  readonly createdAt: string;
+}
+
+export type GoalBenchmarkId = string;
+export type GoalBenchmarkEntryId = string;
+
+export interface GoalBenchmarkEntry {
+  readonly id: GoalBenchmarkEntryId;
+  readonly date: string;
+  readonly value: number;
+  readonly reps?: number;
+  readonly note?: string;
+  readonly createdAt: string;
+}
+
+export interface GoalBenchmark {
+  readonly id: GoalBenchmarkId;
+  readonly goalId: GoalId;
+  readonly name: string;
+  readonly unit: string;
+  readonly entries: readonly GoalBenchmarkEntry[];
+  readonly createdAt: string;
+}
+
 export interface GoalResource {
   readonly id: GoalResourceId;
   readonly goalId: GoalId;
@@ -124,9 +158,14 @@ export const DEFAULT_TAGS: readonly Tag[] = [
   { id: 'tag-personal', name: 'Personal', color: '#f472b6' },
 ];
 
+export type GoalModuleId = 'generic' | 'exercise' | 'focus';
+
+export const GOAL_MODULES: readonly GoalModuleId[] = ['generic', 'exercise', 'focus'];
+
 interface GoalBase {
   readonly id: GoalId;
   readonly title: string;
+  readonly module?: GoalModuleId;
   readonly tagIds: readonly TagId[];
   readonly subGoals: readonly SubGoal[];
   readonly plan?: GoalPlanConfig;
@@ -222,6 +261,64 @@ export interface DerivedGoalSignals {
   readonly activeConflicts: readonly ActiveConflict[];
   readonly supportedBy: readonly GoalId[];
   readonly supports: readonly GoalId[];
+}
+
+export type FocusSessionId = string;
+export type FocusModeId = '25-5' | '50-10' | '90-20' | 'flowtime';
+export type FocusSessionOutcome = 'completed' | 'annulled';
+export type FocusInterruptionKind = 'internal' | 'external';
+
+export interface FocusInterruption {
+  readonly id: string;
+  readonly kind: FocusInterruptionKind;
+  readonly note: string;
+  readonly atSec: number;
+  readonly promotedToSubGoalId?: SubGoalId;
+}
+
+export interface FocusSession {
+  readonly id: FocusSessionId;
+  readonly goalId: GoalId;
+  readonly subGoalId?: SubGoalId;
+  readonly taskTitle: string;
+  readonly mode: FocusModeId;
+  readonly plannedDurationSec: number;
+  readonly actualDurationSec: number;
+  readonly estimatedBlocks?: number;
+  readonly outcome: FocusSessionOutcome;
+  readonly annulReason?: string;
+  readonly interruptions: readonly FocusInterruption[];
+  readonly startedAt: string;
+  readonly endedAt: string;
+}
+
+export interface FocusTaskStats {
+  readonly taskTitle: string;
+  readonly estimatedBlocks?: number;
+  readonly completedBlocks: number;
+  readonly annulledBlocks: number;
+  readonly totalSeconds: number;
+}
+
+export interface FocusStatsSummary {
+  readonly totalValidBlocks: number;
+  readonly totalFocusSeconds: number;
+  readonly totalAnnulledBlocks: number;
+  readonly internalInterruptions: number;
+  readonly externalInterruptions: number;
+  readonly byTask: readonly FocusTaskStats[];
+}
+
+export interface GoalPeriodActivity {
+  readonly focusCompletedBlocks: number;
+  readonly focusTotalSeconds: number;
+  readonly focusAnnulledBlocks: number;
+  readonly progressEntriesCount: number;
+  readonly completedBlocksCount: number;
+  readonly totalBlocksCount: number;
+  readonly cycleCompletedCount: number;
+  readonly cyclePartialCount: number;
+  readonly cycleMissedCount: number;
 }
 
 export type DomainResult<T> =

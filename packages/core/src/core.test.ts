@@ -2,30 +2,43 @@ import { describe, expect, it } from 'vitest';
 import {
   CADENCE_PRESETS,
   InMemoryRumboRepository,
+  addGoalBenchmarkEntry,
+  addGoalProgressEntry,
   addGoalResource,
   addGoalSubGoal,
   addRelation,
   buildGoal,
+  calculateFlowtimeRestMinutes,
   computeDerivedSignals,
   connectGoalSubGoals,
   connectGoals,
   createGoal,
+  createGoalBenchmark,
+  deleteGoalBenchmark,
+  deleteGoalFocusSession,
   disconnectGoalSubGoals,
   getFocusGoals,
   getGoalPeriodPlan,
   getGraphSnapshot,
+  getIsoWeekPeriodForDate,
   getPeriodSchedule,
+  listGoalBenchmarks,
+  listGoalFocusSessions,
   normalizeCadence,
   parseIsoWeekPeriod,
   recordCycle,
   recordGoalCycle,
+  recordGoalFocusSession,
+  removeGoalBenchmarkEntry,
   removeGoalResource,
   removeGoalSubGoal,
+  resolveRestAfterFocusBlock,
   saveGoalPlan,
   toggleGoalPeriodBlock,
   toggleGoalSubGoal,
   updateGoalDetails,
   updateGoalPeriodPlan,
+  updateGoalProgressEntry,
   updateGoalResource,
   updateGoalStatus,
   type Goal,
@@ -668,5 +681,339 @@ describe('Domain & Application: Rotating weekly plans, cycle overrides, and reso
 
     const removed = await removeGoalResource(repo, 'exercise', 'r-yt');
     expect(removed.ok && removed.value.id).toBe('r-yt');
+  });
+
+  it('updates goal progress entries, preserves invariants, and allows clearing optional fields', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'exercise',
+      kind: 'recurring',
+      title: 'Ejercicio',
+      cadence: 'weekly',
+    });
+
+    const added = await addGoalProgressEntry(repo, {
+      id: 'prog-1',
+      goalId: 'exercise',
+      date: '2026-12-19',
+      weightKg: 84.5,
+      note: 'Primera toma',
+    });
+    expect(added.ok).toBe(true);
+
+    const updated = await updateGoalProgressEntry(repo, {
+      entryId: 'prog-1',
+      goalId: 'exercise',
+      date: '2026-12-20',
+      weightKg: 83.3,
+      note: 'Nota corregida',
+      photoUrl: '/api/uploads/new.png',
+      photoStoragePath: 'new.png',
+    });
+    expect(updated.ok).toBe(true);
+    if (updated.ok) {
+      expect(updated.value.date).toBe('2026-12-20');
+      expect(updated.value.weightKg).toBe(83.3);
+      expect(updated.value.note).toBe('Nota corregida');
+      expect(updated.value.photoUrl).toBe('/api/uploads/new.png');
+    }
+
+    const clearedPhotoAndNote = await updateGoalProgressEntry(repo, {
+      entryId: 'prog-1',
+      goalId: 'exercise',
+      note: null,
+      photoUrl: null,
+      photoStoragePath: null,
+    });
+    expect(clearedPhotoAndNote.ok).toBe(true);
+    if (clearedPhotoAndNote.ok) {
+      expect(clearedPhotoAndNote.value.note).toBeUndefined();
+      expect(clearedPhotoAndNote.value.photoUrl).toBeUndefined();
+      expect(clearedPhotoAndNote.value.weightKg).toBe(83.3);
+    }
+
+    // Clearing the last remaining field must fail
+    const emptyErr = await updateGoalProgressEntry(repo, {
+      entryId: 'prog-1',
+      goalId: 'exercise',
+      weightKg: null,
+    });
+    expect(emptyErr.ok).toBe(false);
+  });
+
+  it('manages key goal benchmarks (PRs/marks) with newest-first sorting and validation', async () => {
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'exercise',
+      kind: 'recurring',
+      title: 'Ejercicio',
+      cadence: 'weekly',
+    });
+
+    const created = await createGoalBenchmark(repo, {
+      id: 'bm-bench',
+      goalId: 'exercise',
+      name: '  Press banca  ',
+      unit: 'kg',
+      initialEntry: {
+        id: 'e-1',
+        date: '2026-11-10',
+        value: 55,
+        reps: 5,
+        note: 'Base',
+      },
+    });
+    expect(created.ok).toBe(true);
+    if (!created.ok) return;
+    expect(created.value.name).toBe('Press banca');
+    expect(created.value.entries).toHaveLength(1);
+
+    const added = await addGoalBenchmarkEntry(repo, {
+      id: 'e-2',
+      goalId: 'exercise',
+      benchmarkId: 'bm-bench',
+      date: '2026-12-19',
+      value: 62.5,
+      reps: 5,
+    });
+    expect(added.ok).toBe(true);
+    if (added.ok) {
+      expect(added.value.entries.map((e) => e.id)).toEqual(['e-2', 'e-1']);
+    }
+
+    const badVal = await addGoalBenchmarkEntry(repo, {
+      id: 'e-bad',
+      goalId: 'exercise',
+      benchmarkId: 'bm-bench',
+      date: '2026-12-20',
+      value: 0,
+    });
+    expect(badVal.ok).toBe(false);
+
+    const afterRemove = await removeGoalBenchmarkEntry(repo, 'exercise', 'bm-bench', 'e-1');
+    expect(afterRemove.ok && afterRemove.value.entries.map((e) => e.id)).toEqual(['e-2']);
+
+    const listed = await listGoalBenchmarks(repo, 'exercise');
+    expect(listed.ok && listed.value).toHaveLength(1);
+
+    const deleted = await deleteGoalBenchmark(repo, 'exercise', 'bm-bench');
+    expect(deleted.ok).toBe(true);
+
+    const listedAfter = await listGoalBenchmarks(repo, 'exercise');
+    expect(listedAfter.ok && listedAfter.value).toHaveLength(0);
+  });
+
+  it('supports specialized goal modules (exercise) with backwards-compatible generic default', async () => {
+    const repo = new InMemoryRumboRepository();
+
+    const created = await createGoal(repo, {
+      id: 'workout',
+      kind: 'recurring',
+      title: 'Ejercicio',
+      cadence: 'weekly',
+      module: 'exercise',
+    });
+    expect(created.ok && created.value.goal.module).toBe('exercise');
+
+    const switchedToGeneric = await updateGoalDetails(repo, 'workout', {
+      module: 'generic',
+    });
+    expect(switchedToGeneric.ok && switchedToGeneric.value.module).toBeUndefined();
+
+    const backToExercise = await updateGoalDetails(repo, 'workout', {
+      module: 'exercise',
+    });
+    expect(backToExercise.ok && backToExercise.value.module).toBe('exercise');
+
+    const invalid = await updateGoalDetails(repo, 'workout', {
+      module: 'invalid' as unknown as 'exercise',
+    });
+    expect(invalid.ok).toBe(false);
+  });
+
+  it('supports focus module, Pomodoro/Flowtime rest rules, and focus session diagnostics', async () => {
+    const repo = new InMemoryRumboRepository();
+
+    const created = await createGoal(repo, {
+      id: 'study',
+      kind: 'recurring',
+      title: 'Estudio profundo',
+      cadence: 'weekly',
+      module: 'focus',
+    });
+    expect(created.ok && created.value.goal.module).toBe('focus');
+
+    // Pure rest rules
+    expect(calculateFlowtimeRestMinutes(25 * 60)).toBe(5);
+    expect(calculateFlowtimeRestMinutes(5 * 60)).toBe(3); // clamped min
+    expect(calculateFlowtimeRestMinutes(200 * 60)).toBe(30); // clamped max
+    expect(resolveRestAfterFocusBlock('25-5', 1, 1500)).toEqual({ kind: 'short', durationSec: 300 });
+    expect(resolveRestAfterFocusBlock('25-5', 4, 1500)).toEqual({ kind: 'long', durationSec: 900 });
+    expect(resolveRestAfterFocusBlock('flowtime', 1, 50 * 60)).toEqual({
+      kind: 'proportional',
+      durationSec: 600,
+    });
+
+    const completed = await recordGoalFocusSession(repo, {
+      id: 'fs-1',
+      goalId: 'study',
+      taskTitle: 'Arquitectura Hexagonal',
+      mode: '25-5',
+      plannedDurationSec: 1500,
+      actualDurationSec: 1500,
+      estimatedBlocks: 3,
+      outcome: 'completed',
+      interruptions: [
+        { id: 'i1', kind: 'internal', note: 'Revisar nota de pruebas', atSec: 420 },
+        { id: 'i2', kind: 'external', note: 'Mensaje del equipo', atSec: 900 },
+      ],
+      endedAt: '2026-12-22T10:00:00.000Z',
+    });
+    expect(completed.ok).toBe(true);
+
+    const annulled = await recordGoalFocusSession(repo, {
+      id: 'fs-2',
+      goalId: 'study',
+      taskTitle: 'Arquitectura Hexagonal',
+      mode: '25-5',
+      plannedDurationSec: 1500,
+      actualDurationSec: 600,
+      estimatedBlocks: 3,
+      outcome: 'annulled',
+      annulReason: 'Interrupción externa',
+      endedAt: '2026-12-22T11:00:00.000Z',
+    });
+    expect(annulled.ok).toBe(true);
+
+    const listed = await listGoalFocusSessions(repo, 'study');
+    expect(listed.ok).toBe(true);
+    if (listed.ok) {
+      expect(listed.value.sessions.map((s) => s.id)).toEqual(['fs-2', 'fs-1']);
+      expect(listed.value.summary.totalValidBlocks).toBe(1);
+      expect(listed.value.summary.totalFocusSeconds).toBe(1500);
+      expect(listed.value.summary.totalAnnulledBlocks).toBe(1);
+      expect(listed.value.summary.internalInterruptions).toBe(1);
+      expect(listed.value.summary.externalInterruptions).toBe(1);
+      expect(listed.value.summary.byTask[0]).toMatchObject({
+        taskTitle: 'Arquitectura Hexagonal',
+        estimatedBlocks: 3,
+        completedBlocks: 1,
+        annulledBlocks: 1,
+      });
+    }
+
+    const deleted = await deleteGoalFocusSession(repo, 'study', 'fs-2');
+    expect(deleted.ok).toBe(true);
+    const afterDelete = await listGoalFocusSessions(repo, 'study');
+    expect(afterDelete.ok && afterDelete.value.sessions.length).toBe(1);
+  });
+
+  it('aggregates module period activity (focus, progress, cycles, blocks) in getPeriodSchedule', async () => {
+    expect(getIsoWeekPeriodForDate('2026-12-22')).toBe('2026-W52');
+    expect(getIsoWeekPeriodForDate('2026-12-24T04:00:00.000Z')).toBe('2026-W52');
+    expect(getIsoWeekPeriodForDate('2026-12-14')).toBe('2026-W51');
+    expect(getIsoWeekPeriodForDate('invalid')).toBeUndefined();
+
+    const repo = new InMemoryRumboRepository();
+    await createGoal(repo, {
+      id: 'study',
+      kind: 'recurring',
+      title: 'Estudio',
+      cadence: 'weekly',
+      module: 'focus',
+    });
+    await createGoal(repo, {
+      id: 'exercise',
+      kind: 'recurring',
+      title: 'Ejercicio',
+      cadence: 'weekly',
+      module: 'exercise',
+    });
+
+    await recordGoalFocusSession(repo, {
+      id: 'fs-w52-1',
+      goalId: 'study',
+      taskTitle: 'TypeScript',
+      mode: '25-5',
+      plannedDurationSec: 1500,
+      actualDurationSec: 1500,
+      outcome: 'completed',
+      endedAt: '2026-12-22T15:00:00.000Z',
+    });
+    await recordGoalFocusSession(repo, {
+      id: 'fs-w52-2',
+      goalId: 'study',
+      taskTitle: 'TypeScript',
+      mode: '25-5',
+      plannedDurationSec: 1500,
+      actualDurationSec: 600,
+      outcome: 'annulled',
+      annulReason: 'Faltó tiempo',
+      endedAt: '2026-12-23T15:00:00.000Z',
+    });
+    // Out-of-week session should not be counted in 2026-W52
+    await recordGoalFocusSession(repo, {
+      id: 'fs-w51-1',
+      goalId: 'study',
+      taskTitle: 'Old week',
+      mode: '25-5',
+      plannedDurationSec: 1500,
+      actualDurationSec: 1500,
+      outcome: 'completed',
+      endedAt: '2026-12-15T15:00:00.000Z',
+    });
+
+    await addGoalProgressEntry(repo, {
+      id: 'prog-w52',
+      goalId: 'exercise',
+      date: '2026-12-23',
+      weightKg: 74.2,
+    });
+    await recordGoalCycle(repo, {
+      id: 'cyc-w52-ex',
+      goalId: 'exercise',
+      period: '2026-W52',
+      outcome: 'completed',
+    });
+    await recordGoalCycle(repo, {
+      id: 'cyc-w52-study',
+      goalId: 'study',
+      period: '2026-W52',
+      outcome: 'partial',
+      diagnosis: {
+        cause: 'resource_shortage',
+        missingResource: 'time',
+        actionTaken: 'keep',
+      },
+    });
+
+    const schedule = await getPeriodSchedule(repo, '2026-W52');
+    expect(schedule.ok).toBe(true);
+    if (schedule.ok) {
+      const studyEntry = schedule.value.entries.find((e) => e.goal.id === 'study');
+      const exEntry = schedule.value.entries.find((e) => e.goal.id === 'exercise');
+      expect(studyEntry?.activity).toEqual({
+        focusCompletedBlocks: 1,
+        focusTotalSeconds: 1500,
+        focusAnnulledBlocks: 1,
+        progressEntriesCount: 0,
+        completedBlocksCount: 0,
+        totalBlocksCount: 0,
+        cycleCompletedCount: 0,
+        cyclePartialCount: 1,
+        cycleMissedCount: 0,
+      });
+      expect(exEntry?.activity).toEqual({
+        focusCompletedBlocks: 0,
+        focusTotalSeconds: 0,
+        focusAnnulledBlocks: 0,
+        progressEntriesCount: 1,
+        completedBlocksCount: 0,
+        totalBlocksCount: 0,
+        cycleCompletedCount: 1,
+        cyclePartialCount: 0,
+        cycleMissedCount: 0,
+      });
+    }
   });
 });

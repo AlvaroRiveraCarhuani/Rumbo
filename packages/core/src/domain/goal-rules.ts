@@ -1,5 +1,6 @@
 import {
   CADENCE_PRESETS,
+  GOAL_MODULES,
   type Cadence,
   type CadenceInput,
   type CadencePreset,
@@ -7,6 +8,7 @@ import {
   type DomainResult,
   type Goal,
   type GoalId,
+  type GoalModuleId,
   type GoalStatus,
   type SubGoal,
   type SubGoalId,
@@ -14,6 +16,17 @@ import {
 } from './entities.js';
 
 const VALID_CADENCE_UNITS = new Set<CadenceUnit>(['days', 'weeks', 'months', 'years']);
+const VALID_GOAL_MODULES = new Set<string>(GOAL_MODULES);
+
+export function normalizeGoalModule(
+  input: GoalModuleId | null | undefined,
+): DomainResult<GoalModuleId | undefined> {
+  if (input === undefined || input === null) return { ok: true, value: undefined };
+  if (!VALID_GOAL_MODULES.has(input)) {
+    return { ok: false, error: `Unsupported goal module "${String(input)}".` };
+  }
+  return { ok: true, value: input === 'generic' ? undefined : input };
+}
 
 export interface CreateSubGoalInput {
   readonly id: SubGoalId;
@@ -27,6 +40,7 @@ export type CreateGoalInput =
       readonly id: GoalId;
       readonly kind: 'finite';
       readonly title: string;
+      readonly module?: GoalModuleId;
       readonly status?: GoalStatus;
       readonly tagIds?: readonly TagId[];
       readonly subGoals?: readonly CreateSubGoalInput[];
@@ -39,6 +53,7 @@ export type CreateGoalInput =
       readonly id: GoalId;
       readonly kind: 'recurring';
       readonly title: string;
+      readonly module?: GoalModuleId;
       readonly cadence: CadenceInput;
       readonly status?: Exclude<GoalStatus, 'completed'>;
       readonly targetCount?: number;
@@ -118,9 +133,13 @@ export function buildGoal(input: CreateGoalInput): DomainResult<Goal> {
   const normalizedSubGoals = normalizeSubGoals(input.subGoals);
   if (!normalizedSubGoals.ok) return normalizedSubGoals;
 
+  const normalizedModule = normalizeGoalModule(input.module);
+  if (!normalizedModule.ok) return normalizedModule;
+
   const base = {
     id: input.id,
     title,
+    module: normalizedModule.value,
     tagIds: input.tagIds ? [...new Set(input.tagIds)] : [],
     subGoals: normalizedSubGoals.value,
     clarity: input.clarity?.trim() || undefined,
@@ -341,6 +360,34 @@ export function toggleSubGoalInGoal(
       ...goal,
       subGoals: goal.subGoals.map((sub) =>
         sub.id === subGoalId ? { ...sub, done: !sub.done } : sub,
+      ),
+    },
+  };
+}
+
+/**
+ * Pure rule: renames an internal sub-goal of a goal.
+ */
+export function renameSubGoalInGoal(
+  goal: Goal,
+  subGoalId: SubGoalId,
+  title: string,
+): DomainResult<Goal> {
+  const trimmed = title.trim();
+  if (!trimmed) {
+    return { ok: false, error: 'Sub-goal title cannot be empty.' };
+  }
+  const found = goal.subGoals.some((sub) => sub.id === subGoalId);
+  if (!found) {
+    return { ok: false, error: `Sub-goal "${subGoalId}" not found.` };
+  }
+
+  return {
+    ok: true,
+    value: {
+      ...goal,
+      subGoals: goal.subGoals.map((sub) =>
+        sub.id === subGoalId ? { ...sub, title: trimmed } : sub,
       ),
     },
   };
