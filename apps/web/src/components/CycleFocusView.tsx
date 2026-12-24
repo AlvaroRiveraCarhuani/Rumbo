@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
+  Activity,
   AlertTriangle,
   ArrowUpRight,
   Calendar,
@@ -14,11 +15,16 @@ import {
   FileText,
   Flame,
   Image as ImageIcon,
+  Layers,
   Link2,
-  ListChecks,
   Plus,
+  ShieldAlert,
+  Sparkles,
+  Stethoscope,
 } from 'lucide-react';
 import type {
+  CycleLog,
+  DiagnosisCause,
   Goal,
   GoalResource,
   GoalStatus,
@@ -26,12 +32,24 @@ import type {
   PlanBlock,
   PlanSlotDay,
   ResolvedPeriodPlan,
+  UpdateGoalDetailsPatch,
   Weekday,
 } from '@rumbo/core';
-import { rumboApi, type SnapshotResponse } from '../api/rumbo-client';
+import {
+  rumboApi,
+  type CreateRelationPayload,
+  type RecordCyclePayload,
+  type SnapshotResponse,
+} from '../api/rumbo-client';
 import { getCurrentWeekPeriod, shiftIsoWeekPeriod } from '../hooks/use-rumbo-data';
+import {
+  formatGoalPeriodActivity,
+  getGoalModuleDescriptor,
+  resolveGoalModuleId,
+} from '../modules/registry';
 import type { ThemePack } from '../themes/types';
 import { formatCadence, formatResource, SignalBadge, StatusBadge } from './GoalBadges';
+import { QuickDiagnosisModal } from './QuickDiagnosisModal';
 
 const JS_DAY_TO_WEEKDAY: readonly Weekday[] = [
   'sun',
@@ -65,6 +83,13 @@ const ALL_DAY_SLOTS: readonly {
   { id: 'flexible', label: 'Flexibles de esta semana' },
 ];
 
+const CAUSE_SHORT_LABEL: Readonly<Record<DiagnosisCause, string>> = {
+  trigger_missed: 'disparador / pereza',
+  resource_shortage: 'falta de recurso',
+  blocked_by_goal: 'bloqueo por otra meta',
+  miscalibrated: 'meta mal calibrada',
+};
+
 function getTodayWeekday(date = new Date()): Weekday {
   return JS_DAY_TO_WEEKDAY[date.getDay()] ?? 'mon';
 }
@@ -86,8 +111,48 @@ function sortScheduleBlocks(items: readonly ScheduleBlockItem[]): ScheduleBlockI
   });
 }
 
+function summarizeRecentDiagnosisPattern(
+  goalCycles: readonly CycleLog[],
+): string | null {
+  const diagnosed = goalCycles.filter(
+    (log) =>
+      (log.outcome === 'missed' || log.outcome === 'partial') &&
+      log.diagnosis !== undefined,
+  );
+  if (diagnosed.length === 0) return null;
+
+  const recent = diagnosed.slice(-4);
+  const counts = new Map<string, { label: string; count: number }>();
+
+  for (const log of recent) {
+    const diag = log.diagnosis!;
+    const key =
+      diag.cause === 'resource_shortage' && diag.missingResource
+        ? `resource:${diag.missingResource}`
+        : diag.cause;
+    const label =
+      diag.cause === 'resource_shortage' && diag.missingResource
+        ? `falta de ${formatResource(diag.missingResource)}`
+        : CAUSE_SHORT_LABEL[diag.cause];
+    const current = counts.get(key);
+    counts.set(key, { label, count: (current?.count ?? 0) + 1 });
+  }
+
+  let top: { label: string; count: number } | null = null;
+  for (const item of counts.values()) {
+    if (!top || item.count > top.count) top = item;
+  }
+
+  if (!top) return null;
+  if (top.count >= 2) {
+    return `${top.count} ciclos recientes con ${top.label}`;
+  }
+  return `Último diagnóstico: ${top.label}`;
+}
+
 interface CycleFocusViewProps {
   readonly snapshot: SnapshotResponse;
+  readonly cycles: readonly CycleLog[];
   readonly pack: ThemePack;
   readonly showBlockCheckboxes: boolean;
   readonly busy: boolean;
@@ -95,12 +160,21 @@ interface CycleFocusViewProps {
   readonly onSelectGoal: (goalId: string) => void;
   readonly onOpenWorkspace: (goalId: string) => void;
   readonly onUpdateStatus: (goalId: string, status: GoalStatus) => Promise<unknown>;
+  readonly onUpdateDetails: (
+    goalId: string,
+    patch: UpdateGoalDetailsPatch,
+  ) => Promise<unknown>;
   readonly onToggleSubGoal: (goalId: string, subGoalId: string) => Promise<unknown>;
+  readonly onRecordCycle: (payload: RecordCyclePayload) => Promise<unknown>;
+  readonly onCreateRelation: (payload: CreateRelationPayload) => Promise<unknown>;
   readonly onCreateGoal: () => void;
+  readonly onSwitchToMap: () => void;
+  readonly onSeedStarterGraph: () => Promise<unknown>;
 }
 
 export function CycleFocusView({
   snapshot,
+  cycles,
   pack,
   showBlockCheckboxes,
   busy,
@@ -108,8 +182,13 @@ export function CycleFocusView({
   onSelectGoal,
   onOpenWorkspace,
   onUpdateStatus,
+  onUpdateDetails,
   onToggleSubGoal,
+  onRecordCycle,
+  onCreateRelation,
   onCreateGoal,
+  onSwitchToMap,
+  onSeedStarterGraph,
 }: CycleFocusViewProps) {
   const currentWeek = getCurrentWeekPeriod();
   const todayWeekday = getTodayWeekday();
@@ -118,9 +197,9 @@ export function CycleFocusView({
   const [rangeMode, setRangeMode] = useState<'day' | 'week'>('day');
   const [selectedDay, setSelectedDay] = useState<Weekday>(todayWeekday);
   const [schedule, setSchedule] = useState<PeriodSchedule | null>(null);
-  const [scheduleLoading, setScheduleLoading] = useState(true);
   const [scheduleError, setScheduleError] = useState<string | null>(null);
   const [togglingKey, setTogglingKey] = useState<string | null>(null);
+  const [diagnosingGoalId, setDiagnosingGoalId] = useState<string | null>(null);
 
   const loadSchedule = useCallback(async () => {
     try {
@@ -129,17 +208,14 @@ export function CycleFocusView({
       setSchedule(data);
     } catch (err) {
       setScheduleError(
-        err instanceof Error ? err.message : 'No se pudo cargar la agenda de la semana.',
+        err instanceof Error ? err.message : 'No se pudo cargar el pulso de la semana.',
       );
-    } finally {
-      setScheduleLoading(false);
     }
   }, [period]);
 
   useEffect(() => {
-    setScheduleLoading(true);
     void loadSchedule();
-  }, [loadSchedule, snapshot]);
+  }, [loadSchedule, snapshot, cycles]);
 
   const goalById = useMemo(
     () => new Map(snapshot.goals.map((g) => [g.id, g])),
@@ -149,6 +225,15 @@ export function CycleFocusView({
     () => new Map((schedule?.entries ?? []).map((entry) => [entry.goal.id, entry])),
     [schedule],
   );
+  const cyclesByGoalId = useMemo(() => {
+    const map = new Map<string, CycleLog[]>();
+    for (const log of cycles) {
+      const list = map.get(log.goalId) ?? [];
+      list.push(log);
+      map.set(log.goalId, list);
+    }
+    return map;
+  }, [cycles]);
 
   const allItemsByDay = useMemo(() => {
     const map = new Map<PlanSlotDay, ScheduleBlockItem[]>();
@@ -200,7 +285,17 @@ export function CycleFocusView({
           ? {
               ...prev,
               entries: prev.entries.map((entry) =>
-                entry.goal.id === goalId ? { ...entry, plan: res.plan } : entry,
+                entry.goal.id === goalId
+                  ? {
+                      ...entry,
+                      plan: res.plan,
+                      activity: {
+                        ...entry.activity,
+                        completedBlocksCount: res.plan.completedBlockIds.length,
+                        totalBlocksCount: res.plan.blocks.length,
+                      },
+                    }
+                  : entry,
               ),
             }
           : prev,
@@ -215,6 +310,23 @@ export function CycleFocusView({
   };
 
   const focusGoals: readonly Goal[] = snapshot.focusGoals;
+  const hiddenCounts = useMemo(() => {
+    let blocked = 0;
+    let paused = 0;
+    let completed = 0;
+    for (const g of snapshot.goals) {
+      if (g.status === 'blocked') blocked += 1;
+      else if (g.status === 'paused') paused += 1;
+      else if (g.status === 'completed') completed += 1;
+    }
+    return { blocked, paused, completed, total: blocked + paused + completed };
+  }, [snapshot.goals]);
+
+  const diagnosingGoal = useMemo(
+    () => (diagnosingGoalId ? goalById.get(diagnosingGoalId) ?? null : null),
+    [diagnosingGoalId, goalById],
+  );
+
   const selectedDayItems = allItemsByDay.get(selectedDay) ?? [];
   const flexibleItems = allItemsByDay.get('flexible') ?? [];
   const selectedDayLabel =
@@ -227,13 +339,12 @@ export function CycleFocusView({
     return (
       <div
         key={`${item.goal.id}-${item.block.id}`}
-        className="flex flex-col gap-2 rounded-2xl border p-3 transition-colors"
+        className="ui-row flex flex-col gap-2 p-3"
         style={{
-          backgroundColor: 'var(--bg-canvas)',
-          borderColor:
+          outline:
             showBlockCheckboxes && item.isDone
-              ? 'var(--status-done)'
-              : 'var(--border-default)',
+              ? '1px solid var(--status-done)'
+              : '1px solid var(--ui-divider)',
         }}
       >
         <div className="flex items-start justify-between gap-2">
@@ -269,7 +380,7 @@ export function CycleFocusView({
               <div className="flex flex-wrap items-center gap-1.5">
                 {item.block.time && (
                   <span
-                    className="inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-extrabold"
+                    className="inline-flex items-center gap-1 rounded-[4px] px-1.5 py-0.5 text-[10px] font-bold"
                     style={{
                       backgroundColor: 'var(--primary-soft)',
                       color: 'var(--primary)',
@@ -281,7 +392,7 @@ export function CycleFocusView({
                 )}
 
                 <span
-                  className={`text-xs font-extrabold ${
+                  className={`text-xs font-bold ${
                     showBlockCheckboxes && item.isDone
                       ? 'line-through opacity-60'
                       : ''
@@ -293,13 +404,12 @@ export function CycleFocusView({
                 <button
                   type="button"
                   onClick={() => onOpenWorkspace(item.goal.id)}
-                  className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold transition-opacity hover:opacity-80"
+                  className="inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[10px] font-semibold transition-opacity hover:opacity-80"
                   style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    borderColor: 'var(--border-default)',
+                    backgroundColor: 'var(--ui-recessed)',
                     color: 'var(--text-secondary)',
                   }}
-                  title={`Abrir espacio de ${item.goal.title}`}
+                  title={`Entrar a ${item.goal.title}`}
                 >
                   <span style={{ color: 'var(--primary)' }}>
                     <GoalIcon className="h-2.5 w-2.5" />
@@ -326,10 +436,9 @@ export function CycleFocusView({
                         href={res.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-bold underline"
+                        className="inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[10px] font-semibold underline"
                         style={{
-                          backgroundColor: 'var(--bg-surface)',
-                          borderColor: 'var(--border-default)',
+                          backgroundColor: 'var(--ui-recessed)',
                           color: 'var(--primary)',
                         }}
                       >
@@ -341,10 +450,9 @@ export function CycleFocusView({
                         key={res.id}
                         type="button"
                         onClick={() => onOpenWorkspace(item.goal.id)}
-                        className="inline-flex items-center gap-1 rounded-lg border px-2 py-0.5 text-[10px] font-bold"
+                        className="inline-flex items-center gap-1 rounded-[4px] px-2 py-0.5 text-[10px] font-semibold"
                         style={{
-                          backgroundColor: 'var(--bg-surface)',
-                          borderColor: 'var(--border-default)',
+                          backgroundColor: 'var(--ui-recessed)',
                           color: 'var(--text-secondary)',
                         }}
                       >
@@ -365,9 +473,8 @@ export function CycleFocusView({
           <button
             type="button"
             onClick={() => onOpenWorkspace(item.goal.id)}
-            aria-label={`Abrir espacio de ${item.goal.title}`}
-            className="shrink-0 rounded-lg p-1 opacity-60 hover:opacity-100"
-            style={{ color: 'var(--text-secondary)' }}
+            aria-label={`Entrar a ${item.goal.title}`}
+            className="ui-btn-ghost shrink-0 p-1"
           >
             <ArrowUpRight className="h-3.5 w-3.5" />
           </button>
@@ -380,119 +487,50 @@ export function CycleFocusView({
     <div
       className="relative z-10 h-full w-full overflow-y-auto px-4 pt-20 pb-20"
       style={{
-        backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 62%, transparent)',
+        backgroundColor: 'color-mix(in srgb, var(--bg-canvas) 68%, transparent)',
         backdropFilter: 'blur(3px)',
       }}
     >
-      <div className="mx-auto max-w-4xl space-y-5">
-        {/* Top Heading + Week & Mode Controls */}
-        <div className="rumbo-panel space-y-3 p-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div>
-              <h1
-                className="text-xl font-extrabold tracking-tight"
-                style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
-              >
-                Hoy / Esta semana
-              </h1>
-              <p className="mt-0.5 text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-                Bloques activos y metas en curso. Sin bloqueadas, pausadas ni castigos por no tildar.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={onToggleCheckboxes}
-                title="Alternar entre casillas opcionales y modo solo guía visual"
-                className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors"
-                style={{
-                  backgroundColor: showBlockCheckboxes
-                    ? 'var(--primary-soft)'
-                    : 'var(--bg-canvas)',
-                  borderColor: showBlockCheckboxes
-                    ? 'var(--primary)'
-                    : 'var(--border-default)',
-                  color: showBlockCheckboxes
-                    ? 'var(--primary)'
-                    : 'var(--text-secondary)',
-                }}
-              >
-                {showBlockCheckboxes ? (
-                  <>
-                    <Check className="h-3.5 w-3.5" />
-                    Casillas opcionales
-                  </>
-                ) : (
-                  <>
-                    <Eye className="h-3.5 w-3.5" />
-                    Modo solo guía
-                  </>
-                )}
-              </button>
-
-              <button
-                type="button"
-                onClick={onCreateGoal}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-extrabold"
-                style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
-              >
-                <Plus className="h-3.5 w-3.5" />
-                Nueva meta
-              </button>
-            </div>
+      <div className="mx-auto max-w-4xl space-y-6">
+        {/* Compact Home Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3 px-0.5">
+          <div>
+            <h1
+              className="text-xl font-bold tracking-tight"
+              style={{ fontFamily: 'var(--font-display)', color: 'var(--text-primary)' }}
+            >
+              Inicio
+            </h1>
+            <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+              Entra directo a tus metas activas en 1 clic. El mapa queda para estrategia.
+            </p>
           </div>
 
-          <div
-            className="flex flex-wrap items-center justify-between gap-2 border-t pt-3"
-            style={{ borderColor: 'var(--border-default)' }}
-          >
-            {/* Week switcher */}
-            <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Compact week switcher */}
+            <div className="hud-pill flex items-center gap-1 p-1">
               <button
                 type="button"
                 onClick={() => setPeriod((p) => shiftIsoWeekPeriod(p, -1))}
                 aria-label="Semana anterior"
-                className="rounded-xl border p-1.5 transition-colors hover:opacity-80"
-                style={{
-                  backgroundColor: 'var(--bg-canvas)',
-                  borderColor: 'var(--border-default)',
-                }}
+                className="ui-btn-ghost p-1"
               >
-                <ChevronLeft className="h-4 w-4" />
+                <ChevronLeft className="h-3.5 w-3.5" />
               </button>
-              <div
-                className="inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-extrabold"
-                style={{
-                  backgroundColor: 'var(--bg-canvas)',
-                  borderColor: 'var(--border-default)',
-                }}
-              >
+              <span className="inline-flex items-center gap-1.5 px-2 text-xs font-semibold">
                 <Calendar className="h-3.5 w-3.5" style={{ color: 'var(--primary)' }} />
                 <span>{period}</span>
                 {period === currentWeek && (
-                  <span
-                    className="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                    style={{
-                      backgroundColor: 'var(--primary-soft)',
-                      color: 'var(--primary)',
-                    }}
-                  >
-                    Esta semana
-                  </span>
+                  <span className="ui-badge-accent">Hoy</span>
                 )}
-              </div>
+              </span>
               <button
                 type="button"
                 onClick={() => setPeriod((p) => shiftIsoWeekPeriod(p, 1))}
                 aria-label="Semana siguiente"
-                className="rounded-xl border p-1.5 transition-colors hover:opacity-80"
-                style={{
-                  backgroundColor: 'var(--bg-canvas)',
-                  borderColor: 'var(--border-default)',
-                }}
+                className="ui-btn-ghost p-1"
               >
-                <ChevronRight className="h-4 w-4" />
+                <ChevronRight className="h-3.5 w-3.5" />
               </button>
               {period !== currentWeek && (
                 <button
@@ -501,64 +539,28 @@ export function CycleFocusView({
                     setPeriod(currentWeek);
                     setSelectedDay(todayWeekday);
                   }}
-                  className="rounded-xl px-2.5 py-1.5 text-[11px] font-bold"
-                  style={{
-                    backgroundColor: 'var(--primary-soft)',
-                    color: 'var(--primary)',
-                  }}
+                  className="ui-btn-ghost px-2 py-1 text-[11px]"
+                  style={{ color: 'var(--primary)' }}
                 >
-                  Ir a hoy
+                  Actual
                 </button>
               )}
             </div>
 
-            {/* Day vs Whole Week toggle */}
-            <div
-              className="inline-flex rounded-xl border p-0.5 text-xs font-bold"
-              style={{
-                backgroundColor: 'var(--bg-canvas)',
-                borderColor: 'var(--border-default)',
-              }}
+            <button
+              type="button"
+              onClick={onCreateGoal}
+              className="ui-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs"
             >
-              <button
-                type="button"
-                onClick={() => setRangeMode('day')}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 transition-colors"
-                style={{
-                  backgroundColor:
-                    rangeMode === 'day' ? 'var(--primary)' : 'transparent',
-                  color:
-                    rangeMode === 'day'
-                      ? 'var(--primary-fg)'
-                      : 'var(--text-secondary)',
-                }}
-              >
-                <Calendar className="h-3.5 w-3.5" />
-                Día
-              </button>
-              <button
-                type="button"
-                onClick={() => setRangeMode('week')}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 transition-colors"
-                style={{
-                  backgroundColor:
-                    rangeMode === 'week' ? 'var(--primary)' : 'transparent',
-                  color:
-                    rangeMode === 'week'
-                      ? 'var(--primary-fg)'
-                      : 'var(--text-secondary)',
-                }}
-              >
-                <CalendarDays className="h-3.5 w-3.5" />
-                Toda la semana
-              </button>
-            </div>
+              <Plus className="h-3.5 w-3.5" />
+              Nueva meta
+            </button>
           </div>
         </div>
 
         {scheduleError && (
           <div
-            className="rumbo-panel px-4 py-2.5 text-xs font-bold"
+            className="rumbo-panel px-4 py-2.5 text-xs font-semibold"
             style={{
               borderColor: 'var(--status-conflict)',
               color: 'var(--status-conflict)',
@@ -568,315 +570,492 @@ export function CycleFocusView({
           </div>
         )}
 
-        {/* Section 1: Unified Agenda of Blocks */}
-        <section className="rumbo-panel space-y-3 p-4" aria-label="Agenda del ciclo">
-          {rangeMode === 'day' && (
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
-                {WEEKDAY_SLOTS.map((slot) => {
-                  const active = selectedDay === slot.id;
-                  const hasBlocks = (allItemsByDay.get(slot.id)?.length ?? 0) > 0;
-                  const isToday = slot.id === todayWeekday && period === currentWeek;
-                  return (
-                    <button
-                      key={slot.id}
-                      type="button"
-                      title={slot.label}
-                      onClick={() => setSelectedDay(slot.id)}
-                      className="relative inline-flex items-center gap-1 rounded-xl border px-3 py-1.5 text-xs font-extrabold transition-colors"
-                      style={{
-                        backgroundColor: active
-                          ? 'var(--primary)'
-                          : 'var(--bg-canvas)',
-                        borderColor: active
-                          ? 'var(--primary)'
-                          : isToday
-                            ? 'var(--accent)'
-                            : 'var(--border-default)',
-                        color: active
-                          ? 'var(--primary-fg)'
-                          : 'var(--text-primary)',
-                      }}
-                    >
-                      <span>{slot.chip}</span>
-                      {hasBlocks && (
-                        <span
-                          className="h-1.5 w-1.5 rounded-full"
-                          style={{
-                            backgroundColor: active
-                              ? 'var(--primary-fg)'
-                              : 'var(--primary)',
-                          }}
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <span
-                className="text-xs font-bold"
-                style={{ color: 'var(--text-secondary)' }}
-              >
-                {selectedDayLabel}
-                {selectedDay === todayWeekday && period === currentWeek ? ' (Hoy)' : ''}
-              </span>
-            </div>
-          )}
-
-          {scheduleLoading && !schedule ? (
-            <p className="py-4 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-              Cargando bloques de la semana...
-            </p>
-          ) : totalWeeklyBlocks === 0 ? (
-            <div className="py-4 text-center">
-              <p className="text-sm font-bold">
-                Todavía no hay bloques programados para {period}
-              </p>
-              <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Entra al espacio de cualquiera de tus metas activas abajo para activar días y armar bloques.
-              </p>
-            </div>
-          ) : rangeMode === 'day' ? (
-            <div className="space-y-4">
-              {selectedDayItems.length === 0 ? (
-                <p
-                  className="rounded-2xl border border-dashed px-4 py-4 text-center text-xs"
-                  style={{
-                    borderColor: 'var(--border-default)',
-                    color: 'var(--text-secondary)',
-                  }}
-                >
-                  No hay bloques fijos para {selectedDayLabel.toLowerCase()}.
-                </p>
-              ) : (
-                <div className="space-y-2">{selectedDayItems.map(renderBlockRow)}</div>
-              )}
-
-              {flexibleItems.length > 0 && (
-                <div
-                  className="space-y-2 border-t pt-3"
-                  style={{ borderColor: 'var(--border-default)' }}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
-                    <Link2 className="h-3.5 w-3.5" />
-                    Flexibles de esta semana
-                  </div>
-                  <div className="space-y-2">{flexibleItems.map(renderBlockRow)}</div>
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {ALL_DAY_SLOTS.map((slot) => {
-                const items = allItemsByDay.get(slot.id) ?? [];
-                if (items.length === 0) return null;
-                return (
-                  <div key={slot.id} className="space-y-2">
-                    <div
-                      className="flex items-center justify-between border-b pb-1.5"
-                      style={{ borderColor: 'var(--border-default)' }}
-                    >
-                      <span className="text-xs font-extrabold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-                        {slot.label}
-                      </span>
-                      <span className="text-[11px] font-bold" style={{ color: 'var(--text-muted)' }}>
-                        {items.length}
-                      </span>
-                    </div>
-                    <div className="space-y-2">{items.map(renderBlockRow)}</div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* Section 2: Active Goals Summary */}
-        <section className="space-y-3" aria-label="Metas activas del ciclo">
-          <h2
-            className="px-1 text-xs font-extrabold uppercase tracking-wider"
-            style={{ color: 'var(--text-muted)' }}
-          >
-            Metas activas en este ciclo ({focusGoals.length})
-          </h2>
-
+        {/* Section 1 (Primary): Active Goals — 1-Click Direct Launchers */}
+        <section className="space-y-3" aria-label="Metas activas">
           {focusGoals.length === 0 ? (
-            <div className="rumbo-panel p-8 text-center">
-              <p className="text-sm font-bold">No hay metas activas en este ciclo</p>
-              <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Crea una meta nueva o reactiva alguna desde la Red Global.
-              </p>
+            <div className="rumbo-panel mx-auto max-w-md space-y-4 p-8 text-center">
+              <div
+                className="mx-auto grid h-11 w-11 place-items-center rounded-[8px]"
+                style={{ backgroundColor: 'var(--primary-soft)', color: 'var(--primary)' }}
+              >
+                <Sparkles className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-base font-bold">
+                  {snapshot.goals.length === 0
+                    ? 'Empieza con tus metas activas'
+                    : 'No hay metas activas ahora mismo'}
+                </h2>
+                <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                  {snapshot.goals.length === 0
+                    ? 'Crea tu primera meta (Ejercicio, Foco o Estándar) para entrar en 1 clic cada día.'
+                    : 'Tus otras metas están pausadas, bloqueadas o completadas. Puedes reactivarlas desde el Mapa.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-2">
+                <button
+                  type="button"
+                  onClick={onCreateGoal}
+                  className="ui-btn-primary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                  Crear meta
+                </button>
+                {snapshot.goals.length === 0 ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void onSeedStarterGraph()}
+                    className="ui-btn-secondary px-4 py-2 text-xs"
+                  >
+                    {busy ? 'Cargando...' : 'Cargar red de ejemplo'}
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={onSwitchToMap}
+                    className="ui-btn-secondary inline-flex items-center gap-1.5 px-4 py-2 text-xs"
+                  >
+                    <Layers className="h-3.5 w-3.5" />
+                    Abrir Mapa
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
-            <div className="space-y-3">
+            <div
+              className={`grid gap-3 ${
+                focusGoals.length > 1 ? 'sm:grid-cols-2' : 'grid-cols-1'
+              }`}
+            >
               {focusGoals.map((goal) => {
                 const Icon = pack.icons.resolveGoalIcon(goal);
+                const moduleMeta = getGoalModuleDescriptor(resolveGoalModuleId(goal));
                 const signals = snapshot.derivedSignals[goal.id];
                 const entry = entryByGoalId.get(goal.id);
-                const planBlocks = entry?.plan.blocks ?? [];
-                const completedBlocksCount = entry?.plan.completedBlockIds.length ?? 0;
-                const doneSubGoals = goal.subGoals.filter((s) => s.done).length;
+                const activityText = formatGoalPeriodActivity(goal, entry?.activity);
+                const goalCycles = cyclesByGoalId.get(goal.id) ?? [];
+                const recentPattern = summarizeRecentDiagnosisPattern(goalCycles);
+                const periodLogs = goalCycles.filter((log) => log.period === period);
+                const latestPeriodLog = periodLogs[periodLogs.length - 1];
                 const nextSubGoal = goal.subGoals.find((s) => !s.done);
+                const hasRisk = (signals?.inheritedRiskFrom.length ?? 0) > 0;
+                const hasConflict = (signals?.activeConflicts.length ?? 0) > 0;
+                const showIfThenRescue =
+                  Boolean(goal.ifThenPlan) &&
+                  (goal.status === 'at_risk' ||
+                    hasRisk ||
+                    hasConflict ||
+                    latestPeriodLog?.outcome === 'missed' ||
+                    latestPeriodLog?.outcome === 'partial');
 
                 return (
                   <div
                     key={goal.id}
-                    className="rumbo-panel flex flex-col gap-3 p-4 transition-shadow hover:shadow-md"
+                    role="button"
+                    tabIndex={0}
+                    onClick={() => onOpenWorkspace(goal.id)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onOpenWorkspace(goal.id);
+                      }
+                    }}
+                    className="rumbo-panel group flex cursor-pointer flex-col justify-between gap-3 p-4 text-left transition-all hover:-translate-y-0.5 focus-visible:outline-2"
+                    style={{
+                      outlineColor: 'var(--primary)',
+                    }}
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-3">
-                      <button
-                        type="button"
-                        onClick={() => onOpenWorkspace(goal.id)}
-                        className="flex min-w-[200px] flex-1 items-start gap-3 text-left"
-                      >
-                        <div
-                          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl"
+                    <div className="space-y-3">
+                      {/* Card Top Row */}
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 flex-1 items-start gap-3">
+                          <div
+                            className="grid h-10 w-10 shrink-0 place-items-center rounded-[7px]"
+                            style={{
+                              backgroundColor: 'var(--primary-soft)',
+                              color: 'var(--primary)',
+                            }}
+                          >
+                            <Icon className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h2 className="truncate text-[15px] font-bold leading-tight">
+                                {goal.title}
+                              </h2>
+                              {goal.status === 'at_risk' && (
+                                <StatusBadge status={goal.status} />
+                              )}
+                            </div>
+                            <div
+                              className="mt-1 flex flex-wrap items-center gap-1.5 text-[11px] font-medium"
+                              style={{ color: 'var(--text-muted)' }}
+                            >
+                              <span>{moduleMeta.shortLabel}</span>
+                              <span>·</span>
+                              <span>
+                                {goal.kind === 'recurring'
+                                  ? formatCadence(goal.cadence)
+                                  : 'Meta única'}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <span
+                          className="grid h-8 w-8 shrink-0 place-items-center rounded-[6px] opacity-60 transition-all group-hover:opacity-100"
                           style={{
-                            backgroundColor: 'var(--primary-soft)',
+                            backgroundColor: 'var(--ui-row)',
                             color: 'var(--primary)',
                           }}
+                          aria-hidden="true"
                         >
-                          <Icon className="h-5 w-5" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-sm font-extrabold leading-tight">
-                              {goal.title}
-                            </span>
-                            <StatusBadge status={goal.status} />
-                          </div>
-                          <div
-                            className="mt-1 flex flex-wrap items-center gap-2 text-[11px] font-semibold"
-                            style={{ color: 'var(--text-muted)' }}
-                          >
-                            <span>
-                              {goal.kind === 'recurring'
-                                ? formatCadence(goal.cadence)
-                                : 'Meta única'}
-                            </span>
-                            {planBlocks.length > 0 && (
-                              <span style={{ color: 'var(--primary)' }}>
-                                ·{' '}
-                                {showBlockCheckboxes
-                                  ? `${completedBlocksCount}/${planBlocks.length} bloques esta semana`
-                                  : `${planBlocks.length} bloques esta semana`}
-                              </span>
-                            )}
-                            {goal.subGoals.length > 0 && (
-                              <span
-                                className="inline-flex items-center gap-1"
-                                style={{ color: 'var(--primary)' }}
-                              >
-                                <ListChecks className="h-3 w-3" />
-                                {doneSubGoals}/{goal.subGoals.length} hitos
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </button>
+                          <ArrowUpRight className="h-4 w-4" />
+                        </span>
+                      </div>
 
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        {goal.kind === 'finite' && goal.status !== 'completed' && (
+                      {/* Automatic weekly activity from bespoke module */}
+                      {activityText && (
+                        <div
+                          className="inline-flex items-center gap-1.5 rounded-[5px] px-2.5 py-1 text-xs font-semibold"
+                          style={{
+                            backgroundColor: 'var(--ui-row)',
+                            color: 'var(--text-primary)',
+                          }}
+                        >
+                          <Activity
+                            className="h-3.5 w-3.5 shrink-0"
+                            style={{ color: 'var(--primary)' }}
+                          />
+                          <span>{activityText}</span>
+                        </div>
+                      )}
+
+                      {/* Next milestone preview for finite/stepped goals */}
+                      {nextSubGoal && (
+                        <div
+                          onClick={(e) => e.stopPropagation()}
+                          className="ui-row flex items-center justify-between gap-2 px-2.5 py-1.5 text-xs"
+                        >
                           <button
                             type="button"
                             disabled={busy}
-                            onClick={() => void onUpdateStatus(goal.id, 'completed')}
-                            className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold disabled:opacity-60"
-                            style={{
-                              backgroundColor: 'var(--status-done)',
-                              color: '#1b1404',
-                            }}
+                            onClick={() => void onToggleSubGoal(goal.id, nextSubGoal.id)}
+                            className="flex min-w-0 flex-1 items-center gap-2 text-left"
                           >
-                            <CheckCircle2 className="h-3.5 w-3.5" />
-                            Completar
+                            <span
+                              className="grid h-3.5 w-3.5 shrink-0 place-items-center rounded border"
+                              style={{ borderColor: 'var(--primary)' }}
+                            />
+                            <span className="truncate font-medium">
+                              Siguiente paso: {nextSubGoal.title}
+                            </span>
                           </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => onOpenWorkspace(goal.id)}
-                          className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-bold"
+                        </div>
+                      )}
+
+                      {/* Live graph signals + blameless recent diagnosis pattern */}
+                      {(hasRisk || hasConflict || recentPattern) && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {signals?.inheritedRiskFrom.map((srcId) => (
+                            <SignalBadge key={srcId} tone="risk">
+                              <AlertTriangle className="h-3 w-3" />
+                              Base en riesgo: {goalById.get(srcId)?.title ?? srcId}
+                            </SignalBadge>
+                          ))}
+                          {signals?.activeConflicts.map((c) => (
+                            <SignalBadge
+                              key={`${c.otherGoalId}-${c.sharedResource}`}
+                              tone="conflict"
+                            >
+                              <Flame className="h-3 w-3" />
+                              Compite ({formatResource(c.sharedResource)}) con{' '}
+                              {goalById.get(c.otherGoalId)?.title ?? 'meta'}
+                            </SignalBadge>
+                          ))}
+                          {recentPattern && (
+                            <SignalBadge tone="accent">
+                              <Stethoscope className="h-3 w-3" />
+                              {recentPattern}
+                            </SignalBadge>
+                          )}
+                        </div>
+                      )}
+
+                      {/* Actionable WOOP Plan B when friction is active */}
+                      {showIfThenRescue && goal.ifThenPlan && (
+                        <div
+                          className="flex items-start gap-2 rounded-[5px] px-2.5 py-2 text-[11px] leading-relaxed"
                           style={{
-                            backgroundColor: 'var(--primary-soft)',
-                            color: 'var(--primary)',
+                            backgroundColor: 'var(--accent-soft)',
+                            color: 'var(--text-primary)',
                           }}
                         >
-                          {goal.kind === 'recurring' && planBlocks.length === 0
-                            ? 'Armar plan'
-                            : 'Abrir espacio'}
-                          <ArrowUpRight className="h-3.5 w-3.5" />
+                          <ShieldAlert
+                            className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                            style={{ color: 'var(--accent)' }}
+                          />
+                          <span>
+                            <strong>Plan B:</strong> {goal.ifThenPlan}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Discrete footer actions (stop propagation so card click stays 1-click launch) */}
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex flex-wrap items-center justify-between gap-2 border-t pt-2.5"
+                      style={{ borderColor: 'var(--ui-divider)' }}
+                    >
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => setDiagnosingGoalId(goal.id)}
+                          className="ui-btn-ghost inline-flex items-center gap-1.5 px-2 py-1 text-[11px]"
+                        >
+                          <Stethoscope className="h-3 w-3" />
+                          Registrar / Me trabé
                         </button>
                         <button
                           type="button"
                           onClick={() => onSelectGoal(goal.id)}
-                          className="inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 text-xs font-bold"
-                          style={{
-                            borderColor: 'var(--border-default)',
-                            color: 'var(--text-secondary)',
-                          }}
+                          className="ui-btn-ghost px-2 py-1 text-[11px]"
                         >
                           Detalle
                         </button>
                       </div>
-                    </div>
 
-                    {nextSubGoal && (
-                      <div
-                        className="flex items-center justify-between gap-2 rounded-xl border px-3 py-2 text-xs"
-                        style={{
-                          backgroundColor: 'var(--bg-canvas)',
-                          borderColor: 'var(--border-default)',
-                        }}
-                      >
+                      {goal.kind === 'finite' && goal.status !== 'completed' && (
                         <button
                           type="button"
                           disabled={busy}
-                          onClick={() =>
-                            void onToggleSubGoal(goal.id, nextSubGoal.id)
-                          }
-                          className="flex flex-1 items-center gap-2 text-left"
+                          onClick={() => void onUpdateStatus(goal.id, 'completed')}
+                          className="inline-flex items-center gap-1 rounded-[5px] px-2 py-1 text-[11px] font-semibold disabled:opacity-50"
+                          style={{
+                            backgroundColor: 'var(--status-done)',
+                            color: '#1b1404',
+                          }}
                         >
-                          <span
-                            className="grid h-4 w-4 shrink-0 place-items-center rounded border"
-                            style={{ borderColor: 'var(--primary)' }}
-                          >
-                            <Check className="h-3 w-3 opacity-0" />
-                          </span>
-                          <span className="font-semibold">
-                            Siguiente hito: {nextSubGoal.title}
-                          </span>
+                          <CheckCircle2 className="h-3 w-3" />
+                          Completar
                         </button>
-                      </div>
-                    )}
-
-                    {((signals?.inheritedRiskFrom.length ?? 0) > 0 ||
-                      (signals?.activeConflicts.length ?? 0) > 0) && (
-                      <div className="flex flex-wrap gap-1.5">
-                        {signals?.inheritedRiskFrom.map((srcId) => (
-                          <SignalBadge key={srcId} tone="risk">
-                            <AlertTriangle className="h-3 w-3" />
-                            Base en riesgo: {goalById.get(srcId)?.title ?? srcId}
-                          </SignalBadge>
-                        ))}
-                        {signals?.activeConflicts.map((c) => (
-                          <SignalBadge
-                            key={`${c.otherGoalId}-${c.sharedResource}`}
-                            tone="conflict"
-                          >
-                            <Flame className="h-3 w-3" />
-                            Compite ({formatResource(c.sharedResource)}) con{' '}
-                            {goalById.get(c.otherGoalId)?.title ?? 'meta'}
-                          </SignalBadge>
-                        ))}
-                      </div>
-                    )}
+                      )}
+                    </div>
                   </div>
                 );
               })}
             </div>
           )}
+
+          {/* Subtle summary for hidden goals (blocked / paused / completed) */}
+          {hiddenCounts.total > 0 && (
+            <div
+              className="flex flex-wrap items-center justify-between gap-2 rounded-[6px] px-3 py-2 text-xs"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--bg-surface) 72%, transparent)',
+                color: 'var(--text-secondary)',
+              }}
+            >
+              <span>
+                Fuera de Inicio:{' '}
+                {[
+                  hiddenCounts.blocked > 0 ? `${hiddenCounts.blocked} bloqueada(s)` : null,
+                  hiddenCounts.paused > 0 ? `${hiddenCounts.paused} pausada(s)` : null,
+                  hiddenCounts.completed > 0 ? `${hiddenCounts.completed} completada(s)` : null,
+                ]
+                  .filter(Boolean)
+                  .join(' · ')}
+              </span>
+              <button
+                type="button"
+                onClick={onSwitchToMap}
+                className="ui-btn-ghost inline-flex items-center gap-1 px-2 py-1 text-xs"
+                style={{ color: 'var(--primary)' }}
+              >
+                <Layers className="h-3.5 w-3.5" />
+                Ver en Mapa
+              </button>
+            </div>
+          )}
         </section>
+
+        {/* Section 2 (Progressive): Weekly Blocks Agenda — only shown when blocks exist */}
+        {totalWeeklyBlocks > 0 && (
+          <section className="rumbo-panel space-y-3 p-4" aria-label="Bloques programados">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <h2 className="ui-overline">Bloques programados ({period})</h2>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={onToggleCheckboxes}
+                  title="Alternar entre casillas opcionales y modo solo guía visual"
+                  className="ui-btn-ghost inline-flex items-center gap-1.5 px-2.5 py-1 text-[11px]"
+                >
+                  {showBlockCheckboxes ? (
+                    <>
+                      <Check className="h-3 w-3" style={{ color: 'var(--primary)' }} />
+                      Casillas opcionales
+                    </>
+                  ) : (
+                    <>
+                      <Eye className="h-3 w-3" />
+                      Solo guía
+                    </>
+                  )}
+                </button>
+
+                <div className="ui-segmented">
+                  <button
+                    type="button"
+                    onClick={() => setRangeMode('day')}
+                    className={`ui-segmented-btn inline-flex items-center gap-1 ${
+                      rangeMode === 'day' ? 'is-active' : ''
+                    }`}
+                  >
+                    <Calendar className="h-3 w-3" />
+                    Día
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRangeMode('week')}
+                    className={`ui-segmented-btn inline-flex items-center gap-1 ${
+                      rangeMode === 'week' ? 'is-active' : ''
+                    }`}
+                  >
+                    <CalendarDays className="h-3 w-3" />
+                    Semana
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {rangeMode === 'day' && (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {WEEKDAY_SLOTS.map((slot) => {
+                    const active = selectedDay === slot.id;
+                    const hasBlocks = (allItemsByDay.get(slot.id)?.length ?? 0) > 0;
+                    const isToday = slot.id === todayWeekday && period === currentWeek;
+                    return (
+                      <button
+                        key={slot.id}
+                        type="button"
+                        title={slot.label}
+                        onClick={() => setSelectedDay(slot.id)}
+                        className="relative inline-flex items-center gap-1 rounded-[5px] px-2.5 py-1 text-xs font-semibold transition-colors"
+                        style={{
+                          backgroundColor: active
+                            ? 'var(--primary)'
+                            : 'var(--ui-row)',
+                          outline:
+                            !active && isToday
+                              ? '1px solid var(--accent)'
+                              : 'none',
+                          color: active
+                            ? 'var(--primary-fg)'
+                            : 'var(--text-primary)',
+                        }}
+                      >
+                        <span>{slot.chip}</span>
+                        {hasBlocks && (
+                          <span
+                            className="h-1.5 w-1.5 rounded-full"
+                            style={{
+                              backgroundColor: active
+                                ? 'var(--primary-fg)'
+                                : 'var(--primary)',
+                            }}
+                          />
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <span
+                  className="text-xs font-semibold"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {selectedDayLabel}
+                  {selectedDay === todayWeekday && period === currentWeek ? ' (Hoy)' : ''}
+                </span>
+              </div>
+            )}
+
+            {rangeMode === 'day' ? (
+              <div className="space-y-3">
+                {selectedDayItems.length === 0 ? (
+                  <p
+                    className="rounded-[6px] py-3 text-center text-xs"
+                    style={{
+                      backgroundColor: 'var(--ui-row)',
+                      color: 'var(--text-secondary)',
+                    }}
+                  >
+                    Sin bloques fijos para {selectedDayLabel.toLowerCase()}.
+                  </p>
+                ) : (
+                  <div className="space-y-2">{selectedDayItems.map(renderBlockRow)}</div>
+                )}
+
+                {flexibleItems.length > 0 && (
+                  <div
+                    className="space-y-2 border-t pt-3"
+                    style={{ borderColor: 'var(--ui-divider)' }}
+                  >
+                    <div className="ui-overline flex items-center gap-1.5">
+                      <Link2 className="h-3 w-3" />
+                      Flexibles de esta semana
+                    </div>
+                    <div className="space-y-2">{flexibleItems.map(renderBlockRow)}</div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {ALL_DAY_SLOTS.map((slot) => {
+                  const items = allItemsByDay.get(slot.id) ?? [];
+                  if (items.length === 0) return null;
+                  return (
+                    <div key={slot.id} className="space-y-2">
+                      <div
+                        className="flex items-center justify-between border-b pb-1"
+                        style={{ borderColor: 'var(--ui-divider)' }}
+                      >
+                        <span className="ui-overline">{slot.label}</span>
+                        <span
+                          className="text-[11px] font-semibold"
+                          style={{ color: 'var(--text-muted)' }}
+                        >
+                          {items.length}
+                        </span>
+                      </div>
+                      <div className="space-y-2">{items.map(renderBlockRow)}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </section>
+        )}
       </div>
+
+      {/* Quick 1-Tap Diagnosis & Plan B Modal */}
+      <QuickDiagnosisModal
+        goal={diagnosingGoal}
+        period={period}
+        snapshot={snapshot}
+        busy={busy}
+        onClose={() => setDiagnosingGoalId(null)}
+        onRecordCycle={onRecordCycle}
+        onUpdateDetails={onUpdateDetails}
+        onCreateRelation={onCreateRelation}
+      />
     </div>
   );
 }

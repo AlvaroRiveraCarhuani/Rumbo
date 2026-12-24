@@ -14,18 +14,16 @@ import {
 } from '@xyflow/react';
 import {
   Flame,
+  Home,
   Layers,
   LayoutGrid,
-  ListChecks,
-  Moon,
-  Palette,
+  ListTree,
+  Network,
   Plus,
   RefreshCw,
   Settings,
   Sparkles,
-  Sun,
   Trash2,
-  Wand2,
   X,
 } from 'lucide-react';
 import type { FiniteResource, RelationKind } from '@rumbo/core';
@@ -33,8 +31,24 @@ import { CycleFocusView } from './components/CycleFocusView';
 import { DraftGoalNode, type DraftGoalNodeData } from './components/DraftGoalNode';
 import { formatResource } from './components/GoalBadges';
 import { NodeInspectorDrawer } from './components/NodeInspectorDrawer';
+import { QuickCreateGoalModal } from './components/QuickCreateGoalModal';
+import {
+  RelationalMapView,
+  type MapRelationFilter,
+} from './components/RelationalMapView';
+import { SettingsModal, type SettingsTabId } from './components/SettingsModal';
+import { ThemeBackdrop } from './components/ThemeBackdrop';
 import { ThemesGallery } from './components/ThemesGallery';
 import { GoalWorkspaceView } from './components/workspace/GoalWorkspaceView';
+import { ExerciseModuleView } from './modules/exercise/ExerciseModuleView';
+import { FocusModuleView } from './modules/focus/FocusModuleView';
+import { resolveGoalModuleId } from './modules/registry';
+import {
+  ShortcutProvider,
+  useShortcutCommand,
+  useShortcutScope,
+  useShortcutTitle,
+} from './shortcuts/ShortcutContext';
 import { computeTopDownTechTreeLayout } from './components/tech-tree-layout';
 import {
   TechTileNode,
@@ -55,8 +69,14 @@ interface PendingConnection {
   readonly toId: string;
 }
 
-function TechTreeCanvasApp() {
-  const [viewMode, setViewMode] = useState<'graph' | 'focus'>('graph');
+function TechTreeCanvasApp({
+  userPrefs,
+}: {
+  readonly userPrefs: ReturnType<typeof useUserPreferences>;
+}) {
+  const [viewMode, setViewMode] = useState<'graph' | 'focus'>('focus');
+  const [mapDisplayMode, setMapDisplayMode] = useState<'canvas' | 'chains'>('canvas');
+  const [mapRelationFilter, setMapRelationFilter] = useState<MapRelationFilter>('all');
   const [drilledGoalId, setDrilledGoalId] = useState<string | null>(null);
   const [selectedGoalId, setSelectedGoalId] = useState<string | null>(null);
   const [hoveredGoalId, setHoveredGoalId] = useState<string | null>(null);
@@ -64,8 +84,10 @@ function TechTreeCanvasApp() {
   const [showCrossEdges, setShowCrossEdges] = useState(false);
   const [draftPos, setDraftPos] = useState<{ readonly x: number; readonly y: number } | null>(null);
   const [draftPrerequisiteId, setDraftPrerequisiteId] = useState<string | undefined>(undefined);
-  const [showWorldPanel, setShowWorldPanel] = useState(false);
+  const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createModalPrereqId, setCreateModalPrereqId] = useState<string | undefined>(undefined);
   const [showSettingsPanel, setShowSettingsPanel] = useState(false);
+  const [settingsInitialTab, setSettingsInitialTab] = useState<SettingsTabId>('general');
   const [showThemesGallery, setShowThemesGallery] = useState(false);
   const [pendingConn, setPendingConn] = useState<PendingConnection | null>(null);
   const [conflictResource, setConflictResource] = useState<FiniteResource>('time');
@@ -89,7 +111,25 @@ function TechTreeCanvasApp() {
     toggleAnimations,
     toggleColorMode,
   } = useTheme();
-  const { preferences, toggleShowBlockCheckboxes } = useUserPreferences();
+  const {
+    preferences,
+    toggleShowBlockCheckboxes,
+    setFocusBackdrop,
+    setScreenBackground,
+    setExerciseWatchStyle,
+    setExerciseAutoStartClock,
+    setExerciseLastPresetSec,
+    addExercisePreset,
+    replaceExercisePreset,
+    reorderExercisePreset,
+    removeExercisePreset,
+    setFocusClockStyle,
+    setFocusMode,
+    setFocusZenAutoHide,
+    setFocusFlipEdition,
+    setFocusHourglassEdition,
+    setFocusDialEdition,
+  } = userPrefs;
   const {
     snapshot,
     cycles,
@@ -101,6 +141,9 @@ function TechTreeCanvasApp() {
     updateGoalDetails,
     updateGoalStatus,
     addSubGoal,
+    connectSubGoals,
+    disconnectSubGoals,
+    renameSubGoal,
     toggleSubGoal,
     removeSubGoal,
     createRelation,
@@ -109,9 +152,6 @@ function TechTreeCanvasApp() {
     saveGoalPlan,
     seedStarterGraph,
   } = useRumboData();
-
-  const BrandIcon = pack.icons.brand;
-  const AmbientLayer = animationsActive ? pack.animations.AmbientLayer : undefined;
 
   const selectedGoal = useMemo(
     () => snapshot?.goals.find((g) => g.id === selectedGoalId) ?? null,
@@ -122,6 +162,16 @@ function TechTreeCanvasApp() {
     () => snapshot?.goals.find((g) => g.id === drilledGoalId) ?? null,
     [snapshot, drilledGoalId],
   );
+
+  // Pomodoro and Stopwatch can draw their own themed background with its
+  // ambient layer. In that case, skip the global ambient layer so it does not
+  // keep animating hidden behind the module.
+  const activeModuleId = drilledGoal ? resolveGoalModuleId(drilledGoal) : null;
+  const activeScreenHasOwnAmbient =
+    (activeModuleId === 'focus' && preferences.screenBackground.focus.enabled) ||
+    (activeModuleId === 'exercise' && preferences.screenBackground.exercise.enabled);
+  const AmbientLayer =
+    animationsActive && !activeScreenHasOwnAmbient ? pack.animations.AmbientLayer : undefined;
 
   const selectedRelation = useMemo(
     () => snapshot?.relations.find((r) => r.id === selectedRelationId) ?? null,
@@ -143,11 +193,26 @@ function TechTreeCanvasApp() {
     [snapshot],
   );
 
+  const highlightedNodeIds = useMemo(() => {
+    if (!snapshot || mapRelationFilter === 'all') return null;
+    const ids = new Set<string>();
+    for (const rel of snapshot.relations) {
+      if (rel.kind !== mapRelationFilter) continue;
+      ids.add(rel.fromId);
+      ids.add(rel.toId);
+    }
+    return ids;
+  }, [snapshot, mapRelationFilter]);
+
   const nodes = useMemo<Node<TechTileData>[]>(() => {
     if (!snapshot || !layout) return [];
     return snapshot.goals.map((goal) => {
       const pos = layout.goalPositions.get(goal.id) ?? { x: 200, y: 100, tier: 0, branchIndex: 0 };
       const saved = manualPositions[goal.id];
+      const dimmed =
+        highlightedNodeIds !== null &&
+        highlightedNodeIds.size > 0 &&
+        !highlightedNodeIds.has(goal.id);
       return {
         id: goal.id,
         type: 'techTile',
@@ -157,18 +222,22 @@ function TechTreeCanvasApp() {
         data: {
           goal,
           signals: snapshot.derivedSignals[goal.id],
-          dimmed: false,
+          dimmed,
           selectedTile: selectedGoalId === goal.id,
           pack,
         },
       };
     });
-  }, [snapshot, layout, manualPositions, selectedGoalId, pack]);
+  }, [snapshot, layout, manualPositions, highlightedNodeIds, selectedGoalId, pack]);
 
   const edges = useMemo<Edge[]>(() => {
     if (!snapshot || !layout) return [];
     const flowEdges: Edge[] = [];
     for (const rel of snapshot.relations) {
+      if (mapRelationFilter !== 'all' && rel.kind !== mapRelationFilter) {
+        continue;
+      }
+
       const fromPos = layout.goalPositions.get(rel.fromId);
       const toPos = layout.goalPositions.get(rel.toId);
       const fromGoal = goalById.get(rel.fromId);
@@ -178,9 +247,14 @@ function TechTreeCanvasApp() {
         (activeFocusId !== null && (rel.fromId === activeFocusId || rel.toId === activeFocusId));
       const dimmedByFocus = activeFocusId !== null && !connectedToFocus;
 
-      // Anti-Obsidian rule: cross-branch edges (supports / competes_with) only show
-      // when focusing a connected node, selecting the edge, or toggling them on.
-      if (rel.kind !== 'requires' && !showCrossEdges && !connectedToFocus) {
+      // Anti-Obsidian rule: in 'all' mode, cross-branch edges (supports / competes_with)
+      // only show when focusing a connected node, selecting the edge, or toggling them on.
+      if (
+        mapRelationFilter === 'all' &&
+        rel.kind !== 'requires' &&
+        !showCrossEdges &&
+        !connectedToFocus
+      ) {
         continue;
       }
 
@@ -277,6 +351,7 @@ function TechTreeCanvasApp() {
     selectedRelationId,
     activeFocusId,
     showCrossEdges,
+    mapRelationFilter,
     goalById,
     animationsActive,
   ]);
@@ -332,13 +407,22 @@ function TechTreeCanvasApp() {
     }
   };
 
+  const openCreateModal = useCallback((prerequisiteGoalId?: string) => {
+    setCreateModalPrereqId(prerequisiteGoalId);
+    setCreateModalOpen(true);
+    setSelectedRelationId(null);
+    setPendingConn(null);
+    setShowSettingsPanel(false);
+    setSelectedGoalId(null);
+  }, []);
+
   const openInlineDraft = (prerequisiteGoalId?: string) => {
     setViewMode('graph');
+    setMapDisplayMode('canvas');
     setDrilledGoalId(null);
     setDraftPrerequisiteId(prerequisiteGoalId);
     setSelectedRelationId(null);
     setPendingConn(null);
-    setShowWorldPanel(false);
     setShowSettingsPanel(false);
     setSelectedGoalId(null);
 
@@ -374,6 +458,41 @@ function TechTreeCanvasApp() {
   const draftPrerequisiteGoal = draftPrerequisiteId
     ? goalById.get(draftPrerequisiteId)
     : undefined;
+
+  useShortcutScope('graph', !drilledGoal);
+
+  useShortcutCommand('global.openSettings', () => {
+    setSettingsInitialTab('general');
+    setShowThemesGallery(false);
+    setShowSettingsPanel((prev) => !prev);
+  });
+
+  useShortcutCommand('global.openWorlds', () => {
+    setShowSettingsPanel(false);
+    setShowThemesGallery((prev) => !prev);
+  });
+
+  useShortcutCommand(
+    'global.backToMap',
+    () => {
+      setDrilledGoalId(null);
+    },
+    Boolean(drilledGoal),
+  );
+
+  useShortcutCommand('graph.toggleView', () => {
+    setViewMode((prev) => (prev === 'graph' ? 'focus' : 'graph'));
+    setSelectedRelationId(null);
+    setPendingConn(null);
+  });
+
+  useShortcutCommand('graph.newGoal', () => {
+    openCreateModal();
+  });
+
+  const settingsTitle = useShortcutTitle('Configuración', 'global.openSettings');
+  const toggleViewTitle = useShortcutTitle('Cambiar vista', 'graph.toggleView');
+  const newGoalTitle = useShortcutTitle('Nueva meta', 'graph.newGoal');
 
   const canvasNodes = useMemo<Node[]>(() => {
     if (!draftPos) return nodes;
@@ -436,144 +555,198 @@ function TechTreeCanvasApp() {
     if (!snapshot) return 0;
     return snapshot.goals.filter((g) => {
       const sig = snapshot.derivedSignals[g.id];
-      return g.status === 'at_risk' || (sig?.inheritedRiskFrom.length ?? 0) > 0;
+      return (
+        g.status === 'at_risk' ||
+        (sig?.inheritedRiskFrom.length ?? 0) > 0 ||
+        (sig?.activeConflicts.length ?? 0) > 0
+      );
     }).length;
   }, [snapshot]);
+
+  const moduleBackLabel = viewMode === 'focus' ? 'Inicio' : 'Mapa';
 
   return (
     <div className="relative h-screen w-screen overflow-hidden" style={{ backgroundColor: 'var(--bg-canvas)' }}>
       {/* Theme Pack Background Layer */}
-      {pack.background.kind === 'image' && pack.background.imageUrl && (
-        <div
-          className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center"
-          style={{ backgroundImage: `url(${pack.background.imageUrl})` }}
-          aria-hidden="true"
-        />
-      )}
-      {pack.background.kind === 'gradient' && pack.background.gradientCss && (
-        <div
-          className="pointer-events-none fixed inset-0 z-0"
-          style={{ background: pack.background.gradientCss }}
-          aria-hidden="true"
-        />
-      )}
-      {pack.background.overlayCss && (
-        <div
-          className="pointer-events-none fixed inset-0 z-0"
-          style={{ background: pack.background.overlayCss }}
-          aria-hidden="true"
-        />
-      )}
+      <ThemeBackdrop pack={pack} className="z-0" />
 
       {/* Separable Theme Pack Ambient Animation Layer */}
       {AmbientLayer && <AmbientLayer />}
 
-      {/* Main View: Focused Level-2 Goal Workspace OR Global Graph OR Cycle Focus */}
+      {/* Main View: Focused Level-2 Goal Module OR Global Graph OR Cycle Focus */}
       {drilledGoal && snapshot ? (
-        <GoalWorkspaceView
-          goal={drilledGoal}
-          snapshot={snapshot}
-          cycles={cycles}
-          pack={pack}
-          showBlockCheckboxes={preferences.showBlockCheckboxes}
-          busy={busy}
-          onBack={() => setDrilledGoalId(null)}
-          onNavigateGoal={(goalId) => setDrilledGoalId(goalId)}
-          onCreateGoal={createGoal}
-          onCreateRelation={createRelation}
-          onDeleteRelation={deleteRelation}
-          onUpdateDetails={updateGoalDetails}
-          onUpdateStatus={updateGoalStatus}
-          onAddSubGoal={addSubGoal}
-          onToggleSubGoal={toggleSubGoal}
-          onRemoveSubGoal={removeSubGoal}
-          onRecordCycle={recordCycle}
-          onSaveGoalPlan={saveGoalPlan}
-        />
+        resolveGoalModuleId(drilledGoal) === 'exercise' ? (
+          <ExerciseModuleView
+            goal={drilledGoal}
+            snapshot={snapshot}
+            cycles={cycles}
+            pack={pack}
+            animationsActive={animationsActive}
+            preferences={preferences}
+            busy={busy}
+            backLabel={moduleBackLabel}
+            onBack={() => setDrilledGoalId(null)}
+            onOpenSettings={(tab = 'exercise') => {
+              setSettingsInitialTab(tab);
+              setShowSettingsPanel(true);
+            }}
+            onNavigateGoal={(goalId) => setDrilledGoalId(goalId)}
+            onCreateGoal={createGoal}
+            onCreateRelation={createRelation}
+            onDeleteRelation={deleteRelation}
+            onRecordCycle={recordCycle}
+            onSaveGoalPlan={saveGoalPlan}
+            onSelectLastPreset={setExerciseLastPresetSec}
+            onAddExercisePreset={addExercisePreset}
+            onReplaceExercisePreset={replaceExercisePreset}
+            onRemoveExercisePreset={removeExercisePreset}
+            onReorderExercisePreset={reorderExercisePreset}
+          />
+        ) : resolveGoalModuleId(drilledGoal) === 'focus' ? (
+          <FocusModuleView
+            goal={drilledGoal}
+            snapshot={snapshot}
+            pack={pack}
+            animationsActive={animationsActive}
+            preferences={preferences}
+            busy={busy}
+            backLabel={moduleBackLabel}
+            onBack={() => setDrilledGoalId(null)}
+            onNavigateGoal={(goalId) => setDrilledGoalId(goalId)}
+            onCreateGoal={createGoal}
+            onCreateRelation={createRelation}
+            onDeleteRelation={deleteRelation}
+            onAddSubGoal={addSubGoal}
+            onToggleSubGoal={toggleSubGoal}
+            onSetFocusClockStyle={setFocusClockStyle}
+            onSetFocusMode={setFocusMode}
+            onSetFocusZenAutoHide={setFocusZenAutoHide}
+            onSetFocusFlipEdition={setFocusFlipEdition}
+            onSetFocusHourglassEdition={setFocusHourglassEdition}
+            onSetFocusDialEdition={setFocusDialEdition}
+          />
+        ) : (
+          <GoalWorkspaceView
+            goal={drilledGoal}
+            snapshot={snapshot}
+            cycles={cycles}
+            pack={pack}
+            showBlockCheckboxes={preferences.showBlockCheckboxes}
+            focusBackdrop={preferences.focusBackdrop}
+            busy={busy}
+            backLabel={moduleBackLabel}
+            onBack={() => setDrilledGoalId(null)}
+            onChangeFocusBackdrop={setFocusBackdrop}
+            onNavigateGoal={(goalId) => setDrilledGoalId(goalId)}
+            onCreateGoal={createGoal}
+            onCreateRelation={createRelation}
+            onDeleteRelation={deleteRelation}
+            onUpdateDetails={updateGoalDetails}
+            onUpdateStatus={updateGoalStatus}
+            onAddSubGoal={addSubGoal}
+            onConnectSubGoals={connectSubGoals}
+            onDisconnectSubGoals={disconnectSubGoals}
+            onRenameSubGoal={renameSubGoal}
+            onToggleSubGoal={toggleSubGoal}
+            onRemoveSubGoal={removeSubGoal}
+            onRecordCycle={recordCycle}
+            onSaveGoalPlan={saveGoalPlan}
+          />
+        )
       ) : viewMode === 'graph' ? (
-        <div className="relative z-10 h-full w-full">
-          <ReactFlow
-            nodes={flowNodes}
-            edges={edges}
-            nodeTypes={NODE_TYPES}
-            onNodesChange={onNodesChange}
-            onNodeDragStop={(_, node) => {
-              if (node.id !== '__draft-goal__') {
-                setManualPosition(node.id, node.position);
-              }
-            }}
-            zoomOnDoubleClick={false}
-            onConnect={handleConnect}
-            onNodeClick={(_, node) => {
-              if (node.id === '__draft-goal__') return;
-              setDraftPos(null);
-              setSelectedGoalId(node.id);
-              setSelectedRelationId(null);
-              setShowWorldPanel(false);
-              setShowSettingsPanel(false);
-            }}
-            onNodeDoubleClick={(_, node) => {
-              if (node.id === '__draft-goal__') return;
-              setDraftPos(null);
-              setDrilledGoalId(node.id);
+        mapDisplayMode === 'chains' && snapshot ? (
+          <RelationalMapView
+            snapshot={snapshot}
+            pack={pack}
+            filter={mapRelationFilter}
+            onOpenWorkspace={(goalId) => {
+              setDrilledGoalId(goalId);
               setSelectedGoalId(null);
-              setSelectedRelationId(null);
-              setPendingConn(null);
-              setShowWorldPanel(false);
-              setShowSettingsPanel(false);
             }}
-            onEdgeClick={(_, edge) => {
-              setDraftPos(null);
-              setSelectedRelationId(edge.id);
-              setSelectedGoalId(null);
-              setPendingConn(null);
-              setShowWorldPanel(false);
-              setShowSettingsPanel(false);
-            }}
-            onNodeMouseEnter={(_, node) => {
-              if (node.id !== '__draft-goal__') setHoveredGoalId(node.id);
-            }}
-            onNodeMouseLeave={() => setHoveredGoalId(null)}
-            onPaneClick={(event) => {
-              if (event.detail === 2) {
-                const pos = screenToFlowPosition({ x: event.clientX, y: event.clientY });
-                setDraftPos({ x: pos.x - 124, y: pos.y - 54 });
-                setDraftPrerequisiteId(undefined);
+            onSelectGoal={(goalId) => setSelectedGoalId(goalId)}
+            onCreateGoal={(prereqId) => openCreateModal(prereqId)}
+          />
+        ) : (
+          <div className="relative z-10 h-full w-full">
+            <ReactFlow
+              nodes={flowNodes}
+              edges={edges}
+              nodeTypes={NODE_TYPES}
+              onNodesChange={onNodesChange}
+              onNodeDragStop={(_, node) => {
+                if (node.id !== '__draft-goal__') {
+                  setManualPosition(node.id, node.position);
+                }
+              }}
+              zoomOnDoubleClick={false}
+              onConnect={handleConnect}
+              onNodeClick={(_, node) => {
+                if (node.id === '__draft-goal__') return;
+                setDraftPos(null);
+                setSelectedGoalId(node.id);
+                setSelectedRelationId(null);
+                setShowSettingsPanel(false);
+              }}
+              onNodeDoubleClick={(_, node) => {
+                if (node.id === '__draft-goal__') return;
+                setDraftPos(null);
+                setDrilledGoalId(node.id);
                 setSelectedGoalId(null);
                 setSelectedRelationId(null);
                 setPendingConn(null);
-                setShowWorldPanel(false);
                 setShowSettingsPanel(false);
-                return;
-              }
-              setDraftPos(null);
-              setDraftPrerequisiteId(undefined);
-              setSelectedGoalId(null);
-              setSelectedRelationId(null);
-              setShowWorldPanel(false);
-              setShowSettingsPanel(false);
-            }}
-            fitView
-            fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
-            minZoom={0.4}
-            maxZoom={1.7}
-            proOptions={{ hideAttribution: true }}
-          >
-            {pack.background.showGridDots && (
-              <Background
-                variant={BackgroundVariant.Dots}
-                gap={24}
-                size={1.2}
-                color="var(--border-strong)"
-              />
-            )}
-            <Controls position="bottom-left" showInteractive={false} />
-          </ReactFlow>
-        </div>
+              }}
+              onEdgeClick={(_, edge) => {
+                setDraftPos(null);
+                setSelectedRelationId(edge.id);
+                setSelectedGoalId(null);
+                setPendingConn(null);
+                setShowSettingsPanel(false);
+              }}
+              onNodeMouseEnter={(_, node) => {
+                if (node.id !== '__draft-goal__') setHoveredGoalId(node.id);
+              }}
+              onNodeMouseLeave={() => setHoveredGoalId(null)}
+              onPaneClick={(event) => {
+                if (event.detail === 2) {
+                  const pos = screenToFlowPosition({ x: event.clientX, y: event.clientY });
+                  setDraftPos({ x: pos.x - 124, y: pos.y - 54 });
+                  setDraftPrerequisiteId(undefined);
+                  setSelectedGoalId(null);
+                  setSelectedRelationId(null);
+                  setPendingConn(null);
+                  setShowSettingsPanel(false);
+                  return;
+                }
+                setDraftPos(null);
+                setDraftPrerequisiteId(undefined);
+                setSelectedGoalId(null);
+                setSelectedRelationId(null);
+                setShowSettingsPanel(false);
+              }}
+              fitView
+              fitViewOptions={{ padding: 0.2, maxZoom: 1 }}
+              minZoom={0.4}
+              maxZoom={1.7}
+              proOptions={{ hideAttribution: true }}
+            >
+              {pack.background.showGridDots && (
+                <Background
+                  variant={BackgroundVariant.Dots}
+                  gap={24}
+                  size={1.2}
+                  color="var(--border-strong)"
+                />
+              )}
+              <Controls position="bottom-left" showInteractive={false} />
+            </ReactFlow>
+          </div>
+        )
       ) : (
         snapshot && (
           <CycleFocusView
             snapshot={snapshot}
+            cycles={cycles}
             pack={pack}
             showBlockCheckboxes={preferences.showBlockCheckboxes}
             busy={busy}
@@ -584,281 +757,112 @@ function TechTreeCanvasApp() {
               setSelectedGoalId(null);
             }}
             onUpdateStatus={updateGoalStatus}
+            onUpdateDetails={updateGoalDetails}
             onToggleSubGoal={toggleSubGoal}
-            onCreateGoal={() => openInlineDraft()}
+            onRecordCycle={recordCycle}
+            onCreateRelation={createRelation}
+            onCreateGoal={() => openCreateModal()}
+            onSwitchToMap={() => setViewMode('graph')}
+            onSeedStarterGraph={seedStarterGraph}
           />
         )
       )}
 
-      {/* Top-Left Brand + Live Pulse */}
-      <div className="hud-pill fixed top-4 left-4 z-30 flex items-center gap-3 rounded-2xl px-3.5 py-2">
-        <div
-          className="grid h-9 w-9 place-items-center rounded-xl"
-          style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
-        >
-          <BrandIcon className="h-5 w-5" />
-        </div>
-        <div className="pr-1">
-          <div
-            className="text-sm font-extrabold leading-none tracking-tight"
-            style={{ fontFamily: 'var(--font-display)' }}
-          >
-            Rumbo
-          </div>
-          {snapshot && (
-            <div
-              className="mt-1 flex items-center gap-1.5 text-[11px] font-semibold"
-              style={{ color: 'var(--text-secondary)' }}
-            >
-              <span>{snapshot.focusGoals.length} activas</span>
-              {alertCount > 0 && (
-                <span style={{ color: 'var(--status-risk)' }}>
-                  · {alertCount} alerta{alertCount > 1 ? 's' : ''}
-                </span>
-              )}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Top-Center View Switcher: Global Graph vs Cycle Focus */}
+      {/* Top-Center View Switcher: Inicio (Primary) vs Mapa (Strategic) */}
       {!drilledGoal && (
-        <div className="hud-pill fixed top-4 left-1/2 z-30 flex -translate-x-1/2 items-center gap-1 rounded-2xl p-1">
+        <div className="hud-pill fixed top-3 left-1/2 z-30 flex -translate-x-1/2 items-center gap-0.5 p-1">
           <button
             type="button"
-            onClick={() => {
-              setViewMode('graph');
-              setSelectedRelationId(null);
-            }}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors"
-            style={{
-              backgroundColor: viewMode === 'graph' ? 'var(--primary)' : 'transparent',
-              color: viewMode === 'graph' ? 'var(--primary-fg)' : 'var(--text-secondary)',
-            }}
-          >
-            <Layers className="h-3.5 w-3.5" />
-            Red global
-          </button>
-          <button
-            type="button"
+            title={toggleViewTitle}
             onClick={() => {
               setViewMode('focus');
               setSelectedRelationId(null);
               setPendingConn(null);
             }}
-            className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-bold transition-colors"
-            style={{
-              backgroundColor: viewMode === 'focus' ? 'var(--primary)' : 'transparent',
-              color: viewMode === 'focus' ? 'var(--primary-fg)' : 'var(--text-secondary)',
-            }}
+            className={`ui-segmented-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs ${
+              viewMode === 'focus' ? 'is-active' : ''
+            }`}
           >
-            <ListChecks className="h-3.5 w-3.5" />
-            Hoy / Semana
+            <Home className="h-3.5 w-3.5" />
+            Inicio
           </button>
-        </div>
-      )}
-
-      {/* Top-Right Theme Pack + Separable Animation Toggle */}
-      <div className="hud-pill fixed top-4 right-4 z-30 flex items-center gap-1.5 rounded-2xl p-1.5">
-        <button
-          type="button"
-          onClick={toggleAnimations}
-          title={animationsEnabled ? 'Animaciones activas' : 'Modo estático (sin animaciones)'}
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
-          style={{
-            backgroundColor: animationsEnabled ? 'var(--primary-soft)' : 'var(--bg-subtle)',
-            color: animationsEnabled ? 'var(--primary)' : 'var(--text-muted)',
-          }}
-        >
-          <Wand2 className="h-3.5 w-3.5" />
-          <span className="hidden md:inline">
-            {animationsEnabled ? 'Animado' : 'Estático'}
-          </span>
-        </button>
-
-        {nightAvailable && (
           <button
             type="button"
-            onClick={toggleColorMode}
-            title={colorMode === 'dark' ? 'Cambiar a modo claro (día)' : 'Cambiar a modo oscuro (noche)'}
-            aria-label={colorMode === 'dark' ? 'Cambiar a modo claro (día)' : 'Cambiar a modo oscuro (noche)'}
-            className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
-            style={{
-              backgroundColor: colorMode === 'dark' ? 'var(--primary-soft)' : 'var(--bg-subtle)',
-              color: colorMode === 'dark' ? 'var(--primary)' : 'var(--text-secondary)',
+            title={toggleViewTitle}
+            onClick={() => {
+              setViewMode('graph');
+              setSelectedRelationId(null);
             }}
+            className={`ui-segmented-btn inline-flex items-center gap-1.5 px-3 py-1.5 text-xs ${
+              viewMode === 'graph' ? 'is-active' : ''
+            }`}
           >
-            {colorMode === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
-            <span className="hidden sm:inline">{colorMode === 'dark' ? 'Noche' : 'Día'}</span>
+            <Layers className="h-3.5 w-3.5" />
+            Mapa
+            {alertCount > 0 && (
+              <span
+                className="ml-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold"
+                style={{
+                  backgroundColor: 'var(--status-risk-bg)',
+                  color: 'var(--status-risk)',
+                }}
+                title={`${alertCount} meta(s) con riesgo o conflicto activo`}
+              >
+                {alertCount}
+              </span>
+            )}
           </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => {
-            setShowThemesGallery(true);
-            setShowWorldPanel(false);
-            setShowSettingsPanel(false);
-          }}
-          title="Ver todos los mundos de Rumbo"
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
-          style={{ backgroundColor: 'var(--bg-subtle)', color: 'var(--text-secondary)' }}
-        >
-          <LayoutGrid className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">Mundos</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setShowWorldPanel((prev) => !prev);
-            setShowSettingsPanel(false);
-          }}
-          className="inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-bold transition-colors"
-          style={{
-            backgroundColor: showWorldPanel ? 'var(--accent-soft)' : 'var(--bg-subtle)',
-            color: showWorldPanel ? 'var(--accent)' : 'var(--text-primary)',
-          }}
-        >
-          <Palette className="h-3.5 w-3.5" />
-          <span>{pack.name}</span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setShowSettingsPanel((prev) => !prev);
-            setShowWorldPanel(false);
-          }}
-          title="Configuración"
-          aria-label="Configuración"
-          className="inline-flex items-center justify-center rounded-xl p-1.5 text-xs font-bold transition-colors"
-          style={{
-            backgroundColor: showSettingsPanel ? 'var(--accent-soft)' : 'var(--bg-subtle)',
-            color: showSettingsPanel ? 'var(--accent)' : 'var(--text-secondary)',
-          }}
-        >
-          <Settings className="h-3.5 w-3.5" />
-        </button>
-      </div>
-
-      {/* Settings Popover */}
-      {showSettingsPanel && (
-        <div className="rumbo-panel fixed top-16 right-4 z-40 w-80 space-y-3 p-4">
-          <div className="flex items-center justify-between">
-            <p
-              className="text-[11px] font-bold uppercase tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Configuración
-            </p>
-            <button
-              type="button"
-              onClick={() => setShowSettingsPanel(false)}
-              aria-label="Cerrar configuración"
-              className="rounded-lg p-1"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              <X className="h-3.5 w-3.5" />
-            </button>
-          </div>
-
-          <div
-            className="flex items-start justify-between gap-3 rounded-xl border p-3"
-            style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
-          >
-            <div>
-              <div className="text-xs font-bold">Casillas opcionales en bloques</div>
-              <div className="mt-0.5 text-[11px] leading-snug" style={{ color: 'var(--text-secondary)' }}>
-                {preferences.showBlockCheckboxes
-                  ? 'Muestra casillas para tildar bloques en Hoy / Semana y en el Plan semanal (sin penalizaciones).'
-                  : 'Modo solo guía visual: oculta las casillas para consultar tu semana sin tildar.'}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={toggleShowBlockCheckboxes}
-              className="shrink-0 rounded-lg px-2.5 py-1 text-xs font-bold"
-              style={{
-                backgroundColor: preferences.showBlockCheckboxes ? 'var(--primary)' : 'var(--bg-subtle)',
-                color: preferences.showBlockCheckboxes ? 'var(--primary-fg)' : 'var(--text-secondary)',
-              }}
-            >
-              {preferences.showBlockCheckboxes ? 'ON' : 'OFF'}
-            </button>
-          </div>
         </div>
       )}
 
-      {/* Theme Packs Selector Popover */}
-      {showWorldPanel && (
-        <div className="rumbo-panel fixed top-16 right-4 z-40 w-80 space-y-4 p-4">
-          <div>
-            <p
-              className="mb-2 text-[11px] font-bold uppercase tracking-wider"
-              style={{ color: 'var(--text-muted)' }}
-            >
-              Mundos (Temas completos)
-            </p>
-            <div className="space-y-2">
-              {packs.map((item) => {
-                const active = item.id === pack.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => selectPack(item.id)}
-                    className="flex w-full items-center justify-between gap-3 rounded-xl border p-3 text-left transition-colors"
-                    style={{
-                      backgroundColor: active ? 'var(--primary-soft)' : 'var(--bg-canvas)',
-                      borderColor: active ? 'var(--primary)' : 'var(--border-default)',
-                    }}
-                  >
-                    <div>
-                      <div className="text-xs font-extrabold">{item.name}</div>
-                      <div className="mt-0.5 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                        {item.subtitle}
-                      </div>
-                    </div>
-                    <div className="flex shrink-0 gap-1">
-                      {item.previewSwatches.map((swatch) => (
-                        <span
-                          key={swatch}
-                          className="h-4 w-4 rounded-full border"
-                          style={{ backgroundColor: swatch, borderColor: 'rgba(0,0,0,0.18)' }}
-                        />
-                      ))}
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      {/* Top-Right Settings (aligned inside module topbars) */}
+      <button
+        type="button"
+        onClick={() => {
+          setSettingsInitialTab('general');
+          setShowSettingsPanel((prev) => !prev);
+        }}
+        title={settingsTitle}
+        aria-label="Configuración"
+        className={`fixed top-2.5 right-4 z-[45] inline-flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors ${
+          showSettingsPanel ? 'ui-btn-primary' : 'hud-pill ui-btn-ghost'
+        }`}
+      >
+        <Settings className="h-4 w-4" />
+      </button>
 
-          <div
-            className="flex items-center justify-between rounded-xl border p-3"
-            style={{ backgroundColor: 'var(--bg-canvas)', borderColor: 'var(--border-default)' }}
-          >
-            <div>
-              <div className="text-xs font-bold">Animaciones del tema</div>
-              <div className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-                {pack.animations.label}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={toggleAnimations}
-              className="rounded-lg px-2.5 py-1 text-xs font-bold"
-              style={{
-                backgroundColor: animationsEnabled ? 'var(--primary)' : 'var(--bg-subtle)',
-                color: animationsEnabled ? 'var(--primary-fg)' : 'var(--text-secondary)',
-              }}
-            >
-              {animationsEnabled ? 'ON' : 'OFF'}
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Obsidian-Style Global Settings Modal */}
+      <SettingsModal
+        open={showSettingsPanel}
+        initialTab={settingsInitialTab}
+        preferences={preferences}
+        pack={pack}
+        packs={packs}
+        animationsEnabled={animationsEnabled}
+        colorMode={colorMode}
+        nightAvailable={nightAvailable}
+        onClose={() => setShowSettingsPanel(false)}
+        onOpenThemesGallery={() => {
+          setShowSettingsPanel(false);
+          setShowThemesGallery(true);
+        }}
+        onToggleBlockCheckboxes={toggleShowBlockCheckboxes}
+        onChangeFocusBackdrop={setFocusBackdrop}
+        onChangeScreenBackground={setScreenBackground}
+        onSelectPack={selectPack}
+        onToggleAnimations={toggleAnimations}
+        onToggleColorMode={toggleColorMode}
+        onSelectWatchStyle={setExerciseWatchStyle}
+        onToggleAutoStartClock={setExerciseAutoStartClock}
+        onAddExercisePreset={addExercisePreset}
+        onRemoveExercisePreset={removeExercisePreset}
+        onSetFocusClockStyle={setFocusClockStyle}
+        onSetFocusMode={setFocusMode}
+        onSetFocusZenAutoHide={setFocusZenAutoHide}
+        onSetFocusFlipEdition={setFocusFlipEdition}
+        onSetFocusHourglassEdition={setFocusHourglassEdition}
+        onSetFocusDialEdition={setFocusDialEdition}
+      />
 
       {/* Separate Worlds Section: themed backgrounds, icons and animations */}
       {showThemesGallery && (
@@ -873,15 +877,18 @@ function TechTreeCanvasApp() {
       {/* Error Toast */}
       {error && (
         <div
-          className="hud-pill fixed top-20 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-4 py-2.5 text-xs font-bold"
-          style={{ borderColor: 'var(--status-conflict)', color: 'var(--status-conflict)' }}
+          className="fixed top-16 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-[6px] px-4 py-2.5 text-xs font-semibold"
+          style={{
+            backgroundColor: 'var(--status-conflict-bg)',
+            color: 'var(--status-conflict)',
+          }}
         >
           <span>{error}</span>
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex items-center gap-1 rounded-lg border px-2 py-1"
-            style={{ borderColor: 'var(--status-conflict)' }}
+            className="ui-btn-ghost inline-flex items-center gap-1 px-2 py-1 text-xs"
+            style={{ color: 'var(--status-conflict)' }}
           >
             <RefreshCw className="h-3 w-3" />
             Reintentar
@@ -889,76 +896,97 @@ function TechTreeCanvasApp() {
         </div>
       )}
 
-      {/* Bottom Floating Dock (Global Graph only) */}
+      {/* Bottom Floating Strategic Dock (Mapa only) */}
       {!drilledGoal && viewMode === 'graph' && !pendingConn && !selectedRelation && (
-        <div className="hud-pill fixed bottom-5 left-1/2 z-30 flex -translate-x-1/2 items-center gap-3 rounded-2xl px-3 py-2">
+        <div className="hud-pill fixed bottom-5 left-1/2 z-30 flex max-w-[95vw] -translate-x-1/2 flex-wrap items-center justify-center gap-2 p-1.5">
           <button
             type="button"
-            onClick={() => openInlineDraft()}
-            className="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-extrabold"
-            style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
+            title={newGoalTitle}
+            onClick={() => openCreateModal()}
+            className="ui-btn-primary inline-flex items-center gap-1.5 px-3 py-1.5 text-xs"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             Nueva meta
           </button>
-          {hasCustomPositions && (
+
+          {/* Canvas vs Structured Chains toggle */}
+          <div className="ui-segmented">
+            <button
+              type="button"
+              onClick={() => setMapDisplayMode('canvas')}
+              className={`ui-segmented-btn inline-flex items-center gap-1 ${
+                mapDisplayMode === 'canvas' ? 'is-active' : ''
+              }`}
+            >
+              <Network className="h-3.5 w-3.5" />
+              Canvas
+            </button>
+            <button
+              type="button"
+              onClick={() => setMapDisplayMode('chains')}
+              className={`ui-segmented-btn inline-flex items-center gap-1 ${
+                mapDisplayMode === 'chains' ? 'is-active' : ''
+              }`}
+            >
+              <ListTree className="h-3.5 w-3.5" />
+              Cadenas
+            </button>
+          </div>
+
+          {/* Strategic reading filter */}
+          <div className="ui-segmented hidden sm:inline-flex">
+            {(
+              [
+                { id: 'all', label: 'Todo' },
+                { id: 'requires', label: 'Dependencias' },
+                { id: 'competes_with', label: 'Conflictos' },
+                { id: 'supports', label: 'Sinergias' },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                onClick={() => setMapRelationFilter(opt.id)}
+                className={`ui-segmented-btn ${
+                  mapRelationFilter === opt.id ? 'is-active' : ''
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+
+          {mapDisplayMode === 'canvas' && mapRelationFilter === 'all' && (
+            <button
+              type="button"
+              onClick={() => setShowCrossEdges((prev) => !prev)}
+              title="Mostrar u ocultar todas las conexiones de aporte y conflicto en el canvas"
+              className={`hidden items-center gap-1.5 rounded-[5px] px-2.5 py-1.5 text-[11px] font-medium transition-colors md:inline-flex ${
+                showCrossEdges ? 'ui-btn-secondary' : 'ui-btn-ghost'
+              }`}
+            >
+              Ver cruces
+            </button>
+          )}
+
+          {mapDisplayMode === 'canvas' && hasCustomPositions && (
             <button
               type="button"
               onClick={handleResetLayout}
               title="Reordenar tarjetas automáticamente"
-              className="inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-bold transition-colors hover:opacity-85"
-              style={{
-                backgroundColor: 'var(--bg-canvas)',
-                borderColor: 'var(--border-default)',
-                color: 'var(--text-secondary)',
-              }}
+              className="ui-btn-secondary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs"
             >
               <LayoutGrid className="h-3.5 w-3.5" />
               Ordenar
             </button>
           )}
-          <div
-            className="hidden items-center gap-2.5 pr-1 text-[11px] font-semibold md:flex"
-            style={{ color: 'var(--text-secondary)' }}
-          >
-            <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-0.5 w-4" style={{ backgroundColor: 'var(--edge-requires)' }} />
-              requiere
-            </span>
-            <button
-              type="button"
-              onClick={() => setShowCrossEdges((prev) => !prev)}
-              title="Mostrar u ocultar todas las conexiones de aporte y conflicto"
-              className="inline-flex items-center gap-2 rounded-lg border px-2 py-1 transition-colors"
-              style={{
-                backgroundColor: showCrossEdges ? 'var(--accent-soft)' : 'transparent',
-                borderColor: showCrossEdges ? 'var(--accent)' : 'var(--border-default)',
-                color: showCrossEdges ? 'var(--accent)' : 'var(--text-secondary)',
-              }}
-            >
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className="inline-block h-0.5 w-3 border-t-2 border-dashed"
-                  style={{ borderColor: 'var(--edge-supports)' }}
-                />
-                aporta
-              </span>
-              <span className="inline-flex items-center gap-1">
-                <span
-                  className="inline-block h-0.5 w-3 border-t-2 border-dotted"
-                  style={{ borderColor: 'var(--edge-competes)' }}
-                />
-                compite
-              </span>
-            </button>
-          </div>
         </div>
       )}
 
       {/* Direct Edge Editor / Deleter on Canvas Click */}
       {!drilledGoal && viewMode === 'graph' && selectedRelation && !pendingConn && (
-        <div className="rumbo-panel fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 px-4 py-3 text-xs">
-          <span className="font-bold">
+        <div className="rumbo-panel fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 px-3.5 py-2.5 text-xs">
+          <span className="font-semibold">
             {goalById.get(selectedRelation.fromId)?.title} →{' '}
             {goalById.get(selectedRelation.toId)?.title}
           </span>
@@ -966,8 +994,7 @@ function TechTreeCanvasApp() {
             type="button"
             disabled={busy || selectedRelation.kind === 'requires'}
             onClick={() => void replaceSelectedRelation('requires')}
-            className="rounded-xl px-2.5 py-1.5 font-bold disabled:opacity-50"
-            style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
+            className="ui-btn-primary px-2.5 py-1.5 text-xs"
           >
             Requiere
           </button>
@@ -975,8 +1002,7 @@ function TechTreeCanvasApp() {
             type="button"
             disabled={busy || selectedRelation.kind === 'supports'}
             onClick={() => void replaceSelectedRelation('supports')}
-            className="rounded-xl px-2.5 py-1.5 font-bold disabled:opacity-50"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            className="ui-btn-secondary px-2.5 py-1.5 text-xs"
           >
             Aporta a
           </button>
@@ -984,12 +1010,7 @@ function TechTreeCanvasApp() {
             <select
               value={conflictResource}
               onChange={(e) => setConflictResource(e.target.value as FiniteResource)}
-              className="rounded-lg border px-2 py-1 text-xs font-bold"
-              style={{
-                backgroundColor: 'var(--bg-canvas)',
-                borderColor: 'var(--border-default)',
-                color: 'var(--text-primary)',
-              }}
+              className="ui-input px-2 py-1.5 text-xs font-medium"
             >
               <option value="time">Tiempo</option>
               <option value="energy">Energía</option>
@@ -999,7 +1020,7 @@ function TechTreeCanvasApp() {
               type="button"
               disabled={busy}
               onClick={() => void replaceSelectedRelation('competes_with')}
-              className="inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-bold disabled:opacity-50"
+              className="inline-flex items-center gap-1 rounded-[5px] px-2.5 py-1.5 text-xs font-semibold disabled:opacity-50"
               style={{ backgroundColor: 'var(--status-conflict-bg)', color: 'var(--status-conflict)' }}
             >
               <Flame className="h-3.5 w-3.5" />
@@ -1010,8 +1031,8 @@ function TechTreeCanvasApp() {
             type="button"
             disabled={busy}
             onClick={() => void removeSelectedRelation()}
-            className="inline-flex items-center gap-1 rounded-xl border px-2.5 py-1.5 font-bold disabled:opacity-50"
-            style={{ borderColor: 'var(--status-conflict)', color: 'var(--status-conflict)' }}
+            className="ui-btn-ghost inline-flex items-center gap-1 px-2.5 py-1.5 text-xs disabled:opacity-50"
+            style={{ color: 'var(--status-conflict)' }}
           >
             <Trash2 className="h-3.5 w-3.5" />
             Eliminar
@@ -1020,8 +1041,7 @@ function TechTreeCanvasApp() {
             type="button"
             onClick={() => setSelectedRelationId(null)}
             aria-label="Cerrar editor de conexión"
-            className="rounded-lg p-1"
-            style={{ color: 'var(--text-muted)' }}
+            className="ui-btn-ghost p-1"
           >
             <X className="h-4 w-4" />
           </button>
@@ -1030,16 +1050,15 @@ function TechTreeCanvasApp() {
 
       {/* Drag-to-Connect Inline Picker */}
       {pendingConn && (
-        <div className="rumbo-panel fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 px-4 py-3 text-xs">
-          <span className="font-bold">
+        <div className="rumbo-panel fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 flex-wrap items-center gap-2 px-3.5 py-2.5 text-xs">
+          <span className="font-semibold">
             {goalById.get(pendingConn.fromId)?.title} → {goalById.get(pendingConn.toId)?.title}:
           </span>
           <button
             type="button"
             disabled={busy}
             onClick={() => void confirmConnection('requires')}
-            className="rounded-xl px-3 py-1.5 font-bold"
-            style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
+            className="ui-btn-primary px-3 py-1.5 text-xs"
           >
             Requiere
           </button>
@@ -1047,8 +1066,7 @@ function TechTreeCanvasApp() {
             type="button"
             disabled={busy}
             onClick={() => void confirmConnection('supports')}
-            className="rounded-xl px-3 py-1.5 font-bold"
-            style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-fg)' }}
+            className="ui-btn-secondary px-3 py-1.5 text-xs"
           >
             Aporta a
           </button>
@@ -1056,12 +1074,7 @@ function TechTreeCanvasApp() {
             <select
               value={conflictResource}
               onChange={(e) => setConflictResource(e.target.value as FiniteResource)}
-              className="rounded-lg border px-2 py-1 text-xs font-bold"
-              style={{
-                backgroundColor: 'var(--bg-canvas)',
-                borderColor: 'var(--border-default)',
-                color: 'var(--text-primary)',
-              }}
+              className="ui-input px-2 py-1.5 text-xs font-medium"
             >
               <option value="time">Tiempo</option>
               <option value="energy">Energía</option>
@@ -1071,7 +1084,7 @@ function TechTreeCanvasApp() {
               type="button"
               disabled={busy}
               onClick={() => void confirmConnection('competes_with')}
-              className="inline-flex items-center gap-1 rounded-xl px-3 py-1.5 font-bold"
+              className="inline-flex items-center gap-1 rounded-[5px] px-3 py-1.5 text-xs font-semibold"
               style={{ backgroundColor: 'var(--status-conflict-bg)', color: 'var(--status-conflict)' }}
             >
               <Flame className="h-3.5 w-3.5" />
@@ -1082,16 +1095,21 @@ function TechTreeCanvasApp() {
             type="button"
             onClick={() => setPendingConn(null)}
             aria-label="Cancelar conexión"
-            className="rounded-lg p-1"
-            style={{ color: 'var(--text-muted)' }}
+            className="ui-btn-ghost p-1"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
       )}
 
-      {/* Empty Tree Welcome Overlay */}
-      {!loading && snapshot && snapshot.goals.length === 0 && !draftPos && (
+      {/* Empty Tree Welcome Overlay (Canvas mode only) */}
+      {!loading &&
+        viewMode === 'graph' &&
+        mapDisplayMode === 'canvas' &&
+        !drilledGoal &&
+        snapshot &&
+        snapshot.goals.length === 0 &&
+        !draftPos && (
         <div className="pointer-events-none fixed inset-0 z-20 grid place-items-center p-4">
           <div className="rumbo-panel pointer-events-auto max-w-sm space-y-4 p-6 text-center">
             <div
@@ -1101,15 +1119,15 @@ function TechTreeCanvasApp() {
               <Sparkles className="h-6 w-6" />
             </div>
             <div>
-              <h1 className="text-xl font-extrabold">Tu árbol tecnológico</h1>
+              <h1 className="text-xl font-extrabold">Tu mapa estratégico</h1>
               <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                Empieza con tu primera meta o carga un árbol de ejemplo para probar niveles y conexiones.
+                Empieza con tu primera meta o carga una red de ejemplo para ver dependencias y conflictos.
               </p>
             </div>
             <div className="flex flex-col gap-2">
               <button
                 type="button"
-                onClick={() => openInlineDraft()}
+                onClick={() => openCreateModal()}
                 className="rounded-xl px-4 py-2.5 text-xs font-extrabold"
                 style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-fg)' }}
               >
@@ -1126,11 +1144,27 @@ function TechTreeCanvasApp() {
                   color: 'var(--accent)',
                 }}
               >
-                {busy ? 'Cargando...' : 'Cargar árbol de ejemplo'}
+                {busy ? 'Cargando...' : 'Cargar red de ejemplo'}
               </button>
             </div>
           </div>
         </div>
+      )}
+
+      {/* Quick Progressive Create Goal Modal */}
+      {snapshot && (
+        <QuickCreateGoalModal
+          open={createModalOpen}
+          existingGoals={snapshot.goals}
+          busy={busy}
+          initialPrerequisiteId={createModalPrereqId}
+          onClose={() => {
+            setCreateModalOpen(false);
+            setCreateModalPrereqId(undefined);
+          }}
+          onCreateGoal={createGoal}
+          onCreateRelation={createRelation}
+        />
       )}
 
       {/* Slide-Over Focused Goal View */}
@@ -1147,7 +1181,11 @@ function TechTreeCanvasApp() {
             setDrilledGoalId(goalId);
             setSelectedGoalId(null);
           }}
-          onCreateDependentGoal={(prereqId) => openInlineDraft(prereqId)}
+          onCreateDependentGoal={(prereqId) =>
+            viewMode === 'graph' && mapDisplayMode === 'canvas'
+              ? openInlineDraft(prereqId)
+              : openCreateModal(prereqId)
+          }
           onUpdateDetails={updateGoalDetails}
           onUpdateStatus={updateGoalStatus}
           onAddSubGoal={addSubGoal}
@@ -1162,9 +1200,18 @@ function TechTreeCanvasApp() {
 }
 
 export function App() {
+  const userPrefs = useUserPreferences();
+
   return (
-    <ReactFlowProvider>
-      <TechTreeCanvasApp />
-    </ReactFlowProvider>
+    <ShortcutProvider
+      overrides={userPrefs.preferences.shortcutOverrides}
+      onSetBinding={userPrefs.setShortcutBinding}
+      onResetBinding={userPrefs.resetShortcutBinding}
+      onResetAllBindings={userPrefs.resetAllShortcuts}
+    >
+      <ReactFlowProvider>
+        <TechTreeCanvasApp userPrefs={userPrefs} />
+      </ReactFlowProvider>
+    </ShortcutProvider>
   );
 }
